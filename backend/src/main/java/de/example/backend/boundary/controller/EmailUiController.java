@@ -1,3 +1,7 @@
+/**
+ * Test Controller. For Email testing
+ */
+
 package de.example.backend.boundary.controller;
 
 import de.example.backend.boundary.dto.mail.MailDTO;
