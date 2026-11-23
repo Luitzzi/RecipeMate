@@ -2,8 +2,8 @@ package de.example.backend.recipe;
 
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.recipe.RecipeEntity;
-import de.example.backend.entity.recipe.RecipeImageEntity;
-import de.example.backend.entity.recipe.RecipeImageEntity.ImageUploadStatus;
+import de.example.backend.entity.image.ImageEntity;
+import de.example.backend.entity.image.ImageEntity.ImageUploadStatus;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.exception.image.InvalidImageException;
 import org.junit.jupiter.api.BeforeEach;
@@ -31,12 +31,12 @@ public class RecipeImageTest extends AbstractRecipeServiceTest {
 
     private static final long MAX_IMAGE_SIZE_BYTES = 10L * 1024 * 1024;
 
-    // Objects that exist in the mocked R2 bucket, by key
+    // Objects that exist in the mocked S3 bucket, by key
     private final Map<String, HeadObjectResponse> uploadedObjects = new HashMap<>();
 
     @BeforeEach
     void setUp() {
-        mockR2HeadObject();
+        mockS3HeadObject();
     }
 
     @Test
@@ -53,11 +53,10 @@ public class RecipeImageTest extends AbstractRecipeServiceTest {
         assertThat(created.getImageKeys()).containsExactly("image-a", "image-b");
         RecipeEntity loaded = loadRecipe(created);
         assertThat(loaded.getImages())
-                .extracting(RecipeImageEntity::getKey, RecipeImageEntity::getStatus,
-                        image -> image.getRecipe().getId())
+                .extracting(ImageEntity::getKey, ImageEntity::getStatus)
                 .containsExactly(
-                        tuple("image-a", ImageUploadStatus.ACTIVE, loaded.getId()),
-                        tuple("image-b", ImageUploadStatus.ACTIVE, loaded.getId()));
+                        tuple("image-a", ImageUploadStatus.ACTIVE),
+                        tuple("image-b", ImageUploadStatus.ACTIVE));
     }
 
     @Test
@@ -75,10 +74,10 @@ public class RecipeImageTest extends AbstractRecipeServiceTest {
 
         RecipeEntity loaded = loadRecipe(created);
         assertThat(loaded.getImages())
-                .extracting(RecipeImageEntity::getKey, RecipeImageEntity::getPosition)
-                .containsExactly(tuple("image-a", 0), tuple("image-b", 1), tuple("image-c", 2));
+                .extracting(ImageEntity::getKey)
+                .containsExactly("image-a", "image-b", "image-c");
         assertThat(loaded.getCoverImage())
-                .map(RecipeImageEntity::getKey)
+                .map(ImageEntity::getKey)
                 .contains("image-a");
     }
 
@@ -178,10 +177,10 @@ public class RecipeImageTest extends AbstractRecipeServiceTest {
 
     /**
      * Answers HeadObject requests from {@link #uploadedObjects}
-     * and throws a 404 like R2 for every other key.
+     * and throws a 404 like S3 for every other key.
      */
     @SuppressWarnings("unchecked")
-    private void mockR2HeadObject() {
+    private void mockS3HeadObject() {
         when(s3Client.headObject(any(Consumer.class))).thenAnswer(invocation -> {
             Consumer<HeadObjectRequest.Builder> buildRequest = invocation.getArgument(0);
             HeadObjectRequest.Builder requestBuilder = HeadObjectRequest.builder();
@@ -196,14 +195,14 @@ public class RecipeImageTest extends AbstractRecipeServiceTest {
     }
 
     /**
-     * Reserves an image in the db without uploading it to R2.
+     * Reserves an image in the db without uploading it to S3.
      */
     private void reserveImage(String key) {
-        entityManager.persist(new RecipeImageEntity(owner, Instant.now(), key, ImageUploadStatus.RESERVED));
+        entityManager.persist(new ImageEntity(owner, Instant.now(), key, ImageUploadStatus.RESERVED));
     }
 
     /**
-     * Reserves a valid image for the owner and uploads it to the mocked R2.
+     * Reserves a valid image for the owner and uploads it to the mocked S3.
      */
     private void uploadImage(String key) {
         uploadImage(key, owner, ImageUploadStatus.RESERVED, "image/png", 1_000L);
@@ -212,7 +211,7 @@ public class RecipeImageTest extends AbstractRecipeServiceTest {
     private void uploadImage(
             String key, UserEntity createdBy, ImageUploadStatus status,
             String contentType, long contentLength) {
-        entityManager.persist(new RecipeImageEntity(createdBy, Instant.now(), key, status));
+        entityManager.persist(new ImageEntity(createdBy, Instant.now(), key, status));
         uploadedObjects.put(key, HeadObjectResponse.builder()
                 .contentType(contentType)
                 .contentLength(contentLength)

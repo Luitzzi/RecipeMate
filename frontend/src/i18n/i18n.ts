@@ -5,18 +5,30 @@ import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
-import commonDE from "../../locales/de/common.json";
-import mealPreppingDE from "../../locales/de/meal-prepping.json";
-import commonEN from "../../locales/en/common.json";
-import mealPreppingEN from "../../locales/en/meal-prepping.json";
+import commonDE from "##/locales/de/common.json";
+import enumsDE from "##/locales/de/enums.json";
+import recipeOverviewDE from "##/locales/de/recipe-overview.json";
+import commonEN from "##/locales/en/common.json";
+import enumsEN from "##/locales/en/enums.json";
+import recipeOverviewEN from "##/locales/en/recipe-overview.json";
+
+import type { EnumTranslations } from "./enumTranslations.ts";
 
 export const defaultNS = "common";
 export const supportedLanguages = ["de", "en"] as const;
 export type SupportedLanguage = (typeof supportedLanguages)[number];
 
 export const resources = {
-  de: { common: commonDE, mealPrepping: mealPreppingDE },
-  en: { common: commonEN, mealPrepping: mealPreppingEN },
+  de: {
+    common: commonDE,
+    recipeOverview: recipeOverviewDE,
+    enums: enumsDE satisfies EnumTranslations,
+  },
+  en: {
+    common: commonEN,
+    recipeOverview: recipeOverviewEN,
+    enums: enumsEN satisfies EnumTranslations,
+  },
 } as const;
 
 i18n.on("languageChanged", (lng) => {
@@ -29,8 +41,8 @@ i18n
   .use(initReactI18next)
   .init({
     resources,
+    ns: Object.keys(resources.en),
     defaultNS,
-    ns: [defaultNS, "mealPrepping"],
     fallbackLng: "en",
     supportedLngs: supportedLanguages,
     load: "languageOnly", // de-DE -> de

@@ -1,4 +1,4 @@
-import "./i18n/i18n.ts";
+import "#/i18n/i18n.ts";
 
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";

@@ -1,7 +1,9 @@
 import { Flex, Grid, Layout } from "antd";
 import { Outlet } from "react-router";
-import { tokens } from "#/theme/tokens.ts";
+
 import { Navigation } from "#/common/components/Navigation.tsx";
+import { AiChat } from "#/page/ai_chat/AiChat.tsx";
+import { tokens } from "#/theme/tokens.ts";
 
 const { Content } = Layout;
 
@@ -45,14 +47,19 @@ export const RootLayout = () => {
         <Content
           style={{
             flex: 1,
+            display: "flex",
+            flexDirection: "column",
             padding: `${gutter}px ${gutter}px ${framed ? 0 : gutter}px`,
           }}
         >
-          <Outlet />
+          <div style={{ flex: 1, position: "relative" }}>
+            <Outlet />
+          </div>
         </Content>
 
         {!framed && <Navigation framed={framed} />}
       </Flex>
+      <AiChat />
     </Layout>
   );
 };

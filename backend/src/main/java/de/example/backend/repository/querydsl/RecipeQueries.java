@@ -3,9 +3,11 @@ package de.example.backend.repository.querydsl;
 import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.entity.Language;
+import de.example.backend.entity.folder.QFolderEntity;
 import de.example.backend.entity.recipe.Cuisine;
 import de.example.backend.entity.recipe.Diet;
 import de.example.backend.entity.recipe.QRecipeEntity;
@@ -34,7 +36,8 @@ public class RecipeQueries {
     /**
      * Ordered from newest to oldest. The sort of the pageable is not applied.
      */
-    public Page<RecipeEntity> findPageOfOwnerMatchingFilter(RecipeFilterUiDTO filter, UserEntity owner, Pageable pageable) {
+    public Page<RecipeEntity> findPageOfOwnerMatchingFilter(RecipeFilterUiDTO filter, UserEntity owner,
+            Pageable pageable) {
         Predicate ownerAndFilterCriteria = isOwnedByAndMatchesFilter(filter, owner);
 
         List<RecipeEntity> recipes = queryFactory.selectFrom(ENTITY)
@@ -56,8 +59,10 @@ public class RecipeQueries {
 
     /**
      * Finds the distinct titles starting with the prefix.
-     * Limits the result to 50 Titles and prioritizes results with a low distance to the prefix.
-     * For example the search for "a" should result to "ab", "abc", not to long results like "aaaaaaaaaa".
+     * Limits the result to 50 Titles and prioritizes results with a low distance to
+     * the prefix.
+     * For example the search for "a" should result to "ab", "abc", not to long
+     * results like "aaaaaaaaaa".
      * For long results the user have to search more specifically.
      * <p>
      * Additionally, it can be optionally filtered for the owner-
@@ -74,7 +79,6 @@ public class RecipeQueries {
                 .fetch();
     }
 
-    // TODO LGE/JPI: Apply filter.getFolderName() as soon as folders exist in the data model
     private Predicate isOwnedByAndMatchesFilter(RecipeFilterUiDTO filter, UserEntity owner) {
         return Expressions.allOf(
                 isOwnedBy(owner),
@@ -85,7 +89,8 @@ public class RecipeQueries {
                 difficultyIsAtMost(filter.getMaxDifficulty()),
                 hasAtLeastOneOfCuisines(filter.getCuisines()),
                 hasAllProperties(filter.getProperties()),
-                containsAllIngredients(filter.getIngredientIds()));
+                containsAllIngredients(filter.getIngredientIds()),
+                isInFolder(filter.getFolderId()));
     }
 
     @Nullable
@@ -98,8 +103,9 @@ public class RecipeQueries {
         return StringUtils.hasText(title) ? ENTITY.title.eq(title) : null;
     }
 
-    private BooleanExpression languageEquals(Language language) {
-        return ENTITY.language.eq(language);
+    @Nullable
+    private BooleanExpression languageEquals(@Nullable Language language) {
+        return language != null ? ENTITY.language.eq(language) : null;
     }
 
     @Nullable
@@ -117,6 +123,7 @@ public class RecipeQueries {
         return maxDifficulty != null ? ENTITY.difficulty.loe(maxDifficulty) : null;
     }
 
+    @Nullable
     private BooleanExpression hasAtLeastOneOfCuisines(Set<Cuisine> cuisines) {
         return cuisines.isEmpty() ? null : ENTITY.cuisines.any().in(cuisines);
     }
@@ -131,5 +138,17 @@ public class RecipeQueries {
         return Expressions.allOf(ingredientIds.stream()
                 .map(ingredientId -> ENTITY.ingredients.any().ingredient.id.eq(ingredientId))
                 .toArray(BooleanExpression[]::new));
+    }
+
+    @Nullable
+    private BooleanExpression isInFolder(@Nullable Long folderId) {
+        if (folderId == null)
+            return null;
+        QFolderEntity folder = QFolderEntity.folderEntity;
+        return JPAExpressions.selectOne()
+                .from(folder)
+                .where(folder.id.eq(folderId),
+                        folder.recipes.contains(ENTITY))
+                .exists();
     }
 }

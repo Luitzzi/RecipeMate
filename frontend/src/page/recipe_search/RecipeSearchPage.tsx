@@ -1,5 +1,5 @@
 import { Form, Pagination } from "antd";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
@@ -14,6 +14,8 @@ import { tokens } from "#/theme/tokens.ts";
 
 const RESULTS_PER_PAGE = 20;
 
+// TODO LGE/JPI: Handle passed state. See ./search-state-idea.md for possible implementation.
+
 export const RecipeSearchPage = () => {
   const { recipe } = useApi();
   const notify = useNotification();
@@ -27,11 +29,6 @@ export const RecipeSearchPage = () => {
     (filter: RecipeFilterUiDTO, page: number) =>
       recipe.filter(filter, { page, size: RESULTS_PER_PAGE }),
   );
-  useEffect(() => {
-    if (searchError !== undefined) {
-      notify.error({ title: "Die Suche ist fehlgeschlagen" });
-    }
-  }, [searchError, notify]);
 
   const getResultsPrefix = () => {
     if (folderName !== undefined) {
@@ -40,11 +37,19 @@ export const RecipeSearchPage = () => {
     return "";
   };
 
+  const searchRecipesWithErrorHandling = (
+    filter: RecipeFilterUiDTO,
+    page: number,
+  ) =>
+    searchRecipes(filter, page).catch(() =>
+      notify.error({ title: "Die Suche ist fehlgeschlagen" }),
+    );
+
   const handleSearch = (values: RecipeSearchFormValues) => {
     const filter = toRecipeFilterUiDTO(values);
     setFolderName(filter.folderName);
     setSearchedFilter(filter);
-    void searchRecipes(filter, 0);
+    searchRecipesWithErrorHandling(filter, 0);
   };
 
   return (
@@ -75,7 +80,8 @@ export const RecipeSearchPage = () => {
             hideOnSinglePage
             disabled={searching}
             onChange={(page) => {
-              if (searchedFilter) void searchRecipes(searchedFilter, page - 1);
+              if (searchedFilter)
+                searchRecipesWithErrorHandling(searchedFilter, page - 1);
             }}
             style={{ marginTop: tokens.margin.medium }}
           />
