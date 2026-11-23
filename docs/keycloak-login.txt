@@ -1,0 +1,123 @@
+KEYCLOAK LOGIN – ÄNDERUNGEN (Branch: feat/login)
+=================================================
+
+ZIEL
+----
+Login über Keycloak (OAuth2 / OpenID Connect).
+Das Frontend leitet zum Keycloak-Login weiter, das Backend prüft bei jeder
+Anfrage den Token. Die User-ID im Backend = "sub" (UUID) aus dem Keycloak-Token.
+
+
+ABLAUF
+------
+1. User öffnet http://localhost:5173
+2. Nicht eingeloggt -> Weiterleitung zur Keycloak-Loginseite (Login oder Registrierung)
+3. Keycloak leitet zurück zum Frontend (Authorization Code Flow mit PKCE)
+4. Frontend schickt bei jeder API-Anfrage: Authorization: Bearer <access_token>
+5. Backend prüft Signatur, Issuer und Audience des Tokens -> sonst 401
+
+
+1. INFRASTRUKTUR
+----------------
+compose.yaml
+  - Neuer Service "keycloak" (quay.io/keycloak/keycloak:26.8.2), Port 8180
+  - Modus start-dev (eingebaute H2-DB, HTTP) -> nur für Entwicklung
+  - --import-realm: legt beim Start den Realm aus keycloak/import/ an
+  - Kein Daten-Volume: Die Realm-Datei ist die einzige Quelle der Wahrheit.
+    In der Admin-UI manuell angelegte Daten gehen bei "docker compose down" verloren.
+  - Healthcheck, damit "docker compose up --wait" auf Keycloak wartet
+
+keycloak/import/recipemate-realm.json   (NEU)
+  - Realm "recipemate", Registrierung erlaubt
+  - Client "recipemate-frontend": public client (kein Secret, da Browser-App),
+    PKCE S256, Redirect auf http://localhost:5173/*
+  - Audience-Mapper: schreibt "recipemate-backend" in das "aud"-Feld des Tokens
+  - Testuser: testuser / test, feste ID 00000000-0000-0000-0000-000000000001
+
+.env.example
+  - KEYCLOAK_PORT=8180, KEYCLOAK_ADMIN_USERNAME, KEYCLOAK_ADMIN_PASSWORD
+  -> Jeder muss diese Werte in seine eigene .env übernehmen!
+
+mise.toml
+  - "mise run dev:db" startet jetzt auch Keycloak
+
+Admin-Konsole: http://localhost:8180 (Zugangsdaten aus der .env)
+
+
+2. BACKEND
+----------
+pom.xml
+  - Neue Abhängigkeit: spring-boot-starter-security-oauth2-resource-server
+
+application.properties
+  - issuer-uri = http://localhost:${KEYCLOAK_PORT}/realms/recipemate
+    (muss exakt dem "iss"-Feld im Token entsprechen)
+  - audiences  = recipemate-backend
+
+config/SecurityConfig.java   (NEU)
+  - Alle Endpunkte brauchen einen gültigen Token (außer Swagger / api-docs)
+  - Stateless (keine Session), CSRF aus (Token kommt als Header, nicht als Cookie)
+  - Kein CORS nötig: Das Frontend ruft das Backend über den Vite-Proxy auf (gleicher Origin)
+
+service/UserService.java
+  - getCurrentUserId(): liest die User-ID ("sub") aus dem Token des aktuellen Requests
+  - getCurrentUser():   UserEntity-Referenz des eingeloggten Users (ohne DB-Abfrage)
+  - TEST_USER hat jetzt die ID ...0001 (passend zum Keycloak-Testuser)
+
+
+3. FRONTEND
+-----------
+package.json
+  - Neue Pakete: react-oidc-context, oidc-client-ts
+
+src/auth/userManager.ts   (NEU)
+  - Konfiguration der Keycloak-Verbindung (Realm, Client-ID, Redirect)
+  - Token liegt im sessionStorage (weg, wenn der Tab geschlossen wird)
+  - automaticSilentRenew: Token wird vor Ablauf automatisch erneuert
+
+src/auth/AuthGate.tsx   (NEU)
+  - Umschließt die App. Nicht eingeloggt -> Weiterleitung zu Keycloak
+  - Zeigt Ladeanzeige während des Logins, Fehlerseite bei Login-Fehler
+
+src/main.tsx
+  - App ist jetzt in <AuthProvider> und <AuthGate> eingebettet
+
+src/api/httpClient.ts
+  - Hängt an jede API-Anfrage den Header "Authorization: Bearer <token>"
+
+
+4. WAS IHR IN EUREN CONTROLLERN TUN MÜSST
+----------------------------------------
+Statt   UserEntity owner = UserService.TEST_USER;
+jetzt   UserEntity owner = userService.getCurrentUser();
+bzw.    UUID userId      = userService.getCurrentUserId();
+
+(UserService per Konstruktor injizieren, z. B. "private final UserService userService;"
+mit @RequiredArgsConstructor)
+
+Wichtig:
+  - Die User-ID NIE aus Request-Body oder URL nehmen, immer aus dem Token.
+  - Keine "@AuthenticationPrincipal Jwt"-Parameter in Controllern:
+    Der TypeScript-Generator würde sie sonst als API-Parameter übernehmen.
+
+
+5. LOKAL STARTEN
+----------------
+1. .env um die KEYCLOAK_*-Werte aus .env.example ergänzen
+2. mise run dev:db
+3. Backend und Frontend starten
+4. http://localhost:5173 öffnen -> Login mit testuser / test
+
+Bekannte Punkte:
+  - Wer noch ein altes DB-Schema aus einem anderen Branch hat, muss die lokale DB
+    ggf. zurücksetzen (docker compose down -v, löscht alle lokalen DB-Daten).
+  - Noch kein Logout-Button.
+
+
+6. NÄCHSTE SCHRITTE
+-------------------
+  - Setup-Wizard beim ersten Login (GET/POST /api/users/me), User wird erst
+    nach dem Wizard im Backend angelegt
+  - feat/user-preferences einbinden (Allergene, Kochniveau im Wizard)
+  - Logout-Button
+  - Controller auf getCurrentUser() umstellen (jeder für seine Controller)
