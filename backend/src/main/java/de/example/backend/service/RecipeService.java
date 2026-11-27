@@ -10,6 +10,7 @@ import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.recipe.RecipeIngredientEntity;
 import de.example.backend.repository.RecipeRepository;
 import de.example.backend.repository.querydsl.RecipeQueries;
+import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.mapper.RecipeMapper;
 import jakarta.annotation.Nullable;
 import jakarta.transaction.Transactional;
@@ -35,6 +36,16 @@ public class RecipeService {
     private final RecipeRepository recipeRepository;
 
     private final RecipeQueries recipeQueries;
+
+    private boolean hasAccess(RecipeEntity recipe, UserEntity subject) {
+        return recipe.getOwner().getId().equals(subject.getId());
+    }
+
+    public void assertHasAccess(RecipeEntity recipe, UserEntity subject) {
+        if (!hasAccess(recipe, subject))
+            throw new NoAccessException(
+                    "Recipe " + recipe.getId(), subject.getId().toString());
+    }
 
     public List<RecipeUiDTO> getAll(UserEntity user) {
         return recipeRepository.findAllByOwner(user).stream()
