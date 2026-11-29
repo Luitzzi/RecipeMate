@@ -1,4 +1,4 @@
-package de.example.backend.repository.querydsl;
+package de.example.backend.repository.query;
 
 import java.util.List;
 
