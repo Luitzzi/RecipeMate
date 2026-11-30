@@ -1,6 +1,5 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Button, Empty, Flex } from "antd";
-import type { Dayjs } from "dayjs";
 import { useTranslation } from "react-i18next";
 
 import type {
@@ -12,8 +11,7 @@ import { tokens } from "#/theme/tokens.ts";
 import { MealPlanRecipeCard } from "./MealPlanRecipeCard.tsx";
 import { RecipePickerPopover } from "./RecipePickerPopover.tsx";
 
-type MealPlanDayCardProps = {
-  date: Dayjs;
+type MealPlanDayListProps = {
   day: MealPlanDayUiDTO;
   recipes: RecipeUiDTO[];
   recipesById: Map<number, RecipeUiDTO>;
@@ -21,7 +19,7 @@ type MealPlanDayCardProps = {
 };
 
 /** The recipes planned for one day, one card each, with add and remove. */
-export const MealPlanDayCard = (props: MealPlanDayCardProps) => {
+export const MealPlanDayList = (props: MealPlanDayListProps) => {
   const { day, recipes, recipesById, onChange } = props;
 
   const { t } = useTranslation("mealPrepping");

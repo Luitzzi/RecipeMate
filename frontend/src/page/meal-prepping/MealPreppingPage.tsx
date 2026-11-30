@@ -32,7 +32,7 @@ import {
 import { tokens } from "#/theme/tokens.ts";
 
 import MealDrawer, { type PlannedRecipe } from "./MealDrawer.tsx";
-import { MealPlanDayCard } from "./MealPlanDayCard.tsx";
+import { MealPlanDayList } from "./MealPlanDayList.tsx";
 import { WeekStrip } from "./WeekStrip.tsx";
 
 /** Size of the floating shopping button on phones. */
@@ -193,8 +193,7 @@ export const MealPreppingPage = () => {
         <Typography.Text type="danger">{t("loadFailed")}</Typography.Text>
       ) : (
         <Spin spinning={loadingDays}>
-          <MealPlanDayCard
-            date={selectedDate}
+          <MealPlanDayList
             day={getDay(selectedDate.format(DATE_FORMAT))}
             recipes={recipes ?? []}
             recipesById={recipesById}
