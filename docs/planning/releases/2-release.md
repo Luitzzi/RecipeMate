@@ -23,4 +23,7 @@
 
 **Johannes:**
 
+- Folders: CRUD API with paging, folder overview page with create/edit/delete modal, integration into recipe search
+- Frontend foundation: shared components and hooks (eg. `EndlessScrollGrid`, `MediaCard`)
+
 ## Open Questions
