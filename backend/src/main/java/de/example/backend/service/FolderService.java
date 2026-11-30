@@ -13,7 +13,7 @@ import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.FolderRepository;
 import de.example.backend.repository.RecipeRepository;
-import de.example.backend.repository.querydsl.FolderQueries;
+import de.example.backend.repository.query.FolderQueries;
 import de.example.backend.service.exception.AlreadyExistsException;
 import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.exception.NotFoundException;

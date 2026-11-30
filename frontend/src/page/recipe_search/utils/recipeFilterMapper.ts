@@ -15,7 +15,4 @@ export const toRecipeFilterUiDTO = (
   // Not part of the form values while the advanced options are hidden
   cuisines: formValues.cuisines ?? [],
   properties: formValues.properties ?? [],
-  folderName: formValues.filterByFolder
-    ? formValues.folderName?.trim() || undefined
-    : undefined,
 });

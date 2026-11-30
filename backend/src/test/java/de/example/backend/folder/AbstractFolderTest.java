@@ -18,6 +18,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import software.amazon.awssdk.services.s3.S3Client;
 
+import java.util.UUID;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -59,8 +60,8 @@ abstract class AbstractFolderTest {
 
     @BeforeEach
     void setUpUsers() {
-        owner = new UserEntity();
-        otherUser = new UserEntity();
+        owner = new UserEntity(UUID.randomUUID());
+        otherUser = new UserEntity(UUID.randomUUID());
         entityManager.persist(owner);
         entityManager.persist(otherUser);
         dataSchemaTestUtils.flushAndClear();
