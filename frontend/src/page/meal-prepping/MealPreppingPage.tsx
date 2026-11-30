@@ -5,12 +5,10 @@ import {
 } from "@ant-design/icons";
 import {
   Button,
-  Col,
   type DatePickerProps,
   Flex,
   FloatButton,
   Grid,
-  Row,
   Space,
   Spin,
   Tooltip,
@@ -35,10 +33,10 @@ import { tokens } from "#/theme/tokens.ts";
 
 import MealDrawer, { type PlannedRecipe } from "./MealDrawer.tsx";
 import { MealPlanDayCard } from "./MealPlanDayCard.tsx";
+import { WeekStrip } from "./WeekStrip.tsx";
 
 /** Size of the floating shopping button on phones. */
 const FLOAT_BUTTON_SIZE = 56;
-
 
 const DATE_FORMAT = "YYYY-MM-DD";
 const WEEK_FORMAT = "DD.MMM";
@@ -61,6 +59,9 @@ export const MealPreppingPage = () => {
   const [shoppingOpen, setShoppingOpen] = useState(false);
 
   const [weekStart, setWeekStart] = useState(() => startOfWeek(dayjs()));
+  const [selectedDate, setSelectedDate] = useState(() =>
+    dayjs().startOf("day"),
+  );
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, i) => weekStart.add(i, "day")),
     [weekStart],
@@ -80,6 +81,13 @@ export const MealPreppingPage = () => {
     new Map(),
   );
   const [saveDay] = useMutation(mealPrepping.save.bind(mealPrepping));
+
+  // Selects today when it lies in the new week, otherwise its first day
+  const goToWeek = (start: Dayjs) => {
+    const today = dayjs().startOf("day");
+    setWeekStart(start);
+    setSelectedDate(startOfWeek(today).isSame(start, "day") ? today : start);
+  };
 
   const recipesById = useMemo(
     () =>
@@ -142,16 +150,16 @@ export const MealPreppingPage = () => {
           <Tooltip title={t("previousWeek")}>
             <Button
               icon={<LeftOutlined />}
-              onClick={() => setWeekStart(weekStart.subtract(7, "day"))}
+              onClick={() => goToWeek(weekStart.subtract(7, "day"))}
             />
           </Tooltip>
-          <Button onClick={() => setWeekStart(startOfWeek(dayjs()))}>
+          <Button onClick={() => goToWeek(startOfWeek(dayjs()))}>
             {t("today")}
           </Button>
           <Tooltip title={t("nextWeek")}>
             <Button
               icon={<RightOutlined />}
-              onClick={() => setWeekStart(weekStart.add(7, "day"))}
+              onClick={() => goToWeek(weekStart.add(7, "day"))}
             />
           </Tooltip>
         </Space.Compact>
@@ -161,7 +169,7 @@ export const MealPreppingPage = () => {
             defaultValue={dayjs(weekDays[0])}
             picker="week"
             format={customWeekStartEndFormat}
-            onPickerValueChange={(date) => setWeekStart(date)}
+            onPickerValueChange={(date) => goToWeek(startOfWeek(date))}
           />
           {!mobile && (
             <Button
@@ -174,26 +182,24 @@ export const MealPreppingPage = () => {
           )}
         </Flex>
       </Flex>
+
+      <WeekStrip
+        days={weekDays}
+        selected={selectedDate}
+        onSelect={setSelectedDate}
+      />
+
       {loadError ? (
         <Typography.Text type="danger">{t("loadFailed")}</Typography.Text>
       ) : (
         <Spin spinning={loadingDays}>
-          <Row gutter={[tokens.gap.medium, tokens.gap.medium]}>
-            {weekDays.map((date) => {
-              const key = date.format(DATE_FORMAT);
-              return (
-                <Col key={key} xs={24} md={12} xl={8}>
-                  <MealPlanDayCard
-                    date={date}
-                    day={getDay(key)}
-                    recipes={recipes ?? []}
-                    recipesById={recipesById}
-                    onChange={changeDay}
-                  />
-                </Col>
-              );
-            })}
-          </Row>
+          <MealPlanDayCard
+            date={selectedDate}
+            day={getDay(selectedDate.format(DATE_FORMAT))}
+            recipes={recipes ?? []}
+            recipesById={recipesById}
+            onChange={changeDay}
+          />
         </Spin>
       )}
 
