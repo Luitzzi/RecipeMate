@@ -15,8 +15,6 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.anthropic.errors.AnthropicServiceException;
-import com.anthropic.errors.PermissionDeniedException;
-import com.anthropic.errors.UnauthorizedException;
 
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
 import lombok.extern.slf4j.Slf4j;
@@ -58,7 +56,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler({ UnauthorizedException.class, PermissionDeniedException.class })
+    @ExceptionHandler({ com.anthropic.errors.UnauthorizedException.class,
+            com.anthropic.errors.PermissionDeniedException.class })
     public ResponseEntity<ProblemDetail> handleAiAuthFailed(AnthropicServiceException ex) {
         log.error("Anthropic auth failed, check API key config", ex);
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)

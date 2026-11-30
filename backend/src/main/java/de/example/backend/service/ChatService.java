@@ -1,10 +1,12 @@
 package de.example.backend.service;
 
 import de.example.backend.boundary.dto.chat.ChatRequestUiDTO;
+import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.chat.ChatResponseUtils;
 import de.example.backend.service.chat.advisor.CurrentViewAdvisor;
 import de.example.backend.service.chat.tool.RecipeTools;
 import de.example.backend.service.chat.tool.UnitTools;
+import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
 
@@ -30,9 +32,9 @@ public class ChatService {
     private final ChatClient chatClient;
     private final ChatMemory chatMemory;
 
-    // Cache that tracks the IDs of active chats and cleans up the chat memory after
-    // chat expiration.
-    private final Cache<UUID, Boolean> activeChats;
+    // Cache that maps the IDs of active chats to the ID of their owner and cleans
+    // up the chat memory after chat expiration.
+    private final Cache<UUID, UUID> activeChats;
 
     public ChatService(ChatClient.Builder builder,
             @Value("classpath:prompts/mate.md") Resource systemPrompt,
@@ -45,7 +47,7 @@ public class ChatService {
 
         this.activeChats = Caffeine.newBuilder()
                 .expireAfterAccess(Duration.ofMinutes(30))
-                .removalListener((UUID id, Boolean v, RemovalCause cause) -> this.chatMemory
+                .removalListener((UUID id, UUID ownerId, RemovalCause cause) -> this.chatMemory
                         .clear(id.toString()))
                 .build();
 
@@ -68,16 +70,14 @@ public class ChatService {
                 .build();
     }
 
-    public UUID startChat() {
+    public UUID startChat(UserEntity subject) {
         UUID chatId = UUID.randomUUID();
-        activeChats.put(chatId, true);
+        activeChats.put(chatId, subject.getId());
         return chatId;
     }
 
-    public String sendMessage(ChatRequestUiDTO request, UUID chatId) {
-        if (this.activeChats.getIfPresent(chatId) == null) {
-            throw new NotFoundException("Chat with ID " + chatId);
-        }
+    public String sendMessage(ChatRequestUiDTO request, UUID chatId, UserEntity subject) {
+        assertHasAccess(chatId, subject);
 
         ChatResponse response = this.chatClient.prompt()
                 // Advisor parameters (current view & conversation ID)
@@ -92,6 +92,14 @@ public class ChatService {
         if (!responseSuccess)
             throw new ChatResponseFailedException();
         return extractAnswer(response);
+    }
+
+    private void assertHasAccess(UUID chatId, UserEntity subject) {
+        UUID ownerId = this.activeChats.getIfPresent(chatId);
+        if (ownerId == null)
+            throw new NotFoundException("Chat " + chatId);
+        if (!ownerId.equals(subject.getId()))
+            throw new NoAccessException("Chat " + chatId, subject.getId().toString());
     }
 
     private static String extractAnswer(ChatResponse response) {
