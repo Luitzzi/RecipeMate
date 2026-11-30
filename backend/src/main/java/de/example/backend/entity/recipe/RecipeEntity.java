@@ -1,6 +1,7 @@
 package de.example.backend.entity.recipe;
 
 import de.example.backend.entity.Language;
+import de.example.backend.entity.OwnedEntity;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -24,7 +25,7 @@ import java.util.function.BiConsumer;
 @Getter
 @Setter
 @NoArgsConstructor
-public class RecipeEntity {
+public class RecipeEntity implements OwnedEntity {
     public static final String tableName = "recipies";
     public static final int DIFFICULTY_MIN = 1;
     public static final int DIFFICULTY_MAX = 4;
@@ -198,5 +199,10 @@ public class RecipeEntity {
 
     public void addProperties(Collection<RecipeProperty> properties) {
         this.properties.addAll(properties);
+    }
+
+    @Override
+    public String getEntityName() {
+        return "Recipe";
     }
 }
