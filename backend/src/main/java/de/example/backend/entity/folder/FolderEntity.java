@@ -7,6 +7,7 @@ import java.util.Set;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import de.example.backend.entity.OwnedEntity;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -39,7 +40,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class FolderEntity {
+public class FolderEntity implements OwnedEntity {
     public static final String tableName = "folders";
 
     @Id
@@ -84,4 +85,8 @@ public class FolderEntity {
             image.setStatus(ImageEntity.ImageUploadStatus.ACTIVE);
     }
 
+    @Override
+    public String getEntityName() {
+        return "Folder";
+    }
 }
