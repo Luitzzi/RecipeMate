@@ -36,6 +36,16 @@ public class RecipeService {
 
     private final RecipeQueries recipeQueries;
 
+    private boolean hasAccess(RecipeEntity recipe, UserEntity subject) {
+        return recipe.getOwner().getId().equals(subject.getId());
+    }
+
+    public void assertHasAccess(RecipeEntity recipe, UserEntity subject) {
+        if (!hasAccess(recipe, subject))
+            throw new NoAccessException(
+                    "Recipe " + recipe.getId(), subject.getId().toString());
+    }
+
     public List<RecipeUiDTO> getAll(UserEntity user) {
         return recipeRepository.findAllByOwner(user).stream()
                 .map(recipe -> recipeMapper.toUiDTO(recipe))

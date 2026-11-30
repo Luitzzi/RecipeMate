@@ -31,6 +31,7 @@ public class FolderService {
     private final FolderMapper folderMapper;
 
     private final RecipeRepository recipeRepository;
+    private final RecipeService recipeService;
 
     private boolean hasAccess(FolderEntity folder, UserEntity subject) {
         return folder.getOwner().getId().equals(subject.getId());
@@ -106,9 +107,7 @@ public class FolderService {
 
         RecipeEntity recipe = recipeRepository.findById(recipeId)
                 .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
-        if (!recipe.getOwner().getId().equals(subject.getId()))
-            throw new NoAccessException(
-                    "Recipe " + recipe.getId(), subject.getId().toString());
+        recipeService.assertHasAccess(recipe, subject);
 
         folder.addRecipe(recipe);
         folderRepository.persist(folder);
@@ -122,9 +121,7 @@ public class FolderService {
 
         RecipeEntity recipe = recipeRepository.findById(recipeId)
                 .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
-        if (!recipe.getOwner().getId().equals(subject.getId()))
-            throw new NoAccessException(
-                    "Recipe " + recipe.getId(), subject.getId().toString());
+        recipeService.assertHasAccess(recipe, subject);
 
         folder.removeRecipe(recipe);
         folderRepository.persist(folder);
