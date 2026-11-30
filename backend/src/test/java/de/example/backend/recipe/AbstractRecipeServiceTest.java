@@ -17,6 +17,7 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.transaction.annotation.Transactional;
 import software.amazon.awssdk.services.s3.S3Client;
 
+import java.util.UUID;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -68,7 +69,7 @@ abstract class AbstractRecipeServiceTest {
     }
 
     private void createOwner() {
-        owner = new UserEntity();
+        owner = new UserEntity(UUID.randomUUID());
         entityManager.persist(owner);
     }
 

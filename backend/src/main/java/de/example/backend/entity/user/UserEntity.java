@@ -19,12 +19,15 @@ import java.util.UUID;
 @Table(name = UserEntity.tableName)
 @Getter
 @Setter
-@NoArgsConstructor
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class UserEntity {
     public static final String tableName = "users";
 
+    /**
+     * Assigned, not generated: the id is the "sub" claim of the Keycloak access token.
+     */
     @Id
-    @GeneratedValue
+    @Setter(AccessLevel.NONE)
     private UUID id;
 
     @Setter(AccessLevel.NONE)
