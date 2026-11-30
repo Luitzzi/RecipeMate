@@ -55,7 +55,6 @@ public class MealPlanService {
                     newDay.setDate(dto.getDate());
                     return newDay;
                 });
-        day.setGoShopping(dto.isGoShopping());
         day.replaceRecipes(recipes);
 
         if (day.isEmpty()) {

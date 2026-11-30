@@ -54,11 +54,10 @@ public class MealPlanServiceTest {
 
     @Test
     void save_persistsDayWithRecipeOrderAndDuplicates() {
-        mealPlanService.save(day(MONDAY, true, lasagne, curry, lasagne), owner);
+        mealPlanService.save(day(MONDAY, lasagne, curry, lasagne), owner);
         dataSchemaTestUtils.flushAndClear();
 
         MealPlanDayEntity loaded = mealPlanDayRepository.findByOwnerAndDate(owner, MONDAY).orElseThrow();
-        assertThat(loaded.isGoShopping()).isTrue();
         assertThat(loaded.getRecipes())
                 .extracting(RecipeEntity::getId)
                 .containsExactly(lasagne.getId(), curry.getId(), lasagne.getId());
@@ -66,25 +65,24 @@ public class MealPlanServiceTest {
 
     @Test
     void save_replacesExistingDay() {
-        mealPlanService.save(day(MONDAY, true, lasagne), owner);
+        mealPlanService.save(day(MONDAY, lasagne), owner);
         dataSchemaTestUtils.flushAndClear();
 
-        MealPlanDayUiDTO saved = mealPlanService.save(day(MONDAY, false, curry), owner);
+        MealPlanDayUiDTO saved = mealPlanService.save(day(MONDAY, curry), owner);
         dataSchemaTestUtils.flushAndClear();
 
         assertThat(saved.getRecipeIds()).containsExactly(curry.getId());
         assertThat(mealPlanDayRepository.count()).isEqualTo(1);
         MealPlanDayEntity loaded = mealPlanDayRepository.findByOwnerAndDate(owner, MONDAY).orElseThrow();
-        assertThat(loaded.isGoShopping()).isFalse();
         assertThat(loaded.getRecipes()).extracting(RecipeEntity::getId).containsExactly(curry.getId());
     }
 
     @Test
     void save_deletesEmptyDay() {
-        mealPlanService.save(day(MONDAY, true, lasagne), owner);
+        mealPlanService.save(day(MONDAY, lasagne), owner);
         dataSchemaTestUtils.flushAndClear();
 
-        mealPlanService.save(day(MONDAY, false), owner);
+        mealPlanService.save(day(MONDAY), owner);
         dataSchemaTestUtils.flushAndClear();
 
         assertThat(mealPlanDayRepository.findByOwnerAndDate(owner, MONDAY)).isEmpty();
@@ -96,16 +94,16 @@ public class MealPlanServiceTest {
         RecipeEntity foreignRecipe = createRecipe("Foreign", otherUser);
         dataSchemaTestUtils.flushAndClear();
 
-        assertThatThrownBy(() -> mealPlanService.save(day(MONDAY, false, foreignRecipe), owner))
+        assertThatThrownBy(() -> mealPlanService.save(day(MONDAY, foreignRecipe), owner))
                 .isInstanceOf(InvalidMealPlanException.class);
     }
 
     @Test
     void getRange_returnsOnlyDaysInRange() {
-        mealPlanService.save(day(MONDAY.minusDays(1), true), owner);
-        mealPlanService.save(day(MONDAY, false, lasagne), owner);
-        mealPlanService.save(day(MONDAY.plusDays(6), true, curry), owner);
-        mealPlanService.save(day(MONDAY.plusDays(7), true), owner);
+        mealPlanService.save(day(MONDAY.minusDays(1), curry), owner);
+        mealPlanService.save(day(MONDAY, lasagne), owner);
+        mealPlanService.save(day(MONDAY.plusDays(6), curry), owner);
+        mealPlanService.save(day(MONDAY.plusDays(7), lasagne), owner);
         dataSchemaTestUtils.flushAndClear();
 
         List<MealPlanDayUiDTO> week = mealPlanService.getRange(owner, MONDAY, MONDAY.plusDays(6));
@@ -121,10 +119,9 @@ public class MealPlanServiceTest {
                 .isInstanceOf(InvalidMealPlanException.class);
     }
 
-    private MealPlanDayUiDTO day(LocalDate date, boolean goShopping, RecipeEntity... recipes) {
+    private MealPlanDayUiDTO day(LocalDate date, RecipeEntity... recipes) {
         MealPlanDayUiDTO day = new MealPlanDayUiDTO();
         day.setDate(date);
-        day.setGoShopping(goShopping);
         for (RecipeEntity recipe : recipes) {
             day.getRecipeIds().add(recipe.getId());
         }

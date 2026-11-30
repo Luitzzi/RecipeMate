@@ -1,44 +1,53 @@
-import { useMemo, useState } from "react";
-import { LeftOutlined, RightOutlined } from "@ant-design/icons";
+import {
+  LeftOutlined,
+  RightOutlined,
+  ShoppingCartOutlined,
+} from "@ant-design/icons";
 import {
   Button,
   Col,
   type DatePickerProps,
   Flex,
+  FloatButton,
+  Grid,
   Row,
   Space,
   Spin,
   Tooltip,
   Typography,
 } from "antd";
+import { DatePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
+import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+
 import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
 import { useFetch } from "#/common/hooks/useFetch.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
-import { DatePicker } from "antd";
 import {
   Language,
   type MealPlanDayUiDTO,
   type RecipeUiDTO,
 } from "#/generated/interface-api.ts";
 import { tokens } from "#/theme/tokens.ts";
+
+import MealDrawer, { type PlannedRecipe } from "./MealDrawer.tsx";
 import { MealPlanDayCard } from "./MealPlanDayCard.tsx";
 
-const { RangePicker } = DatePicker;
+/** Size of the floating shopping button on phones. */
+const FLOAT_BUTTON_SIZE = 56;
+
 
 const DATE_FORMAT = "YYYY-MM-DD";
 const WEEK_FORMAT = "DD.MMM";
-const MONTH_FORMAT = "YYYY/MM";
 
 const startOfWeek = (date: Dayjs) =>
   date.startOf("day").subtract((date.day() + 6) % 7, "day");
 
 const emptyDay = (date: string): MealPlanDayUiDTO => ({
   date,
-  goShopping: false,
   recipeIds: [],
 });
 
@@ -47,6 +56,9 @@ export const MealPreppingPage = () => {
   const { recipe, mealPrepping } = useApi();
   const notification = useNotification();
   const language = i18n.resolvedLanguage === "de" ? Language.DE : Language.EN;
+  const screens = Grid.useBreakpoint();
+  const mobile = !screens.md;
+  const [shoppingOpen, setShoppingOpen] = useState(false);
 
   const [weekStart, setWeekStart] = useState(() => startOfWeek(dayjs()));
   const weekDays = useMemo(
@@ -100,12 +112,13 @@ export const MealPreppingPage = () => {
     }
   };
 
-  const plannedDays = weekDays.map((date) => getDay(date.format(DATE_FORMAT)));
-  const mealCount = plannedDays.reduce(
-    (count, day) => count + day.recipeIds.length,
-    0,
+  // Everything planned in the visible week, in day order
+  const shoppingEntries: PlannedRecipe[] = weekDays.flatMap((date) =>
+    getDay(date.format(DATE_FORMAT))
+      .recipeIds.map((recipeId) => recipesById.get(recipeId))
+      .filter((recipe) => recipe !== undefined)
+      .map((recipe) => ({ date, recipe })),
   );
-  const shoppingCount = plannedDays.filter((day) => day.goShopping).length;
 
   const customWeekStartEndFormat: DatePickerProps["format"] = (value) =>
     `${dayjs(value).startOf("week").format(WEEK_FORMAT)} - ${dayjs(value)
@@ -113,7 +126,16 @@ export const MealPreppingPage = () => {
       .format(WEEK_FORMAT)}`;
 
   return (
-    <Flex vertical gap={tokens.gap.medium}>
+    <Flex
+      vertical
+      gap={tokens.gap.medium}
+      // Keep the last day card scrollable past the floating button
+      style={{
+        paddingBottom: mobile
+          ? FLOAT_BUTTON_SIZE + tokens.layout.gutter.mobile
+          : undefined,
+      }}
+    >
       <SectionHeader title={t("title")} />
       <Flex justify="space-between" align="center" wrap gap={tokens.gap.small}>
         <Space.Compact>
@@ -134,12 +156,23 @@ export const MealPreppingPage = () => {
           </Tooltip>
         </Space.Compact>
 
-        <DatePicker
-          defaultValue={dayjs(weekDays[0])}
-          picker="week"
-          format={customWeekStartEndFormat}
-          onPickerValueChange={(date) => setWeekStart(date)}
-        />
+        <Flex align="center" wrap gap={tokens.gap.small}>
+          <DatePicker
+            defaultValue={dayjs(weekDays[0])}
+            picker="week"
+            format={customWeekStartEndFormat}
+            onPickerValueChange={(date) => setWeekStart(date)}
+          />
+          {!mobile && (
+            <Button
+              type="primary"
+              icon={<ShoppingCartOutlined />}
+              onClick={() => setShoppingOpen(true)}
+            >
+              {t("shopWeek")}
+            </Button>
+          )}
+        </Flex>
       </Flex>
       {loadError ? (
         <Typography.Text type="danger">{t("loadFailed")}</Typography.Text>
@@ -163,6 +196,34 @@ export const MealPreppingPage = () => {
           </Row>
         </Spin>
       )}
+
+      {mobile && (
+        <FloatButton
+          type="primary"
+          shape="circle"
+          icon={<ShoppingCartOutlined />}
+          tooltip={t("shopWeek")}
+          aria-label={t("shopWeek")}
+          badge={{ count: shoppingEntries.length }}
+          onClick={() => setShoppingOpen(true)}
+          // Centered above the sticky tab bar
+          style={{
+            insetInlineStart: "50%",
+            insetInlineEnd: "auto",
+            transform: "translateX(-50%)",
+            insetBlockEnd:
+              tokens.layout.mobileTabBarHeight + tokens.layout.gutter.mobile,
+            width: FLOAT_BUTTON_SIZE,
+            height: FLOAT_BUTTON_SIZE,
+          }}
+        />
+      )}
+
+      <MealDrawer
+        open={shoppingOpen}
+        onClose={() => setShoppingOpen(false)}
+        entries={shoppingEntries}
+      />
     </Flex>
   );
 };

@@ -7,9 +7,11 @@ import { initReactI18next } from "react-i18next";
 
 import commonDE from "##/locales/de/common.json";
 import enumsDE from "##/locales/de/enums.json";
+import mealPreppingDE from "##/locales/de/meal-prepping.json";
 import recipeOverviewDE from "##/locales/de/recipe-overview.json";
 import commonEN from "##/locales/en/common.json";
 import enumsEN from "##/locales/en/enums.json";
+import mealPreppingEN from "##/locales/en/meal-prepping.json";
 import recipeOverviewEN from "##/locales/en/recipe-overview.json";
 
 import type { EnumTranslations } from "./enumTranslations.ts";
@@ -22,11 +24,13 @@ export const resources = {
   de: {
     common: commonDE,
     recipeOverview: recipeOverviewDE,
+    mealPrepping: mealPreppingDE,
     enums: enumsDE satisfies EnumTranslations,
   },
   en: {
     common: commonEN,
     recipeOverview: recipeOverviewEN,
+    mealPrepping: mealPreppingEN,
     enums: enumsEN satisfies EnumTranslations,
   },
 } as const;

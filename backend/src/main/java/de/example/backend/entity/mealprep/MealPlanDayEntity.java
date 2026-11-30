@@ -34,9 +34,6 @@ public class MealPlanDayEntity {
     @Column(nullable = false)
     private LocalDate date;
 
-    @Column(nullable = false)
-    private boolean goShopping;
-
     @Setter(AccessLevel.NONE)
     @ManyToMany
     @JoinTable(
@@ -57,6 +54,6 @@ public class MealPlanDayEntity {
     }
 
     public boolean isEmpty() {
-        return recipes.isEmpty() && !goShopping;
+        return recipes.isEmpty();
     }
 }

@@ -2,13 +2,14 @@ import {PlusOutlined} from "@ant-design/icons";
 import {Button, Card, Flex, Tag} from "antd";
 import dayjs, {type Dayjs} from "dayjs";
 import {useTranslation} from "react-i18next";
+
 import type {
 	MealPlanDayUiDTO,
 	RecipeUiDTO,
 } from "#/generated/interface-api.ts";
 import {tokens} from "#/theme/tokens.ts";
+
 import {RecipePickerPopover} from "./RecipePickerPopover.tsx";
-import MealDrawer from "#/page/meal-prepping/MealDrawer.tsx";
 
 type MealPlanDayCardProps = {
 	date: Dayjs;
@@ -78,12 +79,6 @@ export const MealPlanDayCard = (props: MealPlanDayCardProps) => {
 					</Button>
 				</RecipePickerPopover>
 
-				{/* CTA */}
-				<MealDrawer
-					recipes={day.recipeIds
-						.map((recipeId) => recipesById.get(recipeId))
-						.filter((recipe) => recipe !== undefined)}
-				/>
 			</Flex>
 		</Card>
 	);
