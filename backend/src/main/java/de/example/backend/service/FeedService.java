@@ -6,8 +6,8 @@ import de.example.backend.boundary.dto.feed.FeedSectionUiDTO;
 import de.example.backend.boundary.dto.feed.RecipeSummaryUiDTO;
 import de.example.backend.entity.recipe.RecipeProperty;
 import de.example.backend.entity.user.UserEntity;
-import de.example.backend.repository.querydsl.RecipeQueries;
-import de.example.backend.repository.querydsl.RecipeSummaryProjection;
+import de.example.backend.repository.query.RecipeQueries;
+import de.example.backend.repository.query.RecipeSummaryProjection;
 import de.example.backend.service.exception.feed.InvalidFeedSectionException;
 import de.example.backend.service.image_storage.ImageStorageService;
 import jakarta.annotation.Nullable;
@@ -69,11 +69,11 @@ public class FeedService {
         Page<RecipeSummaryProjection> recipes = recipeQueries.findSummaryPageOfOwnerWithProperties(
                 owner, section.properties(), pageable);
 
+        // Sign all cover images of the page at once instead of one call per recipe
         List<String> coverImageKeys = recipes.stream()
                 .map(RecipeSummaryProjection::coverImageKey)
                 .filter(Objects::nonNull)
                 .toList();
-
         Map<String, String> coverImageUrls = imageStorageService.createDownloadUrls(coverImageKeys, owner);
 
         return PageUiDTO.from(recipes.map(recipe -> toSummaryUiDTO(recipe, coverImageUrls)));
@@ -113,6 +113,7 @@ public class FeedService {
             return new FeedSection(type, property);
         }
 
+        /** Properties the recipes of the section must have. Empty for RECENT, so it contains all recipes. */
         Set<RecipeProperty> properties() {
             return property != null ? Set.of(property) : Set.of();
         }

@@ -1,4 +1,4 @@
-package de.example.backend.repository.querydsl;
+package de.example.backend.repository.query;
 
 import de.example.backend.entity.recipe.Diet;
 import jakarta.annotation.Nullable;

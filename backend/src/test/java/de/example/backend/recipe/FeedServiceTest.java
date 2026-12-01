@@ -20,6 +20,7 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 
 import java.time.Instant;
 import java.util.List;
+import java.util.UUID;
 import java.util.function.Consumer;
 
 import static de.example.backend.recipe.RecipeTestData.createRecipeUiDTO;
@@ -104,7 +105,7 @@ public class FeedServiceTest extends AbstractRecipeServiceTest {
 
     @Test
     void getSections_containsOnlyRecipesOfTheOwner() {
-        UserEntity otherUser = new UserEntity();
+        UserEntity otherUser = new UserEntity(UUID.randomUUID());
         entityManager.persist(otherUser);
         RecipeUiDTO foreignRecipe = createRecipeUiDTO();
         foreignRecipe.setTitle("Foreign");

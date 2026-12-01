@@ -6,6 +6,7 @@ import {
   RecipeUiControllerClient,
   UserUiControllerClient,
   type HttpClient,
+  FeedUiControllerClient,
 } from "#/generated/interface-api.ts";
 
 export const createApi = (httpClient: HttpClient) => ({
@@ -15,6 +16,7 @@ export const createApi = (httpClient: HttpClient) => ({
   ingredient: new IngredientUiControllerClient(httpClient),
   recipe: new RecipeUiControllerClient(httpClient),
   user: new UserUiControllerClient(httpClient),
+  feed: new FeedUiControllerClient(httpClient),
 });
 
 export type Api = ReturnType<typeof createApi>;
