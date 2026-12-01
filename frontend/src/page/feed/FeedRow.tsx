@@ -53,12 +53,11 @@ export const FeedRow = ({ section }: FeedRowProps) => {
 
   return (
     <div>
-      <SectionHeader
-        title={title}
-        description={t("recipeCount", {
-          count: section.recipes.totalElements,
-        })}
-      />
+      <Flex gap={tokens.gap.medium} justify="space-between" style={{}}>
+        <h3>{title}</h3>
+
+        <p>{section.recipes.totalElements}</p>
+      </Flex>
 
       {error && (
         <Alert

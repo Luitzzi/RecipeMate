@@ -1,74 +1,96 @@
-import { PictureOutlined } from "@ant-design/icons";
-import { Card, Flex } from "antd";
+import { Flex, Typography } from "antd";
+import { ChefHat, Clock, type LucideIcon, Utensils } from "lucide-react";
 import type { CSSProperties } from "react";
-import { useNavigate } from "react-router";
+import { useTranslation } from "react-i18next";
+import { Link } from "react-router";
 
 import type { RecipeSummaryUiDTO } from "#/generated/interface-api.ts";
+import {
+  isKnownDifficulty,
+  useRecipeFormats,
+} from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
 
-// TODO: No design token exists for these values yet.
-const CARD_WIDTH = "14rem";
-const TITLE_OVERLAY = "linear-gradient(to top, black, transparent)";
+// TODO: No design token exists for these values yet. Taken from the Figma "Recipe Card".
+const CARD_WIDTH = 240;
+const IMAGE_HEIGHT = 180;
 
 const imageFrameStyle: CSSProperties = {
   width: "100%",
-  aspectRatio: "1 / 1",
-  background: tokens.color.background.subtle,
+  height: IMAGE_HEIGHT,
+  borderRadius: tokens.radius.large,
+  background: tokens.color.fill,
 };
 
 type FeedRecipeCardProps = {
   recipe: RecipeSummaryUiDTO;
 };
 
+/** Recipe teaser of a feed row: cover image, title, cook time and difficulty. Links to the recipe. */
 export const FeedRecipeCard = ({ recipe }: FeedRecipeCardProps) => {
-  const navigate = useNavigate();
+  const { t } = useTranslation("enums");
+  const { formatMinutes } = useRecipeFormats();
+
+  const difficulty = isKnownDifficulty(recipe.difficulty)
+    ? t(`difficulty.${recipe.difficulty}`)
+    : t("difficulty.fallback", { level: recipe.difficulty });
 
   return (
-    <Card
-      hoverable
-      variant="borderless"
-      onClick={() => navigate(`/recipe/${recipe.id}`)}
-      styles={{
-        root: {
-          boxShadow: "none",
-          background: tokens.color.fill,
-          minWidth: CARD_WIDTH,
-          width: CARD_WIDTH,
-          overflow: "hidden",
-          position: "relative",
-        },
-        body: {
-          padding: `${tokens.padding.medium}px ${tokens.padding.large}px`,
-          position: "absolute",
-          bottom: 0,
-          width: "100%",
-          background: TITLE_OVERLAY,
-        },
-      }}
-      cover={<RecipeCoverImage url={recipe.coverImageUrl} />}
+    <Link
+      to={`/recipe/${recipe.id}`}
+      draggable={false}
+      style={{ flex: `0 0 ${CARD_WIDTH}px`, color: "inherit" }}
     >
-      <Card.Meta
-        title={recipe.title}
-        styles={{
-          title: {
-            color: tokens.color.text.onPrimary,
-            fontSize: tokens.fontSize.large,
-          },
-        }}
-      />
-    </Card>
+      <Flex vertical gap={tokens.gap.small}>
+        <RecipeCoverImage url={recipe.coverImageUrl} />
+
+        <Flex vertical gap={tokens.gap.xsmall}>
+          <Typography.Text
+            strong
+            ellipsis={{ tooltip: recipe.title }}
+            style={{ fontSize: tokens.fontSize.large }}
+          >
+            {recipe.title}
+          </Typography.Text>
+
+          <Flex gap={tokens.gap.medium}>
+            <RecipeMeta
+              icon={Clock}
+              label={formatMinutes(recipe.cookTimeInMinutes)}
+            />
+            <RecipeMeta icon={ChefHat} label={difficulty} />
+          </Flex>
+        </Flex>
+      </Flex>
+    </Link>
   );
 };
+
+const RecipeMeta = ({
+  icon: Icon,
+  label,
+}: {
+  icon: LucideIcon;
+  label: string;
+}) => (
+  <Flex align="center" gap={tokens.gap.xsmall}>
+    <Icon size={tokens.iconSize.medium} color={tokens.color.text.tertiary} />
+    <Typography.Text
+      type="secondary"
+      style={{ fontSize: tokens.fontSize.small }}
+    >
+      {label}
+    </Typography.Text>
+  </Flex>
+);
 
 const RecipeCoverImage = ({ url }: { url?: string }) => {
   if (!url) {
     return (
       <Flex align="center" justify="center" style={imageFrameStyle}>
-        <PictureOutlined
-          style={{
-            fontSize: tokens.controlHeight.large,
-            color: tokens.color.text.disabled,
-          }}
+        <Utensils
+          size={tokens.iconSize.large}
+          color={tokens.color.text.disabled}
         />
       </Flex>
     );

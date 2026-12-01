@@ -1,21 +1,24 @@
-import { SearchOutlined } from "@ant-design/icons";
-import { Button, Empty, Flex, Result, Spin } from "antd";
+import { Empty, Flex, Grid, Result, Spin } from "antd";
 import { useTranslation } from "react-i18next";
-import { useNavigate } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
-import { SectionHeader } from "#/common/components/SectionHeader.tsx";
 import { useFetchOnce } from "#/common/hooks/useFetchOnce.ts";
+import { FeedHero } from "#/page/feed/FeedHero.tsx";
 import { FeedRow } from "#/page/feed/FeedRow.tsx";
 import { tokens } from "#/theme/tokens.ts";
 
 export default function FeedPage() {
-  const navigate = useNavigate();
   const { t } = useTranslation("feed");
   const api = useApi();
+  const screens = Grid.useBreakpoint();
 
   // The backend defines the sections and omits empty ones
   const [sections, loading, error] = useFetchOnce(() => api.feed.getSections());
+
+  // Blocks of the page are separated like the page frame's gutter
+  const blockGap = screens.md
+    ? tokens.layout.gutter.desktop
+    : tokens.layout.gutter.mobile;
 
   const renderSections = () => {
     if (error) {
@@ -50,19 +53,13 @@ export default function FeedPage() {
   return (
     <Flex
       vertical
-      gap={tokens.gap.large}
+      gap={blockGap}
       style={{ paddingBottom: tokens.padding.large }}
     >
-      <SectionHeader
-        title={t("title")}
-        extra={
-          <Button
-            icon={<SearchOutlined />}
-            aria-label={t("search")}
-            onClick={() => navigate("/recipe-search")}
-          />
-        }
-      />
+      <FeedHero />
+
+      {/* TODO OSA: "Deine Woche" preview, needs a meal plan endpoint */}
+
       {renderSections()}
     </Flex>
   );

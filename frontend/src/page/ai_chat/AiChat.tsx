@@ -1,11 +1,12 @@
 import { FloatButton, Grid, Popover } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
-import { useRef, useState } from "react";
+import { useRef } from "react";
 
 import mate_head from "#/assets/mate/mate_head.webp";
 import { tokens } from "#/theme/tokens.ts";
 import { useAiChatCurrentView } from "##/src/common/hooks/useAiChatCurrentView.ts";
 
+import { useAiChatOpen } from "./aiChatOpenContext";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatInput } from "./components/ChatInput";
 import { ChatMessages } from "./components/ChatMessages";
@@ -18,7 +19,7 @@ const POPOVER_ARROW_GAP = 12;
 
 export const AiChat = () => {
   // --- Popover State ---
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = useAiChatOpen();
   const inputRef = useRef<TextAreaRef>(null);
 
   // --- Chat ---
