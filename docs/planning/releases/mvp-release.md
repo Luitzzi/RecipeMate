@@ -12,6 +12,13 @@ From there product can be evaluated and the next steps planned accordingly.
 
 - Implemented xy
 
+**Johannes:**
+
+- "Mate" AI companion: chat sidebar with per-session history, awareness of the current view, and tools to read and create recipes (validated via JSON schema and a validator agent) and to convert units
+- Backend foundation: global exception handling, validated DTO hierarchy, domain-based package structure, mock user
+- Frontend foundation: generated TypeScript API clients with `useApi` hook, session storage via `useSessionStorage` hook
+- Infrastructure: MkDocs docs site, GitHub Actions (docs deploy), Dockerfiles and compose setups, `mise` dev environment, code formatting, README setup steps
+
 ### Page-Flow
 
 ![](../../assets/images/page-flow-mvp.png)

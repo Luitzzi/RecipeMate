@@ -5,6 +5,7 @@ import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.exception.feed.InvalidFeedSectionException;
 import de.example.backend.service.exception.image.InvalidImageException;
+import de.example.backend.service.exception.ingredient.InvalidIngredientException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -16,10 +17,9 @@ import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
 import com.anthropic.errors.AnthropicServiceException;
-import com.anthropic.errors.PermissionDeniedException;
-import com.anthropic.errors.UnauthorizedException;
 
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
+import de.example.backend.service.exception.user.UserNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
@@ -51,6 +51,13 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(UserNotFoundException.class)
+    ProblemDetail handleUserNotFound(UserNotFoundException ex) {
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
+        problem.setTitle("User not found");
+        return problem;
+    }
+
     @ExceptionHandler(ChatResponseFailedException.class)
     ProblemDetail handleChatResponseFailed(ChatResponseFailedException ex) {
         log.error("Chat response failed", ex);
@@ -59,7 +66,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler({ UnauthorizedException.class, PermissionDeniedException.class })
+    @ExceptionHandler({ com.anthropic.errors.UnauthorizedException.class,
+            com.anthropic.errors.PermissionDeniedException.class })
     public ResponseEntity<ProblemDetail> handleAiAuthFailed(AnthropicServiceException ex) {
         log.error("Anthropic auth failed, check API key config", ex);
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
@@ -91,10 +99,11 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
-    @ExceptionHandler(InvalidFeedSectionException.class)
-    ProblemDetail handleInvalidFeedSection(InvalidFeedSectionException ex) {
+    @ExceptionHandler(InvalidIngredientException.class)
+    ProblemDetail handleInvalidIngredient(InvalidIngredientException ex) {
+        log.warn("Invalid ingredient request", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
-        problem.setTitle("Invalid feed section");
+        problem.setTitle("Invalid ingredient");
         return problem;
     }
 }

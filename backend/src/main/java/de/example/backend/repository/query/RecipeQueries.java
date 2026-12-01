@@ -1,16 +1,15 @@
-package de.example.backend.repository.querydsl;
+package de.example.backend.repository.query;
 
 import com.querydsl.core.types.Predicate;
-import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.Expressions;
+import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.entity.Language;
-import de.example.backend.entity.image.QImageEntity;
+import de.example.backend.entity.folder.QFolderEntity;
 import de.example.backend.entity.recipe.Cuisine;
 import de.example.backend.entity.recipe.Diet;
-import de.example.backend.entity.recipe.QRecipeEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.recipe.RecipeProperty;
 import de.example.backend.entity.user.UserEntity;
@@ -21,6 +20,8 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.support.PageableExecutionUtils;
 import org.springframework.stereotype.Component;
 import org.springframework.util.StringUtils;
+
+import de.example.backend.entity.recipe.QRecipeEntity;
 
 import java.util.List;
 import java.util.Set;
@@ -37,7 +38,7 @@ public class RecipeQueries {
      * Ordered from newest to oldest. The sort of the pageable is not applied.
      */
     public Page<RecipeEntity> findPageOfOwnerMatchingFilter(RecipeFilterUiDTO filter, UserEntity owner,
-            Pageable pageable) {
+                                                            Pageable pageable) {
         Predicate ownerAndFilterCriteria = isOwnedByAndMatchesFilter(filter, owner);
 
         List<RecipeEntity> recipes = queryFactory.selectFrom(ENTITY)
@@ -48,37 +49,6 @@ public class RecipeQueries {
                 .fetch();
 
         return PageableExecutionUtils.getPage(recipes, pageable, () -> getTotalCount(ownerAndFilterCriteria));
-    }
-
-    /**
-     * Compact recipes of the owner having all given properties (all recipes if empty).
-     * Ordered from newest to oldest.
-     * The sort of the pageable is not applied.
-     */
-    public Page<RecipeSummaryProjection> findSummaryPageOfOwnerWithProperties(UserEntity owner,
-            Set<RecipeProperty> properties, Pageable pageable) {
-        Predicate criteria = Expressions.allOf(isOwnedBy(owner), hasAllProperties(properties));
-        QImageEntity coverImage = new QImageEntity("coverImage");
-
-        List<RecipeSummaryProjection> recipes = queryFactory
-                .select(Projections.constructor(RecipeSummaryProjection.class,
-                        ENTITY.id,
-                        ENTITY.title,
-                        ENTITY.cookTimeInMinutes,
-                        ENTITY.difficulty,
-                        ENTITY.diet,
-                        coverImage.key))
-                .from(ENTITY)
-                // The cover image is the image at position 0 of the ordered image list
-                .leftJoin(ENTITY.images, coverImage)
-                .on(Expressions.numberTemplate(Integer.class, "index({0})", coverImage).eq(0))
-                .where(criteria)
-                .orderBy(ENTITY.createdAt.desc(), ENTITY.id.desc())
-                .offset(pageable.getOffset())
-                .limit(pageable.getPageSize())
-                .fetch();
-
-        return PageableExecutionUtils.getPage(recipes, pageable, () -> getTotalCount(criteria));
     }
 
     public Long getTotalCount(Predicate ownerAndFilterCriteria) {
@@ -110,7 +80,6 @@ public class RecipeQueries {
                 .fetch();
     }
 
-    // TODO LGE/JPI: Apply filter.getFolderName() as soon as folders exist in the data model
     private Predicate isOwnedByAndMatchesFilter(RecipeFilterUiDTO filter, UserEntity owner) {
         return Expressions.allOf(
                 isOwnedBy(owner),
@@ -121,7 +90,8 @@ public class RecipeQueries {
                 difficultyIsAtMost(filter.getMaxDifficulty()),
                 hasAtLeastOneOfCuisines(filter.getCuisines()),
                 hasAllProperties(filter.getProperties()),
-                containsAllIngredients(filter.getIngredientIds()));
+                containsAllIngredients(filter.getIngredientIds()),
+                isInFolder(filter.getFolderId()));
     }
 
     @Nullable
@@ -169,5 +139,17 @@ public class RecipeQueries {
         return Expressions.allOf(ingredientIds.stream()
                 .map(ingredientId -> ENTITY.ingredients.any().ingredient.id.eq(ingredientId))
                 .toArray(BooleanExpression[]::new));
+    }
+
+    @Nullable
+    private BooleanExpression isInFolder(@Nullable Long folderId) {
+        if (folderId == null)
+            return null;
+        QFolderEntity folder = QFolderEntity.folderEntity;
+        return JPAExpressions.selectOne()
+                .from(folder)
+                .where(folder.id.eq(folderId),
+                        folder.recipes.contains(ENTITY))
+                .exists();
     }
 }

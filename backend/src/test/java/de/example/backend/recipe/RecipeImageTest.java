@@ -13,6 +13,7 @@ import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException;
 
 import java.time.Instant;
+import java.util.UUID;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -104,7 +105,7 @@ public class RecipeImageTest extends AbstractRecipeServiceTest {
 
     @Test
     void create_rejectsImageOfOtherUser() {
-        UserEntity otherUser = new UserEntity();
+        UserEntity otherUser = new UserEntity(UUID.randomUUID());
         entityManager.persist(otherUser);
         uploadImage("foreign-image", otherUser, ImageUploadStatus.RESERVED, "image/png", 1_000L);
         dataSchemaTestUtils.flushAndClear();

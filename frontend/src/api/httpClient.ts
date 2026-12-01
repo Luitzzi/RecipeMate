@@ -1,4 +1,11 @@
+import { userManager } from "#/auth/userManager.ts";
 import type { HttpClient } from "#/generated/interface-api.ts";
+
+/** Keycloak access token of the logged-in user as Bearer header. */
+const authHeader = async (): Promise<Record<string, string>> => {
+  const user = await userManager.getUser();
+  return user ? { Authorization: `Bearer ${user.access_token}` } : {};
+};
 
 type QueryParams = Record<string, unknown> | undefined;
 
@@ -32,9 +39,11 @@ const RESPONSE_PARSERS: Partial<Record<string, (text: string) => unknown>> = {
 export const fetchHttpClient: HttpClient = {
   async request({ method, url, queryParams, data }) {
     const requestUrl = `/${url}${buildQueryString(queryParams)}`;
+    const body = jsonBody(data);
     const response = await fetch(requestUrl, {
       method,
-      ...jsonBody(data),
+      ...body,
+      headers: { ...body.headers, ...(await authHeader()) },
     });
 
     if (!response.ok) {

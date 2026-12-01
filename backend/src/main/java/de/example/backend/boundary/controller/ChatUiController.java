@@ -10,7 +10,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.RequestMapping;
 
 import de.example.backend.boundary.dto.chat.ChatRequestUiDTO;
+import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.ChatService;
+import de.example.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -28,7 +30,8 @@ public class ChatUiController {
     @PostMapping("/")
     @Operation(summary = "Create a new chat")
     UUID createChat() {
-        return this.chatBA.startChat();
+        UserEntity owner = UserService.TEST_USER;
+        return this.chatBA.startChat(owner);
     }
 
     @PostMapping("/{chatId}")
@@ -38,6 +41,7 @@ public class ChatUiController {
     ResponseEntity<String> sendMessage(
             @PathVariable UUID chatId,
             @Valid @RequestBody ChatRequestUiDTO request) {
-        return ResponseEntity.ok(this.chatBA.sendMessage(request, chatId));
+        UserEntity owner = UserService.TEST_USER;
+        return ResponseEntity.ok(this.chatBA.sendMessage(request, chatId, owner));
     }
 }
