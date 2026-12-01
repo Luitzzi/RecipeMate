@@ -6,19 +6,19 @@ import {
 } from "react-router";
 
 import FeedPage from "#/page/feed/FeedPage.tsx";
-import ProfilePage from "#/page/profile/ProfilePage.tsx";
+import MealPreppingPage from "#/page/meal-prepping/ShoppingListPage.tsx";
 import { RecipeOverviewPage } from "#/page/recipe/overview/RecipeOverviewPage.tsx";
 import { RecipeCreationPage } from "#/page/recipe_creation/RecipeCreationPage.tsx";
 import { RecipeSearchPage } from "#/page/recipe_search/RecipeSearchPage.tsx";
 import ShoppingListPage from "#/page/shopping-list/ShoppingListPage.tsx";
 import { TestPage } from "#/page/test/TestPage.tsx";
+import { ProfilePage } from "#/page/profile/ProfilePage.tsx";
 
 import { AI_CHAT_HANDLE } from "./common/hooks/useAiChatCurrentView.ts";
 import { ComponentsDocsPage } from "./page/docs/ComponentsDocsPage.tsx";
 import { DocsPage } from "./page/docs/DocsPage.tsx";
 import { FolderPage } from "./page/folders/FolderPage.tsx";
 import { RootLayout } from "./page/layout/RootLayout.tsx";
-import {MealPreppingPage} from "#/page/meal-prepping/MealPreppingPage.tsx";
 
 const router = createBrowserRouter(
   createRoutesFromElements(

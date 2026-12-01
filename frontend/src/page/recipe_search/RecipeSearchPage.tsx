@@ -1,5 +1,6 @@
 import { Form, Pagination } from "antd";
 import { useState } from "react";
+import { useLocation } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
@@ -21,7 +22,10 @@ export const RecipeSearchPage = () => {
   const notify = useNotification();
   const [form] = Form.useForm<RecipeSearchFormValues>();
 
-  const [folderName, setFolderName] = useState<string>();
+  // Set when the search is opened from a folder (FolderPage navigation state)
+  const folderId = (
+    useLocation().state as { filter?: { folderId?: number } } | null
+  )?.filter?.folderId;
   // Changing the page must keep the searched filter, even if the form was edited since
   const [searchedFilter, setSearchedFilter] = useState<RecipeFilterUiDTO>();
 
@@ -29,13 +33,6 @@ export const RecipeSearchPage = () => {
     (filter: RecipeFilterUiDTO, page: number) =>
       recipe.filter(filter, { page, size: RESULTS_PER_PAGE }),
   );
-
-  const getResultsPrefix = () => {
-    if (folderName !== undefined) {
-      return ` für Folder ${folderName}`;
-    }
-    return "";
-  };
 
   const searchRecipesWithErrorHandling = (
     filter: RecipeFilterUiDTO,
@@ -46,8 +43,7 @@ export const RecipeSearchPage = () => {
     );
 
   const handleSearch = (values: RecipeSearchFormValues) => {
-    const filter = toRecipeFilterUiDTO(values);
-    setFolderName(filter.folderName);
+    const filter = { ...toRecipeFilterUiDTO(values), folderId };
     setSearchedFilter(filter);
     searchRecipesWithErrorHandling(filter, 0);
   };
@@ -61,7 +57,7 @@ export const RecipeSearchPage = () => {
       />
 
       <SectionHeader
-        title={"Ergebnisse" + getResultsPrefix()}
+        title={"Ergebnisse"}
         description={
           resultPage && !searchError
             ? `${resultPage.totalElements} Rezepte gefunden`

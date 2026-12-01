@@ -13,9 +13,8 @@ import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.FolderRepository;
 import de.example.backend.repository.RecipeRepository;
-import de.example.backend.repository.querydsl.FolderQueries;
+import de.example.backend.repository.query.FolderQueries;
 import de.example.backend.service.exception.AlreadyExistsException;
-import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.mapper.FolderMapper;
 import lombok.RequiredArgsConstructor;
@@ -31,17 +30,7 @@ public class FolderService {
     private final FolderMapper folderMapper;
 
     private final RecipeRepository recipeRepository;
-    private final RecipeService recipeService;
-
-    private boolean hasAccess(FolderEntity folder, UserEntity subject) {
-        return folder.getOwner().getId().equals(subject.getId());
-    }
-
-    private void assertHasAccess(FolderEntity folder, UserEntity subject) {
-        if (!hasAccess(folder, subject))
-            throw new NoAccessException(
-                    "Folder " + folder.getId(), subject.getId().toString());
-    }
+    private final AccessGuard accessGuard;
 
     private void assertFolderNameUnique(String name, UserEntity subject) {
         if (folderQueries.existsByNameAndOwner(name, subject))
@@ -52,7 +41,7 @@ public class FolderService {
     public Optional<FolderUiDTO> get(Long id, UserEntity subject) {
         return folderRepository.findById(id)
                 .map(folder -> {
-                    assertHasAccess(folder, subject);
+                    accessGuard.assertOwner(folder, subject);
                     return folderMapper.toDTO(folder);
                 });
     }
@@ -76,7 +65,7 @@ public class FolderService {
     public Optional<FolderUiDTO> delete(Long id, UserEntity subject) {
         return folderRepository.findById(id)
                 .map(folder -> {
-                    assertHasAccess(folder, subject);
+                    accessGuard.assertOwner(folder, subject);
                     folderRepository.delete(folder);
                     return folderMapper.toDTO(folder);
                 });
@@ -86,7 +75,7 @@ public class FolderService {
     public Optional<FolderUiDTO> update(FolderUiDTO folder, UserEntity subject) {
         return folderRepository.findById(folder.getId())
                 .map(existingFolder -> {
-                    assertHasAccess(existingFolder, subject);
+                    accessGuard.assertOwner(existingFolder, subject);
                     if (!existingFolder.getName().equals(folder.getName()))
                         assertFolderNameUnique(folder.getName(), subject);
 
@@ -103,11 +92,11 @@ public class FolderService {
     public void addRecipe(Long folderId, Long recipeId, UserEntity subject) {
         FolderEntity folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new NotFoundException("Folder with ID " + folderId));
-        assertHasAccess(folder, subject);
+        accessGuard.assertOwner(folder, subject);
 
         RecipeEntity recipe = recipeRepository.findById(recipeId)
                 .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
-        recipeService.assertHasAccess(recipe, subject);
+        accessGuard.assertOwner(recipe, subject);
 
         folder.addRecipe(recipe);
         folderRepository.persist(folder);
@@ -117,11 +106,11 @@ public class FolderService {
     public void removeRecipe(Long folderId, Long recipeId, UserEntity subject) {
         FolderEntity folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new NotFoundException("Folder with ID " + folderId));
-        assertHasAccess(folder, subject);
+        accessGuard.assertOwner(folder, subject);
 
         RecipeEntity recipe = recipeRepository.findById(recipeId)
                 .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
-        recipeService.assertHasAccess(recipe, subject);
+        accessGuard.assertOwner(recipe, subject);
 
         folder.removeRecipe(recipe);
         folderRepository.persist(folder);
