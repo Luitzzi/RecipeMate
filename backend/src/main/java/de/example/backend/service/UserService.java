@@ -12,7 +12,6 @@ import de.example.backend.boundary.dto.user.UserUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.UserRepository;
-import de.example.backend.repository.query.UserQueries;
 import de.example.backend.service.exception.user.UserNotFoundException;
 import de.example.backend.service.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
@@ -23,18 +22,19 @@ import lombok.extern.slf4j.Slf4j;
 @RequiredArgsConstructor
 public class UserService {
 
-    /** Same id as the "testuser" in keycloak/import/recipemate-realm.json */
+    /**
+     * Same id as the "testuser" in keycloak/import/recipemate-realm.json
+     */
     public static final UserEntity TEST_USER = new UserEntity(
             UUID.fromString("00000000-0000-0000-0000-000000000001"));
 
     private final UserRepository userRepository;
-    private final UserQueries userQueries;
     private final UserMapper userMapper;
 
     @Transactional
     public void createTestUserIfMissing() {
         if (!userRepository.existsById(TEST_USER.getId())) {
-            userQueries.insert(TEST_USER);
+            userRepository.save(TEST_USER);
             log.info("Created the test user {}", TEST_USER.getId());
         } else {
             log.info("Skipping creating the test user. It already exists.");

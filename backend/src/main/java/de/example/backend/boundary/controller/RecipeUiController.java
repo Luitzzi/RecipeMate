@@ -19,6 +19,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/recipies")
@@ -27,6 +28,8 @@ import java.util.List;
 public class RecipeUiController {
 
     private final RecipeService recipeService;
+
+    private final UserService userService;
 
     @GetMapping
     @Operation(summary = "Get all recipes created by an user in a given language")
@@ -39,6 +42,7 @@ public class RecipeUiController {
     @Operation(summary = "Get a recipe")
     public ResponseEntity<RecipeUiDTO> get(
             @PathVariable Long id) {
+        UUID userId = userService.getCurrentUserId();
         return recipeService.get(id)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -49,7 +53,7 @@ public class RecipeUiController {
     public List<String> getRecipeTitles(@RequestParam String titlePrefix, @RequestParam Boolean considerOwner) {
         UserEntity owner = null;
         if (considerOwner)
-            owner = UserService.TEST_USER;
+            owner = userService.getCurrentUser();
         return recipeService.getRecipeTitles(titlePrefix, owner);
     }
 
