@@ -1,5 +1,6 @@
 package de.example.backend.service;
 
+import java.util.List;
 import java.util.UUID;
 
 import org.springframework.security.core.Authentication;
@@ -28,16 +29,24 @@ public class UserService {
     public static final UserEntity TEST_USER = new UserEntity(
             UUID.fromString("00000000-0000-0000-0000-000000000001"));
 
+    /**
+     * Same id as the "testuser2" in keycloak/import/recipemate-realm.json
+     */
+    public static final UserEntity TEST_USER_2 = new UserEntity(
+            UUID.fromString("00000000-0000-0000-0000-000000000002"));
+
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
     @Transactional
-    public void createTestUserIfMissing() {
-        if (!userRepository.existsById(TEST_USER.getId())) {
-            userRepository.save(TEST_USER);
-            log.info("Created the test user {}", TEST_USER.getId());
-        } else {
-            log.info("Skipping creating the test user. It already exists.");
+    public void createTestUsersIfMissing() {
+        for (UserEntity testUser : List.of(TEST_USER, TEST_USER_2)) {
+            if (!userRepository.existsById(testUser.getId())) {
+                userRepository.save(testUser);
+                log.info("Created the test user {}", testUser.getId());
+            } else {
+                log.info("Skipping creating the test user {}. It already exists.", testUser.getId());
+            }
         }
     }
 

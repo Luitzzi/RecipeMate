@@ -94,8 +94,8 @@ public class DatabaseSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         log.info("Seeding the database...");
 
-        log.info("Try to create the test user...");
-        userService.createTestUserIfMissing();
+        log.info("Try to create the test users...");
+        userService.createTestUsersIfMissing();
 
         log.info("Try to create the ingredients standing data...");
         if (ingredientService.doesIngredientsExist()) {
