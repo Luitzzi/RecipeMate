@@ -14,6 +14,11 @@ The docs are the source of truth. Read the relevant ones before writing code:
 - Backend: [techstack](docs/conventions/backend/techstack.md) · [conventions](docs/conventions/backend/bce-pattern-and-data-flow.md)
 - Frontend: [techstack](docs/conventions/frontend/techstack.md) · [API usage](docs/conventions/frontend/api-usage.md) · [design system](docs/conventions/frontend/design-system.md) · [i18n](docs/conventions/frontend/i18n-translations.md)
 
+## Checks
+
+Run the checks of every changed area: [backend](backend/AGENTS.md#checks) · [frontend](frontend/AGENTS.md#checks).
+Changed `*UiDTO` / `*UiController`: run the backend checks first, then the frontend checks.
+
 ## Answer style
 
 - Professional, concise, structured. No filler words.
