@@ -2,20 +2,20 @@
 
 All visual values live in `src/theme/tokens.ts`. Components read them from
 the exported `tokens` object. The values originate from
-`docs/antd-docs/ant-d-design-system.md`.
+`design-docs/antd-docs/ant-d-design-system.md`.
 
 ## Principles
 
 1. **One source.** Every color, spacing, size, radius and shadow in
    component code comes from `tokens`. This is the source of truth.
-   Only use hex codes for specific once occurring problems.
+   Never use own values (hex codes, px). If a token is missing, add it
+   here and in `tokens.ts` after discussing it.
 2. **No antd tokens in components.** Do not use `theme.useToken()` or
    `var(--ant-*)`. antd only receives our values through `themeConfig`
    (seed tokens), so its components stay consistent with ours.
 3. **Three sizes.** Scales use `small` / `medium` / `large`. If a
    design seems to need a fourth step, revisit the design first.
-4. **Role over value.** Pick a token by its purpose (`color.text.secondary`), hex values again only for very specific
-   problems.
+4. **Role over value.** Pick a token by its purpose (`color.text.secondary`), not by its value.
 5. **4 px grid.** All spacing values are multiples of 4.
 
 ## Token overview
