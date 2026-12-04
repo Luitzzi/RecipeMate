@@ -1,6 +1,7 @@
 [tools]
 node = "24"
 java = "temurin-21"
+gh = "2"
 
 [env]
 _.file = ".env"
