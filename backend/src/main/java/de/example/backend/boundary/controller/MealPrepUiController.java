@@ -1,5 +1,6 @@
 package de.example.backend.boundary.controller;
 
+import de.example.backend.boundary.dto.mealprep.MealPlanDayPreviewUiDTO;
 import de.example.backend.boundary.dto.mealprep.MealPlanDayUiDTO;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.MealPlanService;
@@ -30,6 +31,15 @@ public class MealPrepUiController {
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         UserEntity owner = UserService.TEST_USER;
         return mealPlanService.getRange(owner, from, to);
+    }
+
+    @GetMapping("/preview")
+    @Operation(summary = "Get the plan of consecutive days starting at 'from', including days without a plan")
+    public List<MealPlanDayPreviewUiDTO> getPreview(
+            @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(defaultValue = "5") int days) {
+        UserEntity owner = UserService.TEST_USER;
+        return mealPlanService.getPreview(owner, from, days);
     }
 
     @PutMapping("/{date}")

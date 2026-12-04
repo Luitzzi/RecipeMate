@@ -1,6 +1,8 @@
 package de.example.backend.service;
 
+import de.example.backend.boundary.dto.mealprep.MealPlanDayPreviewUiDTO;
 import de.example.backend.boundary.dto.mealprep.MealPlanDayUiDTO;
+import de.example.backend.boundary.dto.mealprep.MealPlanRecipeUiDTO;
 import de.example.backend.entity.mealprep.MealPlanDayEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -23,6 +25,9 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class MealPlanService {
 
+    /** Upper limit of the preview, so a request cannot load an arbitrary long range. */
+    public static final int MAX_PREVIEW_DAYS = 14;
+
     private final MealPlanDayMapper mealPlanDayMapper;
 
     private final MealPlanDayRepository mealPlanDayRepository;
@@ -38,6 +43,27 @@ public class MealPlanService {
 
         return mealPlanDayRepository.findAllByOwnerAndDateBetweenOrderByDate(owner, from, to).stream()
                 .map(mealPlanDayMapper::toUiDTO)
+                .toList();
+    }
+
+    /**
+     * Returns the plan of {@code days} consecutive days starting at {@code from}, in date order.
+     * Unlike {@link #getRange}, days without a plan are included with an empty recipe list.
+     *
+     * @throws InvalidMealPlanException If days is not between 1 and {@link #MAX_PREVIEW_DAYS}
+     */
+    @Transactional
+    public List<MealPlanDayPreviewUiDTO> getPreview(UserEntity owner, LocalDate from, int days) {
+        if (days < 1 || days > MAX_PREVIEW_DAYS)
+            throw new InvalidMealPlanException("'days' (" + days + ") must be between 1 and " + MAX_PREVIEW_DAYS);
+
+        LocalDate to = from.plusDays(days - 1L);
+        Map<LocalDate, MealPlanDayEntity> plannedDays = mealPlanDayRepository
+                .findWithRecipesByOwnerAndDateBetweenOrderByDate(owner, from, to).stream()
+                .collect(Collectors.toMap(MealPlanDayEntity::getDate, Function.identity()));
+
+        return from.datesUntil(to.plusDays(1))
+                .map(date -> new MealPlanDayPreviewUiDTO(date, toRecipeUiDTOs(plannedDays.get(date))))
                 .toList();
     }
 
@@ -64,6 +90,14 @@ public class MealPlanService {
             mealPlanDayRepository.persist(day);
         }
         return mealPlanDayMapper.toUiDTO(day);
+    }
+
+    private List<MealPlanRecipeUiDTO> toRecipeUiDTOs(MealPlanDayEntity day) {
+        if (day == null)
+            return List.of();
+        return day.getRecipes().stream()
+                .map(mealPlanDayMapper::toRecipeUiDTO)
+                .toList();
     }
 
     /**

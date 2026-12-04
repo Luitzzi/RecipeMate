@@ -18,6 +18,7 @@ import { DatePicker } from "antd";
 import dayjs, { type Dayjs } from "dayjs";
 import { useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useLocation } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
@@ -58,10 +59,12 @@ export const MealPreppingPage = () => {
   const mobile = !screens.md;
   const [shoppingOpen, setShoppingOpen] = useState(false);
 
-  const [weekStart, setWeekStart] = useState(() => startOfWeek(dayjs()));
-  const [selectedDate, setSelectedDate] = useState(() =>
-    dayjs().startOf("day"),
-  );
+  // Set when opened from the week preview (e.g. in the feed) to show that day
+  const passedDate = (useLocation().state as { date?: string } | null)?.date;
+  const initialDate = (passedDate ? dayjs(passedDate) : dayjs()).startOf("day");
+
+  const [weekStart, setWeekStart] = useState(() => startOfWeek(initialDate));
+  const [selectedDate, setSelectedDate] = useState(initialDate);
   const weekDays = useMemo(
     () => Array.from({ length: 7 }, (_, i) => weekStart.add(i, "day")),
     [weekStart],

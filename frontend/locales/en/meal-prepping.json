@@ -18,5 +18,15 @@
   "randomPicked": "Randomly picked: {{title}}",
   "noRecipes": "No recipes available",
   "loadFailed": "Meal plan could not be loaded",
-  "saveFailed": "Change could not be saved"
+  "saveFailed": "Change could not be saved",
+  "preview": {
+    "title": "Your week",
+    "description": "Planned meals for the next days",
+    "openPlanner": "Open meal prep",
+    "today": "Today · {{day}}",
+    "nothingPlanned": "Nothing planned yet",
+    "planRecipe": "Plan a recipe",
+    "moreRecipes_one": "+ {{count}} more dish",
+    "moreRecipes_other": "+ {{count}} more dishes"
+  }
 }

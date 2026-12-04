@@ -18,5 +18,15 @@
   "randomPicked": "Zufällig gewählt: {{title}}",
   "noRecipes": "Keine Rezepte vorhanden",
   "loadFailed": "Wochenplan konnte nicht geladen werden",
-  "saveFailed": "Änderung konnte nicht gespeichert werden"
+  "saveFailed": "Änderung konnte nicht gespeichert werden",
+  "preview": {
+    "title": "Deine Woche",
+    "description": "Geplante Gerichte für die nächsten Tage",
+    "openPlanner": "Zum Meal Prep",
+    "today": "Heute · {{day}}",
+    "nothingPlanned": "Noch nichts geplant",
+    "planRecipe": "Rezept einplanen",
+    "moreRecipes_one": "+ {{count}} weiteres Gericht",
+    "moreRecipes_other": "+ {{count}} weitere Gerichte"
+  }
 }
