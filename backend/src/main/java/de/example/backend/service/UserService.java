@@ -51,6 +51,18 @@ public class UserService {
     }
 
     /**
+     * Creates the user on its first request after the Keycloak registration.
+     * The id is the "sub" claim of the token, so the DB user and the Keycloak account match.
+     */
+    @Transactional
+    public void createUserIfMissing(UUID userId) {
+        if (!userRepository.existsById(userId)) {
+            userRepository.save(new UserEntity(userId));
+            log.info("Created user {} on first login", userId);
+        }
+    }
+
+    /**
      * Id of the logged-in user: the "sub" claim of the validated Keycloak access token.
      * Never take the user id from the request body or path.
      */
