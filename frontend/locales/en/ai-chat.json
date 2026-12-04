@@ -1,0 +1,14 @@
+{
+  "input": {
+    "addImages": "Add images",
+    "removeImage": "Remove image"
+  },
+  "images": {
+    "alt": "Image {{number}}",
+    "typeNotAllowed": "Only JPG, PNG or WebP images are allowed",
+    "tooMany": "You can send up to {{max}} images per message",
+    "preparationFailed": "The image could not be loaded"
+  },
+  "analysingImages_one": "Reading the image…",
+  "analysingImages_other": "Reading the images…"
+}

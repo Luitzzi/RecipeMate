@@ -1,6 +1,7 @@
 import { FloatButton, Grid, Popover } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import mate_head from "#/assets/mate/mate_head.webp";
 import { tokens } from "#/theme/tokens.ts";
@@ -23,8 +24,9 @@ export const AiChat = () => {
 
   // --- Chat ---
   const currentView = useAiChatCurrentView();
-  const { messages, sendMessage, loading, resetChat } =
+  const { messages, sendMessage, loading, pendingImageCount, resetChat } =
     useChatMessaging(currentView);
+  const { t } = useTranslation("aiChat");
 
   // --- Layout ---
   const screens = Grid.useBreakpoint();
@@ -75,7 +77,15 @@ export const AiChat = () => {
       }}
       content={
         <>
-          <ChatMessages messages={messages} loading={loading} />
+          <ChatMessages
+            messages={messages}
+            loading={loading}
+            loadingText={
+              pendingImageCount > 0
+                ? t("analysingImages", { count: pendingImageCount })
+                : undefined
+            }
+          />
 
           <ChatInput
             sendMessage={sendMessage}

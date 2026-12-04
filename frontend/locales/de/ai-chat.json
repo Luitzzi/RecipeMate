@@ -1,0 +1,14 @@
+{
+  "input": {
+    "addImages": "Bilder hinzufügen",
+    "removeImage": "Bild entfernen"
+  },
+  "images": {
+    "alt": "Bild {{number}}",
+    "typeNotAllowed": "Nur JPG-, PNG- oder WebP-Bilder sind erlaubt",
+    "tooMany": "Du kannst bis zu {{max}} Bilder pro Nachricht senden",
+    "preparationFailed": "Das Bild konnte nicht geladen werden"
+  },
+  "analysingImages_one": "Bild wird ausgewertet…",
+  "analysingImages_other": "Bilder werden ausgewertet…"
+}

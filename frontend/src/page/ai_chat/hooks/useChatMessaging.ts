@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 import { useApi } from "#/api/apiContext.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
@@ -5,6 +7,7 @@ import type {
   ChatRequestUiDTO,
   CurrentViewUiDTO,
 } from "#/generated/interface-api.ts";
+import type { PreparedChatImage } from "#/page/ai_chat/utils/prepareChatImage.ts";
 
 import { useChatSession } from "./useChatSession";
 
@@ -17,6 +20,9 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
     setLastMessageError,
     resetChat,
   } = useChatSession();
+
+  // Number of images in the pending request, they are analysed before Mate answers.
+  const [pendingImageCount, setPendingImageCount] = useState(0);
 
   const api = useApi();
   const notify = useNotification();
@@ -35,22 +41,32 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
     return id;
   };
 
-  const [requestAnswer, , loading] = useMutation(async (prompt: string) => {
-    const id = chatId ?? (await startChat());
+  const [requestAnswer, , loading] = useMutation(
+    async (prompt: string, images: PreparedChatImage[]) => {
+      const id = chatId ?? (await startChat());
 
-    const request = {
-      message: prompt,
-      currentView: currentView!,
-    } satisfies ChatRequestUiDTO;
-    return api.chat.sendMessage(id, request);
-  });
+      const request = {
+        message: prompt || undefined,
+        images: images.map(({ image }) => image),
+        currentView: currentView!,
+      } satisfies ChatRequestUiDTO;
+      return api.chat.sendMessage(id, request);
+    },
+  );
 
-  const sendMessage = async (prompt: string) => {
-    addMessage("user", prompt);
+  const sendMessage = async (
+    prompt: string,
+    images: PreparedChatImage[] = [],
+  ) => {
+    const thumbnails = images.map(({ thumbnail }) => thumbnail);
+    addMessage("user", prompt, thumbnails.length ? thumbnails : undefined);
 
-    const response = await requestAnswer(prompt).catch(onMessageError);
+    setPendingImageCount(images.length);
+    const response = await requestAnswer(prompt, images)
+      .catch(onMessageError)
+      .finally(() => setPendingImageCount(0));
     if (response) addMessage("ai", response);
   };
 
-  return { messages, sendMessage, loading, resetChat };
+  return { messages, sendMessage, loading, pendingImageCount, resetChat };
 };
