@@ -43,7 +43,6 @@ Deuxfleurs als freie Software. [Doku](https://garagehq.deuxfleurs.fr/documentati
 - **Redundanz:** Kopien, kein Erasure Coding
 - **Einschränkungen:** keine Versionierung, kein Object Lock, nur ein Teil der S3-API
 
-
 ## Umsetzung in RecipeMate
 
 ### Überblick
@@ -58,17 +57,16 @@ sequenceDiagram
     participant BE as Backend
     participant DB as Postgres
     participant S3 as Garage
-
-    FE->>BE: GET /api/images/uploadUrl?contentType=image/png
-    BE->>DB: ImageEntity (RESERVED) speichern
-    BE-->>FE: { key, url }
-    FE->>S3: PUT url (Bilddatei)
-    FE->>BE: Rezept/Ordner speichern mit imageKeys
-    BE->>S3: HEAD key (existiert? Typ? Größe?)
-    BE->>DB: Status ACTIVE
-    FE->>BE: GET /api/images/downloadUrl?key=...
-    BE-->>FE: { key, url }
-    FE->>S3: GET url
+    FE ->> BE: GET /api/images/uploadUrl?contentType=image/png
+    BE ->> DB: ImageEntity (RESERVED) speichern
+    BE -->> FE: { key, url }
+    FE ->> S3: PUT url (Bilddatei)
+    FE ->> BE: Rezept/Ordner speichern mit imageKeys
+    BE ->> S3: HEAD key (existiert? Typ? Größe?)
+    BE ->> DB: Status ACTIVE
+    FE ->> BE: GET /api/images/downloadUrl?key=...
+    BE -->> FE: { key, url }
+    FE ->> S3: GET url
 ```
 
 ### Ablauf
@@ -77,7 +75,8 @@ sequenceDiagram
    `users/<user-id>/<uuid>`, speichert ein `ImageEntity` mit Status `RESERVED` und gibt eine Presigned-PUT-URL zurück
    (gültig 5 Minuten, an den Content-Type gebunden).
 2. **Hochladen:** Das Frontend lädt die Datei per `PUT` direkt zu Garage (`putFile.ts`, `useImageUpload.ts`).
-3. **Verknüpfen:** Beim Speichern eines Rezepts (`imageKeys`) oder Ordners (`imageKey`) lädt `ImageStorageService.loadImages`
+3. **Verknüpfen:** Beim Speichern eines Rezepts (`imageKeys`) oder Ordners (`imageKey`) lädt
+   `ImageStorageService.loadImages`
    die Bilder. Geprüft wird:
     - Keys sind eindeutig, gehören dem User und haben Status `RESERVED`.
     - Das Objekt existiert in Garage (`HEAD`), Content-Type ist erlaubt, Größe ≤ 10 MB.
@@ -95,24 +94,24 @@ erhalten.
 
 ### Regeln
 
-| Regel              | Wert                                         | Ort                                      |
-|--------------------|----------------------------------------------|------------------------------------------|
-| Erlaubte Typen     | `image/jpeg`, `image/png`, `image/webp`      | Backend und Frontend                     |
-| Max. Größe         | 10 MB (Backend), 5 MB (Frontend)             | `ImageStorageService`, `imageUploadUtils` |
-| Max. Bilder/Rezept | 5                                            | Frontend (`MAX_IMAGE_AMOUNT`)            |
-| Upload-URL gültig  | 5 Minuten                                    | `ImageStorageService`                    |
-| Download-URL gültig | 15 Minuten                                   | `ImageStorageService`                    |
+| Regel               | Wert                                    | Ort                                       |
+|---------------------|-----------------------------------------|-------------------------------------------|
+| Erlaubte Typen      | `image/jpeg`, `image/png`, `image/webp` | Backend und Frontend                      |
+| Max. Größe          | 10 MB (Backend), 5 MB (Frontend)        | `ImageStorageService`, `imageUploadUtils` |
+| Max. Bilder/Rezept  | 5                                       | Frontend (`MAX_IMAGE_AMOUNT`)             |
+| Upload-URL gültig   | 5 Minuten                               | `ImageStorageService`                     |
+| Download-URL gültig | 15 Minuten                              | `ImageStorageService`                     |
 
 ### Code
 
-| Datei                                         | Aufgabe                                                   |
-|-----------------------------------------------|-----------------------------------------------------------|
-| `config/ImageStorageConfig.java`              | `S3Client` und `S3Presigner` (AWS SDK, Path-Style-Zugriff) |
-| `service/image_storage/ImageStorageService.java` | URLs ausstellen, Bilder prüfen, Garbage Collection     |
-| `boundary/controller/ImageUiController.java`  | Endpunkte `/api/images/uploadUrl` und `/downloadUrl`      |
-| `entity/image/ImageEntity.java`               | Key, Besitzer, Erstellzeit, Status `RESERVED` / `ACTIVE`  |
-| `frontend/src/common/hooks/useImageUpload.ts` | Validierung und Upload für antd `Upload`                  |
-| `frontend/src/common/hooks/useImageUrls.ts`   | Download-URLs für Keys laden                              |
+| Datei                                            | Aufgabe                                                    |
+|--------------------------------------------------|------------------------------------------------------------|
+| `config/ImageStorageConfig.java`                 | `S3Client` und `S3Presigner` (AWS SDK, Path-Style-Zugriff) |
+| `service/image_storage/ImageStorageService.java` | URLs ausstellen, Bilder prüfen, Garbage Collection         |
+| `boundary/controller/ImageUiController.java`     | Endpunkte `/api/images/uploadUrl` und `/downloadUrl`       |
+| `entity/image/ImageEntity.java`                  | Key, Besitzer, Erstellzeit, Status `RESERVED` / `ACTIVE`   |
+| `frontend/src/common/hooks/useImageUpload.ts`    | Validierung und Upload für antd `Upload`                   |
+| `frontend/src/common/hooks/useImageUrls.ts`      | Download-URLs für Keys laden                               |
 
 ### Lokale Entwicklung
 
@@ -134,8 +133,8 @@ Hilfs-Tasks:
 
 ### Offene Punkte
 
-- Controller nutzt noch `UserService.TEST_USER` statt des angemeldeten Users.
-- Objekte von `ACTIVE`-Bildern werden nie aus Garage gelöscht, auch wenn Rezept oder Ordner gelöscht werden (`RecipeEntity.removeImage` ist
+- Objekte von `ACTIVE`-Bildern werden nie aus Garage gelöscht, auch wenn Rezept oder Ordner gelöscht werden
+  (`RecipeEntity.removeImage` ist
   nicht implementiert).
 - Größenlimit unterscheidet sich zwischen Frontend (5 MB) und Backend (10 MB).
 - `compose.prod.yaml` enthält noch keinen Object Storage.
