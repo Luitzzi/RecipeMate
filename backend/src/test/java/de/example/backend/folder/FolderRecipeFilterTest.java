@@ -34,7 +34,12 @@ public class FolderRecipeFilterTest extends AbstractFolderTest {
 
     @Test
     void filter_withoutFolderReturnsAllRecipes() {
-        assertThat(filterIds(newFilter())).containsExactlyInAnyOrder(cakeId, pieId, soupId);
+        Long foreignRecipeId = createRecipe("Foreign cake", otherUser);
+        dataSchemaTestUtils.flushAndClear();
+
+        assertThat(filterIds(newFilter()))
+                .contains(cakeId, pieId, soupId)
+                .doesNotContain(foreignRecipeId);
     }
 
     @Test

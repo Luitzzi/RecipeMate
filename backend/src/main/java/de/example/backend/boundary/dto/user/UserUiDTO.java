@@ -36,7 +36,6 @@ public class UserUiDTO {
     @NotNull
     private List<Allergen> allergens = new ArrayList<>();
 
-
     @Valid
     @NotNull
     private List<IngredientUiDTO> dislikedIngredients = new ArrayList<>();

@@ -15,6 +15,7 @@ import org.springframework.stereotype.Component;
 import tools.jackson.databind.json.JsonMapper;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeValidationAiDTO;
+import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.RecipeService;
 import de.example.backend.service.UserService;
 import de.example.backend.service.chat.ChatResponseUtils;
@@ -91,7 +92,8 @@ public class RecipeTools {
 
     @Tool(name = "get-recipe", description = "Retrieves a recipe by its ID.")
     public RecipeAiDTO getRecipe(Long recipeId) {
-        return recipeService.getForAi(recipeId)
+        UserEntity owner = userService.getCurrentUser();
+        return recipeService.getForAi(recipeId, owner)
                 .orElseThrow(() -> new IllegalArgumentException("Recipe not found"));
     }
 }

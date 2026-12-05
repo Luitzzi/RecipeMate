@@ -2,7 +2,7 @@ package de.example.backend.service;
 
 import org.springframework.stereotype.Component;
 
-import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.AccessControlledEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.exception.NoAccessException;
 
@@ -12,8 +12,17 @@ import de.example.backend.service.exception.NoAccessException;
 @Component
 public class AccessGuard {
 
-    public void assertOwner(OwnedEntity entity, UserEntity subject) {
-        if (!entity.isOwnedBy(subject))
-            throw new NoAccessException(entity.getEntityName() + " " + entity.getId(), subject.getId().toString());
+    public void assertCanView(AccessControlledEntity entity, UserEntity subject) {
+        if (!entity.canView(subject))
+            throw noAccess(entity, subject);
+    }
+
+    public void assertCanModify(AccessControlledEntity entity, UserEntity subject) {
+        if (!entity.canModify(subject))
+            throw noAccess(entity, subject);
+    }
+
+    private NoAccessException noAccess(AccessControlledEntity entity, UserEntity subject) {
+        return new NoAccessException(entity.getEntityName() + " " + entity.getId(), subject.getId().toString());
     }
 }

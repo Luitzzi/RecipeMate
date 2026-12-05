@@ -26,7 +26,7 @@ flowchart LR
 - An entity is only written by its own service. Services return DTOs, not entities.
 - Spring `@Transactional` (`readOnly = true` for reads), not `jakarta.transaction.Transactional`.
 - Create with `persist()` (`PersistFragment`) instead of `save()`.
-- User owned entities implement `OwnedEntity` and are checked with `AccessGuard.assertOwner()`.
+- User owned entities implement `OwnedEntity` (owner `null` = public, read-only); entities with other access rules implement `AccessControlledEntity` directly. Check reads with `AccessGuard.assertCanView()` and writes with `AccessGuard.assertCanModify()`.
 
 ## Repositories
 
