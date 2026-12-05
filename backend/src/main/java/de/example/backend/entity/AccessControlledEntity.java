@@ -1,0 +1,19 @@
+package de.example.backend.entity;
+
+import de.example.backend.entity.user.UserEntity;
+
+/**
+ * Entity whose access is checked per user.
+ */
+public interface AccessControlledEntity {
+    Long getId();
+
+    /**
+     * Human-readable entity name used in logging, e.g. "Recipe".
+     */
+    String getEntityName();
+
+    boolean canView(UserEntity user);
+
+    boolean canModify(UserEntity user);
+}
