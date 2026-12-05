@@ -36,6 +36,8 @@ public class RecipeService {
 
     private final RecipeQueries recipeQueries;
 
+    private final AccessGuard accessGuard;
+
     public List<RecipeUiDTO> getAll(UserEntity user) {
         return recipeRepository.findAllByOwner(user).stream()
                 .map(recipe -> recipeMapper.toUiDTO(recipe))
@@ -43,11 +45,11 @@ public class RecipeService {
     }
 
     public PageUiDTO<RecipeUiDTO> filter(RecipeFilterUiDTO filter, UserEntity user, Pageable pageable) {
-        return PageUiDTO.from(recipeQueries.findPageOfOwnerMatchingFilter(filter, user, pageable)
+        return PageUiDTO.from(recipeQueries.findPageViewableMatchingFilter(filter, user, pageable)
                 .map(recipeMapper::toUiDTO));
     }
 
-    public List<String> getRecipeTitles(String prefix, @Nullable UserEntity owner) {
+    public List<String> getRecipeTitles(String prefix, UserEntity owner) {
         return recipeQueries.findTop50DistinctTitlesStartingWithAndLowDistanceTo(prefix, owner);
     }
 
@@ -55,14 +57,24 @@ public class RecipeService {
         return recipeRepository.existsByOwnerId(user.getId());
     }
 
-    public Optional<RecipeUiDTO> get(Long id) {
+    public Optional<RecipeUiDTO> get(Long id, UserEntity subject) {
         return recipeRepository.findById(id)
-                .map(recipe -> recipeMapper.toUiDTO(recipe));
+                .map(recipe -> {
+                    accessGuard.assertCanView(recipe, subject);
+                    return recipeMapper.toUiDTO(recipe);
+                });
     }
 
-    public Optional<RecipeAiDTO> getForAi(Long id) {
+    public Optional<RecipeAiDTO> getForAi(Long id, UserEntity subject) {
         return recipeRepository.findById(id)
-                .map(recipe -> recipeMapper.toAiDTO(recipe));
+                .map(recipe -> {
+                    accessGuard.assertCanView(recipe, subject);
+                    return recipeMapper.toAiDTO(recipe);
+                });
+    }
+
+    public boolean hasPublicRecipes() {
+        return recipeRepository.existsByOwnerIsNull();
     }
 
     @Transactional
@@ -74,7 +86,7 @@ public class RecipeService {
         return recipeMapper.toUiDTO(created);
     }
 
-    public List<RecipeUiDTO> createAll(List<RecipeUiDTO> recipes, UserEntity owner) {
+    public List<RecipeUiDTO> createAll(List<RecipeUiDTO> recipes, @Nullable UserEntity owner) {
         List<RecipeEntity> recipeEntities = recipes.stream()
                 .map(recipe -> recipeMapper.toEntity(recipe, owner, recipe.getSourceUrl()))
                 .toList();

@@ -14,4 +14,6 @@ public interface RecipeRepository extends JpaRepository<RecipeEntity, Long>, Per
 
     boolean existsByOwnerId(UUID ownerId);
 
+    boolean existsByOwnerIsNull();
+
 }

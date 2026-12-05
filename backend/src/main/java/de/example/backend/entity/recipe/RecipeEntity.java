@@ -53,9 +53,9 @@ public class RecipeEntity implements OwnedEntity {
     @NotNull
     private List<@NotNull RecipeStepEntity> steps = new ArrayList<>();
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
-    private UserEntity owner;
+    private @Nullable UserEntity owner;
 
     @Setter(AccessLevel.NONE)
     @ElementCollection
