@@ -8,6 +8,8 @@ import de.example.backend.service.AccessGuard;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import lombok.RequiredArgsConstructor;
+import org.apache.commons.collections4.ListUtils;
+import org.apache.commons.collections4.SetUtils;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -152,32 +154,50 @@ public class ImageStorageService {
     }
 
     /**
-     * Delete all expired images (images with status RESERVED and createdAt longer
-     * than 24 hours in the past)
-     * every Monday at 6 am.
+     * Delete the images that are no longer needed:
+     * images with status RESERVED and createdAt longer than 24 hours in the past
+     * and all images with status DELETED.
+     * Runs every day at 6 am. Images that could not be deleted are retried in the next run.
      */
-    @Scheduled(cron = "0 0 6 * * Mon", zone = "Europe/Berlin")
-    void imageGarbageCollector() {
-        List<ImageEntity> expiredImages = imageRepository
-                .findAllByCreatedAtBeforeAndStatus(
-                        Instant.now().minus(Duration.ofHours(24)),
-                        ImageEntity.ImageUploadStatus.RESERVED);
-        if (expiredImages.isEmpty()) {
+    @Scheduled(cron = "0 0 6 * * *", zone = "Europe/Berlin")
+    public void imageGarbageCollector() {
+        Set<ImageEntity> expiredImages = findExpiredImages();
+        Set<ImageEntity> deletedImages = findDeletedImages();
+
+        Set<ImageEntity> imagesToDelete = SetUtils.union(expiredImages, deletedImages);
+        if (imagesToDelete.isEmpty()) {
             log.info("Image Garbage-Collector: No images to delete");
             return;
         }
 
-        log.info("Image Garbage-Collector: Deleting expired images: {}",
-                expiredImages.stream().map(ImageEntity::getKey).toList());
-        for (int i = 0; i < expiredImages.size(); i += IMAGE_DELETION_MAX_BATCH_SIZE) {
-            List<ImageEntity> chunk = expiredImages
-                    .subList(
-                            i,
-                            Math.min(
-                                    expiredImages.size(),
-                                    i + IMAGE_DELETION_MAX_BATCH_SIZE));
-            deleteImages(chunk);
-        }
+        log.info("Image Garbage-Collector: Deleting expired images: {}", keysOf(expiredImages));
+        log.info("Image Garbage-Collector: Deleting images marked as deleted: {}", keysOf(deletedImages));
+        deleteInBatches(imagesToDelete);
+    }
+
+    /**
+     * Reserved images that were not attached to a recipe or folder within 24 hours.
+     */
+    private Set<ImageEntity> findExpiredImages() {
+        return imageRepository.findAllByCreatedAtBeforeAndStatus(
+                Instant.now().minus(Duration.ofHours(24)),
+                ImageEntity.ImageUploadStatus.RESERVED);
+    }
+
+    /**
+     * Images that were detached from their recipe or folder.
+     */
+    private Set<ImageEntity> findDeletedImages() {
+        return imageRepository.findAllByStatus(ImageEntity.ImageUploadStatus.DELETED);
+    }
+
+    private List<String> keysOf(Set<ImageEntity> images) {
+        return images.stream().map(ImageEntity::getKey).toList();
+    }
+
+    private void deleteInBatches(Set<ImageEntity> images) {
+        ListUtils.partition(List.copyOf(images), IMAGE_DELETION_MAX_BATCH_SIZE)
+                .forEach(this::deleteImages);
     }
 
     private void deleteImages(List<ImageEntity> images) {

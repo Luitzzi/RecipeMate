@@ -9,7 +9,6 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.Instant;
 import java.util.Collection;
-import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 
@@ -20,6 +19,8 @@ public interface ImageRepository extends JpaRepository<ImageEntity, Long>, Persi
             Collection<String> keys, UserEntity createdBy,
             ImageEntity.ImageUploadStatus status);
 
-    List<ImageEntity> findAllByCreatedAtBeforeAndStatus(Instant cutoff, ImageUploadStatus status);
+    Set<ImageEntity> findAllByCreatedAtBeforeAndStatus(Instant cutoff, ImageUploadStatus status);
+
+    Set<ImageEntity> findAllByStatus(ImageUploadStatus status);
 
 }

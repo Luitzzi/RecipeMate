@@ -210,7 +210,45 @@ public class FolderServiceTest extends AbstractFolderTest {
         assertThat(folderRepository.findById(folder.getId()).orElseThrow().getImage()).isNull();
     }
 
+    @Test
+    void update_marksRemovedImageAsDeleted() {
+        FolderUiDTO folder = createFolderWithImage("Desserts", "image-a");
+        folder.setImageKey(null);
+
+        folderService.update(folder, owner);
+        dataSchemaTestUtils.flushAndClear();
+
+        assertThat(imageRepository.findByKey("image-a").orElseThrow().getStatus())
+                .isEqualTo(ImageUploadStatus.DELETED);
+    }
+
+    @Test
+    void update_marksReplacedImageAsDeleted() {
+        FolderUiDTO folder = createFolderWithImage("Desserts", "image-a");
+        uploadImage("image-b");
+        folder.setImageKey("image-b");
+
+        folderService.update(folder, owner);
+        dataSchemaTestUtils.flushAndClear();
+
+        assertThat(imageRepository.findByKey("image-a").orElseThrow().getStatus())
+                .isEqualTo(ImageUploadStatus.DELETED);
+        assertThat(imageRepository.findByKey("image-b").orElseThrow().getStatus())
+                .isEqualTo(ImageUploadStatus.ACTIVE);
+    }
+
     // ---------- delete ----------
+
+    @Test
+    void delete_marksImageAsDeleted() {
+        FolderUiDTO folder = createFolderWithImage("Desserts", "image-a");
+
+        folderService.delete(folder.getId(), owner);
+        dataSchemaTestUtils.flushAndClear();
+
+        assertThat(imageRepository.findByKey("image-a").orElseThrow().getStatus())
+                .isEqualTo(ImageUploadStatus.DELETED);
+    }
 
     @Test
     void delete_removesFolderButKeepsItsRecipes() {

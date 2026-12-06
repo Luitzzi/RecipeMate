@@ -81,9 +81,11 @@ public class FolderEntity implements OwnedEntity {
     }
 
     /**
-     * Replaces the image. The old image is detached from the folder, the new one follows the folder's access rules.
+     * Replaces the image. The old image is detached and thereby deleted, the new one follows the folder's access rules.
      */
     public void setImage(ImageEntity image) {
+        if (this.image == image)
+            return;
         if (this.image != null)
             this.image.detachFromFolder();
         this.image = image;

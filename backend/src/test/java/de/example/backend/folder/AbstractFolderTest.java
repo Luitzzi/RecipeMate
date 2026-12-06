@@ -7,6 +7,7 @@ import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.recipe.DataSchemaTestUtils;
 import de.example.backend.repository.FolderRepository;
+import de.example.backend.repository.ImageRepository;
 import de.example.backend.repository.RecipeRepository;
 import de.example.backend.service.FolderService;
 import de.example.backend.service.RecipeService;
@@ -43,6 +44,9 @@ abstract class AbstractFolderTest {
 
     @Autowired
     protected RecipeRepository recipeRepository;
+
+    @Autowired
+    protected ImageRepository imageRepository;
 
     @Autowired
     protected DataSchemaTestUtils dataSchemaTestUtils;

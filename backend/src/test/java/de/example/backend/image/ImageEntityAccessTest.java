@@ -71,7 +71,7 @@ class ImageEntityAccessTest {
     }
 
     @Test
-    void imageReplacedInFolder_isDetachedAgain() {
+    void imageRemovedFromFolder_isDeletedAndInaccessibleForEveryone() {
         FolderEntity folder = new FolderEntity();
         folder.setOwner(uploader);
         folder.setImage(image);
@@ -79,7 +79,54 @@ class ImageEntityAccessTest {
         folder.setImage(null);
 
         assertThat(image.getFolder()).isNull();
-        assertThat(image.canView(other)).isFalse();
+        assertThat(image.getStatus()).isEqualTo(ImageUploadStatus.DELETED);
+        assertNoAccess(image);
+    }
+
+    @Test
+    void imageReplacedInFolder_isDeleted() {
+        FolderEntity folder = new FolderEntity();
+        folder.setOwner(uploader);
+        folder.setImage(image);
+        ImageEntity newImage = new ImageEntity(uploader, Instant.now(), "new", ImageUploadStatus.RESERVED);
+
+        folder.setImage(newImage);
+
+        assertThat(image.getStatus()).isEqualTo(ImageUploadStatus.DELETED);
+        assertThat(newImage.canView(uploader)).isTrue();
+    }
+
+    @Test
+    void sameImageSetAgain_isNotDeleted() {
+        FolderEntity folder = new FolderEntity();
+        folder.setOwner(uploader);
+        folder.setImage(image);
+
+        folder.setImage(image);
+
+        assertThat(image.getStatus()).isEqualTo(ImageUploadStatus.RESERVED);
+        assertThat(image.canView(uploader)).isTrue();
+    }
+
+    @Test
+    void imageRemovedFromRecipe_isDeletedAndInaccessibleForEveryone() {
+        RecipeEntity recipe = recipeOf(uploader);
+        recipe.setImages(List.of(image));
+
+        recipe.removeImage("key");
+
+        assertThat(recipe.getImages()).isEmpty();
+        assertThat(image.getRecipe()).isNull();
+        assertThat(image.getStatus()).isEqualTo(ImageUploadStatus.DELETED);
+        assertNoAccess(image);
+    }
+
+    @Test
+    void removeImage_rejectsUnknownKey() {
+        RecipeEntity recipe = recipeOf(uploader);
+
+        assertThatThrownBy(() -> recipe.removeImage("unknown"))
+                .isInstanceOf(IllegalArgumentException.class);
     }
 
     @Test
@@ -88,6 +135,13 @@ class ImageEntityAccessTest {
 
         assertThatThrownBy(() -> recipeOf(uploader).setImages(List.of(image)))
                 .isInstanceOf(IllegalStateException.class);
+    }
+
+    private void assertNoAccess(ImageEntity image) {
+        for (UserEntity user : List.of(uploader, other)) {
+            assertThat(image.canView(user)).isFalse();
+            assertThat(image.canModify(user)).isFalse();
+        }
     }
 
     private RecipeEntity recipeOf(UserEntity owner) {

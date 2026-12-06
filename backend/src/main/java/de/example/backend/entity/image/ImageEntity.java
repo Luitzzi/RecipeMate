@@ -57,8 +57,11 @@ public class ImageEntity implements AccessControlledEntity {
     private FolderEntity folder;
 
     public enum ImageUploadStatus {
+        /** Uploaded, not attached yet. Removed by the garbage collector after 24 hours. */
         RESERVED,
-        ACTIVE
+        ACTIVE,
+        /** Detached from its recipe or folder. Nobody can access it, the garbage collector removes it. */
+        DELETED
     }
 
     @Enumerated(EnumType.STRING)
@@ -82,8 +85,20 @@ public class ImageEntity implements AccessControlledEntity {
         this.folder = folder;
     }
 
+    /**
+     * Detaches the image. It is deleted, because it cannot be reattached.
+     */
     public void detachFromFolder() {
         this.folder = null;
+        this.status = ImageUploadStatus.DELETED;
+    }
+
+    /**
+     * Detaches the image. It is deleted, because it cannot be reattached.
+     */
+    public void detachFromRecipe() {
+        this.recipe = null;
+        this.status = ImageUploadStatus.DELETED;
     }
 
     private void assertNotAttached() {
@@ -93,6 +108,8 @@ public class ImageEntity implements AccessControlledEntity {
 
     @Override
     public boolean canView(UserEntity user) {
+        if (isDeleted())
+            return false;
         if (recipe != null)
             return recipe.canView(user);
         if (folder != null)
@@ -102,11 +119,17 @@ public class ImageEntity implements AccessControlledEntity {
 
     @Override
     public boolean canModify(UserEntity user) {
+        if (isDeleted())
+            return false;
         if (recipe != null)
             return recipe.canModify(user);
         if (folder != null)
             return folder.canModify(user);
         return isUploader(user);
+    }
+
+    private boolean isDeleted() {
+        return status == ImageUploadStatus.DELETED;
     }
 
     private boolean isUploader(UserEntity user) {
