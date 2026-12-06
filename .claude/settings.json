@@ -1,4 +1,12 @@
 {
+  "extraKnownMarketplaces": {
+    "ClaudeNine": {
+      "source": { "source": "github", "repo": "Luitzzi/ClaudeNine" }
+    }
+  },
+  "enabledPlugins": {
+    "dev-workflows@ClaudeNine": true
+  },
   "permissions": {
     "allow": [
       "Bash(gh auth status)",

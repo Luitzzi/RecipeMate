@@ -56,7 +56,7 @@ public abstract class RecipeMapper {
         addIngredients(recipeEntity, dto.getIngredients(),
                 ingredient -> ingredientMapper.toEntity(ingredient.getIngredient(), owner));
         recipeEntity.setSourceUrl(existingSourceUrl);
-        List<ImageEntity> images = imageStorageService.loadImages(dto.getImageKeys(), owner);
+        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), owner);
         recipeEntity.setImages(images);
         return recipeEntity;
     }

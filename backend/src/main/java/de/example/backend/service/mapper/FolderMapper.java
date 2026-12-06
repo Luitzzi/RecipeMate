@@ -30,8 +30,7 @@ public abstract class FolderMapper {
         FolderEntity entity = toEntityWithoutImage(dto, owner);
         if (dto.getImageKey() != null) {
             ImageEntity image = imageStorageService
-                    .loadImages(List.of(dto.getImageKey()), owner)
-                    .getFirst();
+                    .loadReservedImage(dto.getImageKey(), owner);
             entity.setImage(image);
         }
         return entity;
@@ -56,7 +55,7 @@ public abstract class FolderMapper {
 
         ImageEntity newImage = null;
         if (newKey != null)
-            newImage = imageStorageService.loadImage(newKey, owner);
+            newImage = imageStorageService.loadReservedImage(newKey, owner);
         entity.setImage(newImage);
     }
 
