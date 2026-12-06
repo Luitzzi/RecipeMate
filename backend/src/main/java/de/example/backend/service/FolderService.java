@@ -1,5 +1,6 @@
 package de.example.backend.service;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.stereotype.Service;
@@ -8,6 +9,7 @@ import org.springframework.data.domain.Pageable;
 
 import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.folder.FolderUiDTO;
+import de.example.backend.boundary.dto.folder.ai.FolderAiDTO;
 import de.example.backend.entity.folder.FolderEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -50,6 +52,18 @@ public class FolderService {
     public PageUiDTO<FolderUiDTO> getPage(UserEntity subject, Pageable pageable) {
         return PageUiDTO.from(folderQueries.getPageOfOwner(subject, pageable)
                 .map(folderMapper::toDTO));
+    }
+
+    /**
+     * All of the user's folders for Mate, unpaginated. There is no "public
+     * folder" concept ({@link FolderEntity#getOwner()} is never null), so
+     * "owned by subject" is the complete access rule.
+     */
+    @Transactional(readOnly = true)
+    public List<FolderAiDTO> getAllForAi(UserEntity subject) {
+        return folderRepository.findAllByOwner(subject).stream()
+                .map(folderMapper::toAiDTO)
+                .toList();
     }
 
     @Transactional

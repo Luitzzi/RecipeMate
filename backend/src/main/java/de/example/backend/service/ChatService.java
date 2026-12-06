@@ -7,7 +7,9 @@ import de.example.backend.service.chat.advisor.CurrentViewAdvisor;
 import de.example.backend.service.chat.advisor.ImageAnalysisAdvisor;
 import de.example.backend.service.chat.image_analysis.ImageAnalysisResult;
 import de.example.backend.service.chat.image_analysis.ImageAnalysisService;
+import de.example.backend.service.chat.tool.FolderTools;
 import de.example.backend.service.chat.tool.RecipeTools;
+import de.example.backend.service.chat.tool.SearchTools;
 import de.example.backend.service.chat.tool.UnitTools;
 import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.exception.NotFoundException;
@@ -48,6 +50,8 @@ public class ChatService {
                        @Value("classpath:prompts/mate.md") Resource systemPrompt,
                        UnitTools unitTools,
                        RecipeTools recipeTools,
+                       SearchTools searchTools,
+                       FolderTools folderTools,
                        ImageAnalysisService imageAnalysisService) {
 
         this.imageAnalysisService = imageAnalysisService;
@@ -80,7 +84,9 @@ public class ChatService {
                 // Tools (can be called by the LLM)
                 .defaultTools(
                         unitTools,
-                        recipeTools)
+                        recipeTools,
+                        searchTools,
+                        folderTools)
                 .build();
     }
 
