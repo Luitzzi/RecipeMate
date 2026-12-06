@@ -73,7 +73,7 @@ public class RecipeQueries {
         return queryFactory.select(ENTITY.title)
                 .from(ENTITY)
                 .where(ENTITY.title.startsWithIgnoreCase(prefix),
-                        canBeViewedBy(subject))
+                        OwnedEntity.viewableBy(ENTITY.owner, subject))
                 .groupBy(ENTITY.title)
                 .orderBy(ENTITY.title.length().asc(),
                         ENTITY.title.asc())
@@ -83,7 +83,7 @@ public class RecipeQueries {
 
     private Predicate canBeViewedByAndMatchesFilter(RecipeFilterUiDTO filter, UserEntity subject) {
         return Expressions.allOf(
-                canBeViewedBy(subject),
+                OwnedEntity.viewableBy(ENTITY.owner, subject),
                 titleEqualsExactly(filter.getTitle()),
                 languageEquals(filter.getLanguage()),
                 dietMatchesSearchedDiet(filter.getDiet()),
@@ -93,10 +93,6 @@ public class RecipeQueries {
                 hasAllProperties(filter.getProperties()),
                 containsAllIngredients(filter.getIngredientIds()),
                 isInFolder(filter.getFolderId()));
-    }
-
-    private BooleanExpression canBeViewedBy(UserEntity subject) {
-        return OwnedEntity.viewableBy(ENTITY.owner, subject);
     }
 
     @Nullable
