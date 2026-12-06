@@ -41,7 +41,7 @@ public class FolderService {
     public Optional<FolderUiDTO> get(Long id, UserEntity subject) {
         return folderRepository.findById(id)
                 .map(folder -> {
-                    accessGuard.assertOwner(folder, subject);
+                    accessGuard.assertCanView(folder, subject);
                     return folderMapper.toDTO(folder);
                 });
     }
@@ -65,9 +65,11 @@ public class FolderService {
     public Optional<FolderUiDTO> delete(Long id, UserEntity subject) {
         return folderRepository.findById(id)
                 .map(folder -> {
-                    accessGuard.assertOwner(folder, subject);
+                    accessGuard.assertCanModify(folder, subject);
+                    FolderUiDTO deleted = folderMapper.toDTO(folder);
+                    folder.setImage(null); // Detach the image so it does not reference the deleted folder
                     folderRepository.delete(folder);
-                    return folderMapper.toDTO(folder);
+                    return deleted;
                 });
     }
 
@@ -75,7 +77,7 @@ public class FolderService {
     public Optional<FolderUiDTO> update(FolderUiDTO folder, UserEntity subject) {
         return folderRepository.findById(folder.getId())
                 .map(existingFolder -> {
-                    accessGuard.assertOwner(existingFolder, subject);
+                    accessGuard.assertCanModify(existingFolder, subject);
                     if (!existingFolder.getName().equals(folder.getName()))
                         assertFolderNameUnique(folder.getName(), subject);
 
@@ -92,11 +94,11 @@ public class FolderService {
     public void addRecipe(Long folderId, Long recipeId, UserEntity subject) {
         FolderEntity folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new NotFoundException("Folder with ID " + folderId));
-        accessGuard.assertOwner(folder, subject);
+        accessGuard.assertCanModify(folder, subject);
 
         RecipeEntity recipe = recipeRepository.findById(recipeId)
                 .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
-        accessGuard.assertOwner(recipe, subject);
+        accessGuard.assertCanView(recipe, subject);
 
         folder.addRecipe(recipe);
         folderRepository.persist(folder);
@@ -106,11 +108,11 @@ public class FolderService {
     public void removeRecipe(Long folderId, Long recipeId, UserEntity subject) {
         FolderEntity folder = folderRepository.findById(folderId)
                 .orElseThrow(() -> new NotFoundException("Folder with ID " + folderId));
-        accessGuard.assertOwner(folder, subject);
+        accessGuard.assertCanModify(folder, subject);
 
         RecipeEntity recipe = recipeRepository.findById(recipeId)
                 .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
-        accessGuard.assertOwner(recipe, subject);
+        accessGuard.assertCanView(recipe, subject);
 
         folder.removeRecipe(recipe);
         folderRepository.persist(folder);
