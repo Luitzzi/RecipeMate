@@ -80,6 +80,17 @@ public class FolderEntity implements OwnedEntity {
         recipes.remove(recipe);
     }
 
+    /**
+     * Replaces the image. The old image is detached from the folder, the new one follows the folder's access rules.
+     */
+    public void setImage(ImageEntity image) {
+        if (this.image != null)
+            this.image.detachFromFolder();
+        this.image = image;
+        if (image != null)
+            image.attachTo(this);
+    }
+
     public void activateImage() {
         if (image != null)
             image.setStatus(ImageEntity.ImageUploadStatus.ACTIVE);

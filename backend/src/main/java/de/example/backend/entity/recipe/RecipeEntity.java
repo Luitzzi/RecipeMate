@@ -128,6 +128,7 @@ public class RecipeEntity implements OwnedEntity {
 
     private void activateImage(ImageEntity image) {
         image.setStatus(ImageEntity.ImageUploadStatus.ACTIVE);
+        image.attachTo(this);
     }
 
     public void removeImage(String key) {

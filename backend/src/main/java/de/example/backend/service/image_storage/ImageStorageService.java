@@ -4,7 +4,8 @@ import de.example.backend.boundary.dto.image_storage.ImageUrlUiDTO;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.ImageRepository;
-import de.example.backend.service.exception.NoAccessException;
+import de.example.backend.service.AccessGuard;
+import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -50,6 +51,7 @@ public class ImageStorageService {
     private final ImageRepository imageRepository;
     private final S3Client s3Client;
     private final S3Presigner presigner;
+    private final AccessGuard accessGuard;
 
     public ImageUrlUiDTO createUploadUrl(String contentType, UserEntity user) {
         if (!ALLOWED_TYPES.contains(contentType)) {
@@ -72,6 +74,10 @@ public class ImageStorageService {
         return new ImageUrlUiDTO(key, presignedUploadURL.toString());
     }
 
+    /**
+     * Loads the reserved (not yet attached) images of the user. Images of other users are treated as not existing.
+     * Query form of {@link ImageEntity#canModify(UserEntity)} for unattached images: only the uploader.
+     */
     public List<ImageEntity> loadImages(
             List<String> keys, UserEntity user) {
         if (new HashSet<>(keys).size() != keys.size())
@@ -125,9 +131,9 @@ public class ImageStorageService {
     }
 
     public ImageUrlUiDTO createDownloadUrl(String key, UserEntity user) {
-        if (!doesUserOwnKey(key, user)) {
-            throw new NoAccessException("Image %s".formatted(key), user.getId().toString());
-        }
+        ImageEntity image = imageRepository.findByKey(key)
+                .orElseThrow(() -> new NotFoundException("Image " + key));
+        accessGuard.assertCanView(image, user);
 
         GetObjectPresignRequest getRequest = GetObjectPresignRequest.builder()
                 .signatureDuration(DOWNLOAD_TTL)
@@ -143,10 +149,6 @@ public class ImageStorageService {
         ImageEntity reservedImage = new ImageEntity(
                 user, Instant.now(), key, ImageEntity.ImageUploadStatus.RESERVED);
         imageRepository.persist(reservedImage);
-    }
-
-    private boolean doesUserOwnKey(String key, UserEntity user) {
-        return imageRepository.existsByKeyAndCreatedBy(key, user);
     }
 
     /**

@@ -1,7 +1,11 @@
 package de.example.backend.entity.image;
 
+import de.example.backend.entity.AccessControlledEntity;
+import de.example.backend.entity.folder.FolderEntity;
+import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,7 +18,11 @@ import java.util.Objects;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ImageEntity {
+/**
+ * An image follows the access rules of the recipe or folder it is attached to.
+ * Until it is attached (status RESERVED) only the uploader can access it.
+ */
+public class ImageEntity implements AccessControlledEntity {
     public static final String tableName = "images";
 
     @Id
@@ -31,6 +39,23 @@ public class ImageEntity {
     @Column(nullable = false, unique = true)
     private String key;
 
+    /**
+     * The recipe the image is attached to. At most one of recipe and folder is set.
+     * Set by {@link RecipeEntity}, never directly.
+     */
+    @Setter(AccessLevel.NONE)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recipe_id")
+    private RecipeEntity recipe;
+
+    /**
+     * The folder the image is attached to. Set by {@link FolderEntity}, never directly.
+     */
+    @Setter(AccessLevel.NONE)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "folder_id")
+    private FolderEntity folder;
+
     public enum ImageUploadStatus {
         RESERVED,
         ACTIVE
@@ -45,6 +70,52 @@ public class ImageEntity {
         this.createdAt = createdAt;
         this.key = key;
         this.status = status;
+    }
+
+    public void attachTo(RecipeEntity recipe) {
+        assertNotAttached();
+        this.recipe = recipe;
+    }
+
+    public void attachTo(FolderEntity folder) {
+        assertNotAttached();
+        this.folder = folder;
+    }
+
+    public void detachFromFolder() {
+        this.folder = null;
+    }
+
+    private void assertNotAttached() {
+        if (recipe != null || folder != null)
+            throw new IllegalStateException("Image " + key + " is already attached.");
+    }
+
+    @Override
+    public boolean canView(UserEntity user) {
+        if (recipe != null)
+            return recipe.canView(user);
+        if (folder != null)
+            return folder.canView(user);
+        return isUploader(user);
+    }
+
+    @Override
+    public boolean canModify(UserEntity user) {
+        if (recipe != null)
+            return recipe.canModify(user);
+        if (folder != null)
+            return folder.canModify(user);
+        return isUploader(user);
+    }
+
+    private boolean isUploader(UserEntity user) {
+        return createdBy.getId().equals(user.getId());
+    }
+
+    @Override
+    public String getEntityName() {
+        return "Image";
     }
 
     @Override

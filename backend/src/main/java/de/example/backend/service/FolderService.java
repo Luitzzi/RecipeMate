@@ -66,8 +66,10 @@ public class FolderService {
         return folderRepository.findById(id)
                 .map(folder -> {
                     accessGuard.assertCanModify(folder, subject);
+                    FolderUiDTO deleted = folderMapper.toDTO(folder);
+                    folder.setImage(null); // Detach the image so it does not reference the deleted folder
                     folderRepository.delete(folder);
-                    return folderMapper.toDTO(folder);
+                    return deleted;
                 });
     }
 

@@ -10,10 +10,11 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 public interface ImageRepository extends JpaRepository<ImageEntity, Long>, PersistFragment<ImageEntity> {
-    boolean existsByKeyAndCreatedBy(String key, UserEntity createdBy);
+    Optional<ImageEntity> findByKey(String key);
 
     Set<ImageEntity> findAllByKeyInAndCreatedByAndStatus(
             Collection<String> keys, UserEntity createdBy,
