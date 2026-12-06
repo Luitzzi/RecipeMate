@@ -7,7 +7,7 @@ import lombok.Setter;
 
 @Getter
 @Setter
-public class MailDTO {
+public class MailUiDTO {
 
     @NotNull
     private String to;
