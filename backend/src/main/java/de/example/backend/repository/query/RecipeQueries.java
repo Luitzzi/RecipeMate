@@ -7,6 +7,7 @@ import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.entity.Language;
+import de.example.backend.entity.OwnedEntity;
 import de.example.backend.entity.folder.QFolderEntity;
 import de.example.backend.entity.recipe.Cuisine;
 import de.example.backend.entity.recipe.Diet;
@@ -38,7 +39,7 @@ public class RecipeQueries {
      * Ordered from newest to oldest. The sort of the pageable is not applied.
      */
     public Page<RecipeEntity> findPageViewableMatchingFilter(RecipeFilterUiDTO filter, UserEntity subject,
-            Pageable pageable) {
+                                                             Pageable pageable) {
         Predicate viewableAndFilterCriteria = canBeViewedByAndMatchesFilter(filter, subject);
 
         List<RecipeEntity> recipes = queryFactory.selectFrom(ENTITY)
@@ -94,8 +95,12 @@ public class RecipeQueries {
                 isInFolder(filter.getFolderId()));
     }
 
+    /**
+     * Query form of {@link OwnedEntity#canView(UserEntity)}. Both must express the same rule, change them together.
+     */
     private BooleanExpression canBeViewedBy(UserEntity subject) {
-        return ENTITY.owner.isNull().or(ENTITY.owner.eq(subject));
+        return ENTITY.owner.isNull()
+                .or(ENTITY.owner.eq(subject));
     }
 
     @Nullable
