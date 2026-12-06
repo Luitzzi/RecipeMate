@@ -22,6 +22,8 @@ public class IngredientUiController {
 
     private final IngredientService ingredientService;
 
+    private final UserService userService;
+
     @GetMapping("/standing-data")
     @Operation(summary = "Get the standing data ingredients")
     public List<IngredientUiDTO> getAllStandingDataIngredients(
@@ -34,7 +36,7 @@ public class IngredientUiController {
     public List<IngredientUiDTO> getAllStandingDataAndCustomIngredients(
             @RequestParam Language language) {
         return ingredientService.getAllWithCustomCreated(
-                UserService.TEST_USER.getId(),
+                userService.getCurrentUserId(),
                 language);
     }
 }
