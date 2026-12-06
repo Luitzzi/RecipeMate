@@ -86,8 +86,7 @@ public class RecipeTools {
         }
 
         // * Create the recipe in the database
-        Long recipeId = recipeService.createFromAi(recipe, UserService.TEST_USER);
-        return recipeId;
+        return recipeService.createFromAi(recipe, userService.getCurrentUser());
     }
 
     @Tool(name = "get-recipe", description = "Retrieves a recipe by its ID.")

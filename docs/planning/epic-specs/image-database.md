@@ -76,7 +76,7 @@ sequenceDiagram
    (gültig 5 Minuten, an den Content-Type gebunden).
 2. **Hochladen:** Das Frontend lädt die Datei per `PUT` direkt zu Garage (`putFile.ts`, `useImageUpload.ts`).
 3. **Verknüpfen:** Beim Speichern eines Rezepts (`imageKeys`) oder Ordners (`imageKey`) lädt
-   `ImageStorageService.loadImages`
+   `ImageStorageService.loadReservedImages`
    die Bilder. Geprüft wird:
     - Keys sind eindeutig, gehören dem User und haben Status `RESERVED`.
     - Das Objekt existiert in Garage (`HEAD`), Content-Type ist erlaubt, Größe ≤ 10 MB.
