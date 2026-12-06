@@ -6,6 +6,7 @@ import de.example.backend.service.exception.mail.MailSendFailedException;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -30,6 +31,9 @@ public class EmailService {
     private final MailRepository mailRepository;
     private final ObjectMapper objectMapper;
 
+    @Value("${mail.from}")
+    private String from;
+
     @Async("mailTaskExecutor")
     public CompletableFuture<Void> sendTemplateMail(String to, String subject, String template, Map<String, Object> variables, Locale locale) {
         MailEntity mailEntity = createAuditRecord(to, subject, template, variables, locale);
@@ -40,6 +44,7 @@ public class EmailService {
         MimeMessage message = mailSender.createMimeMessage();
         try {
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
+            helper.setFrom(from);
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(html, true);
