@@ -110,7 +110,7 @@ public class DatabaseSeeder implements ApplicationRunner {
         log.info("Try creating the test recipes...");
         if (!recipeService.hasPublicRecipes()) {
             List<RecipeUiDTO> testRecipes = getTestRecipes();
-            List<RecipeUiDTO> createdRecipes = recipeService.createAll(testRecipes, null);
+            List<RecipeUiDTO> createdRecipes = recipeService.createPublic(testRecipes);
             log.info("Seeded {} public mock recipes with id from {} to {}",
                     NUM_TEST_RECIPES,
                     createdRecipes.getFirst().getId(),

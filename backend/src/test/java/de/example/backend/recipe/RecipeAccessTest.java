@@ -29,7 +29,7 @@ public class RecipeAccessTest extends AbstractRecipeServiceTest {
         entityManager.persist(otherUser);
         ownRecipeId = recipeService.create(createRecipeUiDTO(), owner).getId();
         foreignRecipeId = recipeService.create(createRecipeUiDTO(), otherUser).getId();
-        publicRecipeId = recipeService.createAll(List.of(createRecipeUiDTO()), null).getFirst().getId();
+        publicRecipeId = recipeService.createPublic(List.of(createRecipeUiDTO())).getFirst().getId();
         dataSchemaTestUtils.flushAndClear();
     }
 

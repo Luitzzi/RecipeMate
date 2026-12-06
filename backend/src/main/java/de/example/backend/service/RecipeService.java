@@ -4,6 +4,7 @@ import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
+import de.example.backend.entity.OwnedEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
@@ -86,7 +87,18 @@ public class RecipeService {
         return recipeMapper.toUiDTO(created);
     }
 
-    public List<RecipeUiDTO> createAll(List<RecipeUiDTO> recipes, @Nullable UserEntity owner) {
+    /**
+     * Creates recipes without owner. They are visible to all users and can be
+     * modified by nobody (see {@link OwnedEntity}).
+     * <p>
+     * Only for seeded standing data. All other create methods require an owner,
+     * so a missing owner can never publish a recipe by accident.
+     */
+    public List<RecipeUiDTO> createPublic(List<RecipeUiDTO> recipes) {
+        return createAll(recipes, null);
+    }
+
+    private List<RecipeUiDTO> createAll(List<RecipeUiDTO> recipes, @Nullable UserEntity owner) {
         List<RecipeEntity> recipeEntities = recipes.stream()
                 .map(recipe -> recipeMapper.toEntity(recipe, owner, recipe.getSourceUrl()))
                 .toList();
