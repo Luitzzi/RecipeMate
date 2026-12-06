@@ -1,36 +1,25 @@
-# Techstack
+# Backend techstack
 
-- **Java Spring Boot:**
-  
-    Modules:
+Java 21 · Spring Boot 4 (Web MVC, Data JPA, Validation, Security) · Maven · PostgreSQL
 
-  - Spring MVC
-  
-  - Spring Data JPA
- 
-    -> Includes Hibernate
-  
-  - Spring OpenAPI
-  
-    → Automatically hosts [SwaggerUi](http://localhost:8080/swagger-ui/index.html#/)
+| Library                         | Usage                                                                               |
+|---------------------------------|-------------------------------------------------------------------------------------|
+| **Hibernate**                   | Schema via `ddl-auto=update`, no migration tool                                     |
+| **QueryDSL**                    | Complex selects only, see [conventions](bce-pattern-and-data-flow.md#repositories)  |
+| **Spring Security**             | OAuth2 resource server, validates the Keycloak JWT                                  |
+| **Spring AI (Anthropic)**       | Chat assistant "Mate", prompts in `resources/prompts`                               |
+| **AWS SDK S3**                  | Images in Garage via presigned URLs                                                 |
+| **springdoc**                   | [Swagger UI](http://localhost:8080/swagger-ui.html)                                 |
+| **Lombok, MapStruct**           | Boilerplate reduction, see [conventions](bce-pattern-and-data-flow.md)              |
+| **typescript-generator**        | Generates `frontend/src/generated/interface-api.ts` from `*UiDTO` / `*UiController` |
 
+## TypeScript generation
 
-- **Lombok:**
+- Runs on every compile (`process-classes`), manually `mise run ts-gen`.
+- `jakarta.annotation.Nullable` fields become optional (`?`).
+- Classes not referenced by a `*UiDTO` are added in `<classes>` in `pom.xml`.
 
-    Generates repetitive boilerplate code at compile time.
-    Use for example @Getter and @Setter to generate getters and setters for all fields.
-    Avoid grouped annotations such as @Data (contains @Getter, @Setter, ...), just use all
-    annotations specifically
+## Tests
 
-- **Mapstruct:**
-
-    Define mappings in an abstract class extending AbstractMapper.
-    Mapstruct then generates a xMapperImpl class at compile time implementing the mappings.
-    For simple mappings this is perfect, avoid it for complex ones. 
-    Verbose self implemented mappings are better than mapstruct magic.
-    
-- **Typescript Generator Plugin:**
-
-    Generates the api-interfaces of all compiled classes with the prefix *UiDTO for the frontend.
-    
-    
+- `@SpringBootTest` + `@Transactional` against the local Postgres. S3 is mocked with `@MockitoBean`.
+- Grouped by feature. Shared setup in `Abstract*Test`, test data in `*TestData`.

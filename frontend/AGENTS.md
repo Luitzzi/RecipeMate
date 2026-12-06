@@ -1,30 +1,14 @@
 # Frontend
 
-Typescript + React application.
-Additionally:
+Conventions: [techstack](../docs/conventions/frontend/techstack.md) · [API usage](../docs/conventions/frontend/api-usage.md) · [design system](../docs/conventions/frontend/design-system.md) · [i18n](../docs/conventions/frontend/i18n-translations.md)
 
-- Ant Design v6 as the design system.
+- **Styling: `design-docs/design-tokens.md` is the source of truth.** Only use its tokens (`src/theme/tokens.ts`), never invent values. If a token is missing, say so.
+- Ant Design APIs / semantic styling: use the `ant-design-consistency` skill, never read `design-docs/antd-docs/` directly (very large).
 
-## Commands
+## Checks
 
-- `npm run dev` — start dev server
-- `npm run build` — production build/
-- `npm test` — run tests
-- `npm run lint` — ESLint
-- `npm run format` — Prettier
+Run from `frontend/`:
 
-## Conventions
-
-## Design system
-
-The documentation for the design-tokens and antd usage is in /design-docs.
-
-- **design-tokens.md:** \
-  Source of truth for all design questions.
-  Always prefer the predefined tokens for colors, typography and spacing -
-  never invent a value that isn't defined. If something is missing, say so rather than
-  guessing.
-- **Ant Design documentation:** \
-  The component reference and semantic-styling docs in docs/antd-docs are large.
-  Don't read them directly — use the `ant-design-consistency` skill, which
-  knows how to search them.
+- `npm run lint`
+- `npm run format:check` (fix with `npm run format`)
+- `npm run build` — type check + build

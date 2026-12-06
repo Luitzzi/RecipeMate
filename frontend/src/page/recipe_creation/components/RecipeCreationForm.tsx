@@ -1,3 +1,4 @@
+import { UploadOutlined } from "@ant-design/icons";
 import {
   Button,
   Flex,
@@ -6,84 +7,46 @@ import {
   InputNumber,
   Radio,
   Select,
-  Slider,
   Upload,
   type UploadFile,
-  type UploadProps,
 } from "antd";
-import { useEffect } from "react";
-import {
-  CATEGORY_VALUES_FIELDS,
-  RECIPE_CREATION_FORM_FIELDS,
-  type RecipeCreationFormValues,
-} from "#/page/recipe_creation/utils/recipeCreationFormUtils.ts";
-import { useMutation } from "#/common/hooks/useMutation.ts";
-import { useNotification } from "#/common/hooks/useNotification.tsx";
+
 import { useApi } from "#/api/apiContext.ts";
-import { UploadOutlined } from "@ant-design/icons";
-import { putFile } from "#/api/putFile.ts";
-import { IngredientSelectionList } from "#/page/recipe_creation/components/IngredientSelectionList.tsx";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
-import { StepsList } from "#/page/recipe_creation/components/StepsList.tsx";
-import {
-  ALLOWED_IMAGE_TYPES,
-  MAX_IMAGE_AMOUNT,
-  validateImage,
-} from "#/page/recipe_creation/utils/imageUploadUtils.ts";
-import {
-  DIFFICULTY_OPTIONS,
-  toRecipeUiDTO,
-} from "#/page/recipe_creation/utils/recipeMapper.ts";
-import { tokens } from "#/theme/tokens.ts";
 import {
   CUISINE_OPTIONS,
   DIET_OPTIONS,
   RECIPE_PROPERTY_OPTIONS,
 } from "#/common/enumOptions.ts";
+import { useImageUpload } from "#/common/hooks/useImageUpload.ts";
+import { useNotification } from "#/common/hooks/useNotification.tsx";
+import {
+  ALLOWED_IMAGE_TYPES,
+  MAX_IMAGE_AMOUNT,
+} from "#/common/imageUploadUtils.ts";
+import { IngredientSelectionList } from "#/page/recipe_creation/components/IngredientSelectionList.tsx";
+import { StepsList } from "#/page/recipe_creation/components/StepsList.tsx";
+import {
+  CATEGORY_VALUES_FIELDS,
+  RECIPE_CREATION_FORM_FIELDS,
+  type RecipeCreationFormValues,
+} from "#/page/recipe_creation/utils/recipeCreationFormUtils.ts";
+import {
+  DIFFICULTY_OPTIONS,
+  toRecipeUiDTO,
+} from "#/page/recipe_creation/utils/recipeMapper.ts";
+import { tokens } from "#/theme/tokens.ts";
 
 export const RecipeCreationForm = () => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
-  const { ingredient, recipe, image } = useApi();
+  const { ingredient, recipe } = useApi();
   const notify = useNotification();
 
   const images: UploadFile[] =
     Form.useWatch(RECIPE_CREATION_FORM_FIELDS.images, form) ?? [];
   // Derived from the file list, because the mutation state is shared by parallel uploads
   const isUploading = images.some((image) => image.status === "uploading");
-
-  const [uploadImage, , , uploadError] = useMutation(async (file: File) => {
-    const { key, url } = await image.getUploadUrl({
-      contentType: file.type,
-    });
-    await putFile(url, file);
-    return key;
-  });
-
-  useEffect(() => {
-    if (uploadError)
-      notify.error({
-        title: "Upload fehlgeschlagen",
-        description: uploadError.message,
-      });
-  }, [notify, uploadError]);
-
-  const beforeImageUpload: UploadProps["beforeUpload"] = (file) => {
-    const validationError = validateImage(file);
-    if (!validationError) return true;
-
-    notify.error({ title: validationError });
-    return Upload.LIST_IGNORE;
-  };
-
-  const customImageUploadRequest: UploadProps["customRequest"] = async ({
-    file,
-    onSuccess,
-    onError,
-  }) => {
-    const key = await uploadImage(file as File);
-    if (key) onSuccess?.({ key });
-    else onError?.(new Error("Upload failed"));
-  };
+  const { beforeUpload, customRequest } = useImageUpload();
 
   const saveRecipe = () => {
     const formValues = form.getFieldsValue(true);
@@ -147,8 +110,8 @@ export const RecipeCreationForm = () => {
             listType={"picture"}
             accept={ALLOWED_IMAGE_TYPES.join(",")}
             maxCount={MAX_IMAGE_AMOUNT}
-            beforeUpload={beforeImageUpload}
-            customRequest={customImageUploadRequest}
+            beforeUpload={beforeUpload}
+            customRequest={customRequest}
             styles={{
               root: {
                 display: "flex",
