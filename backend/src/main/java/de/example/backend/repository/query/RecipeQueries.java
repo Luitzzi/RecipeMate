@@ -95,12 +95,8 @@ public class RecipeQueries {
                 isInFolder(filter.getFolderId()));
     }
 
-    /**
-     * Query form of {@link OwnedEntity#canView(UserEntity)}. Both must express the same rule, change them together.
-     */
     private BooleanExpression canBeViewedBy(UserEntity subject) {
-        return ENTITY.owner.isNull()
-                .or(ENTITY.owner.eq(subject));
+        return OwnedEntity.viewableBy(ENTITY.owner, subject);
     }
 
     @Nullable

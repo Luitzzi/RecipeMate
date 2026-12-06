@@ -1,5 +1,7 @@
 package de.example.backend.entity;
 
+import com.querydsl.core.types.dsl.BooleanExpression;
+import de.example.backend.entity.user.QUserEntity;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.annotation.Nullable;
 
@@ -27,6 +29,17 @@ public interface OwnedEntity extends AccessControlledEntity {
     @Override
     default boolean canModify(UserEntity user) {
         return isOwner(user);
+    }
+
+    /**
+     * Query form of {@link #canView(UserEntity)}, for queries that return many entities.
+     * Every query on an {@code OwnedEntity} uses this predicate instead of writing the rule itself.
+     * Both must express the same rule, change them together. {@code OwnedEntityVisibilityTest} checks that.
+     *
+     * @param owner the owner path of the queried entity, e.g. {@code QRecipeEntity.recipeEntity.owner}
+     */
+    static BooleanExpression viewableBy(QUserEntity owner, UserEntity subject) {
+        return owner.isNull().or(owner.eq(subject));
     }
 
     private boolean isOwner(UserEntity user) {
