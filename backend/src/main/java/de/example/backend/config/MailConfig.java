@@ -5,10 +5,17 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.JavaMailSenderImpl;
+import org.springframework.retry.annotation.EnableRetry;
+import org.springframework.scheduling.annotation.EnableAsync;
+import org.springframework.scheduling.concurrent.ThreadPoolTaskExecutor;
 
 import java.util.Properties;
+import java.util.concurrent.Executor;
+import java.util.concurrent.ThreadPoolExecutor;
 
 @Configuration
+@EnableAsync
+@EnableRetry
 public class MailConfig {
 
     @Value("${spring.mail.host}")
@@ -29,6 +36,15 @@ public class MailConfig {
     @Value("${spring.mail.properties.mail.smtp.starttls.enable}")
     private Boolean tlsEnabled;
 
+    @Value("${mail.async.core-pool-size}")
+    private int asyncCorePoolSize;
+
+    @Value("${mail.async.max-pool-size}")
+    private int asyncMaxPoolSize;
+
+    @Value("${mail.async.queue-capacity}")
+    private int asyncQueueCapacity;
+
     @Bean
     public JavaMailSender mailSender() {
         JavaMailSenderImpl mailSender = new JavaMailSenderImpl();
@@ -44,5 +60,17 @@ public class MailConfig {
         props.put("mail.smtp.starttls.enable", this.tlsEnabled);
 
         return mailSender;
+    }
+
+    @Bean
+    public Executor mailTaskExecutor() {
+        ThreadPoolTaskExecutor executor = new ThreadPoolTaskExecutor();
+        executor.setCorePoolSize(this.asyncCorePoolSize);
+        executor.setMaxPoolSize(this.asyncMaxPoolSize);
+        executor.setQueueCapacity(this.asyncQueueCapacity);
+        executor.setThreadNamePrefix("mail-");
+        executor.setRejectedExecutionHandler(new ThreadPoolExecutor.CallerRunsPolicy());
+        executor.initialize();
+        return executor;
     }
 }

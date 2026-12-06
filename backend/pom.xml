@@ -36,6 +36,7 @@
         <lombok.version>1.18.48</lombok.version>
         <aws.version>2.57.2</aws.version>
         <openfeign-querydsl.version>7.7</openfeign-querydsl.version>
+        <spring-retry.version>2.0.13</spring-retry.version>
     </properties>
 
     <dependencyManagement>
@@ -116,6 +117,17 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- Retry for transient mail transport failures -->
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+            <version>${spring-retry.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
         </dependency>
 
         <!-- QueryDSL (maintained OpenFeign fork, keeps com.querydsl package names) -->
