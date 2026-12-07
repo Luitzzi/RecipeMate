@@ -52,7 +52,7 @@ public class ChatService {
         assertHasAccess(chatId, subject);
 
         // Analyse the images first, only the result is passed on to the chat.
-        List<ImageAnalysisResult> imageAnalyses = imageAnalysisService.analyse(request.getImages(), subject);
+        List<ImageAnalysisResult> imageAnalyses = imageAnalysisService.analyseImages(request.getImages(), subject);
         String message = retrieveMessage(request);
 
         ChatResponse response = this.mateChatClient.prompt()

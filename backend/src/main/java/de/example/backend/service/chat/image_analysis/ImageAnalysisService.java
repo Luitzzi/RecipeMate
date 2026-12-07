@@ -54,7 +54,7 @@ public class ImageAnalysisService {
      * @return One result per image, in the order of the given images
      * @throws InvalidImageException If an image is invalid. No image is analysed then.
      */
-    public List<ImageAnalysisResult> analyse(List<ChatImageUiDTO> images, UserEntity user) {
+    public List<ImageAnalysisResult> analyseImages(List<ChatImageUiDTO> images, UserEntity user) {
         if (images.isEmpty())
             return List.of();
 
@@ -63,26 +63,27 @@ public class ImageAnalysisService {
                 .map(chatImageDecoder::decode)
                 .toList();
 
-        List<Analysis> analyses = analyseInParallel(sources);
+        List<ImageAnalysis> imageAnalyses = analyseInParallel(sources);
 
         List<ImageAnalysisResult> results = new ArrayList<>();
         for (int i = 0; i < sources.size(); i++) {
-            Analysis analysis = analyses.get(i);
-            List<SubImageAiDTO> boxes = Optional.ofNullable(analysis.output().getSubImages()).orElse(List.of());
+            ImageAnalysis imageAnalysis = imageAnalyses.get(i);
+            ImageAnalysisAiDTO output = imageAnalysis.getAnalysis();
+            List<SubImageAiDTO> boxes = Optional.ofNullable(output.getSubImages()).orElse(List.of());
             List<SubImage> subImages = subImageCropper.cropAndStore(
-                    sources.get(i), boxes, analysis.width(), analysis.height(), user);
+                    sources.get(i), boxes, imageAnalysis.getWidth(), imageAnalysis.getHeight(), user);
             results.add(new ImageAnalysisResult(
-                    analysis.output().isContainsRecipe(),
-                    analysis.output().getAnalysis(),
+                    output.isContainsRecipe(),
+                    output.getAnalysis(),
                     subImages));
         }
         return results;
     }
 
-    private List<Analysis> analyseInParallel(List<BufferedImage> sources) {
+    private List<ImageAnalysis> analyseInParallel(List<BufferedImage> sources) {
         ExecutorService executor = Executors.newVirtualThreadPerTaskExecutor();
         try {
-            List<CompletableFuture<Analysis>> futures = sources.stream()
+            List<CompletableFuture<ImageAnalysis>> futures = sources.stream()
                     .map(source -> CompletableFuture.supplyAsync(() -> analyse(source), executor))
                     .toList();
             return futures.stream()
@@ -99,7 +100,7 @@ public class ImageAnalysisService {
         }
     }
 
-    private Analysis analyse(BufferedImage source) {
+    private ImageAnalysis analyse(BufferedImage source) {
         BufferedImage analysed = ImageProcessing.downscale(source, ANALYSIS_MAX_EDGE);
         byte[] data = ImageProcessing.encodeJpeg(analysed);
 
@@ -119,12 +120,6 @@ public class ImageAnalysisService {
         }
         if (output == null || output.getAnalysis() == null)
             throw new ChatResponseFailedException();
-        return new Analysis(analysed.getWidth(), analysed.getHeight(), output);
-    }
-
-    /**
-     * Output of the model and the size of the image it saw.
-     */
-    private record Analysis(int width, int height, ImageAnalysisAiDTO output) {
+        return new ImageAnalysis(analysed.getWidth(), analysed.getHeight(), output);
     }
 }
