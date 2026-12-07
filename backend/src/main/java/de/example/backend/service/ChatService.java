@@ -28,7 +28,7 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class ChatService {
 
-    private final ChatClient chatClient;
+    private final ChatClient mateChatClient;
     private final ChatMemory chatMemory;
     private final ImageAnalysisService imageAnalysisService;
     // Cache that maps the IDs of active chats to the ID of their owner and cleans
@@ -55,7 +55,7 @@ public class ChatService {
         List<ImageAnalysisResult> imageAnalyses = imageAnalysisService.analyse(request.getImages(), subject);
         String message = retrieveMessage(request);
 
-        ChatResponse response = this.chatClient.prompt()
+        ChatResponse response = this.mateChatClient.prompt()
                 // Advisor parameters (current view, image analyses & conversation ID)
                 .advisors(advisor -> advisor
                         .param(CurrentViewAdvisor.CURRENT_VIEW, request.getCurrentView())

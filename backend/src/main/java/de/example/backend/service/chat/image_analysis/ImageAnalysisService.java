@@ -8,14 +8,12 @@ import de.example.backend.service.chat.ChatResponseUtils;
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import de.example.backend.service.image_storage.ImageStorageService;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.converter.BeanOutputConverter;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeTypeUtils;
 
@@ -38,6 +36,7 @@ import java.util.concurrent.Executors;
  */
 @Slf4j
 @Service
+@RequiredArgsConstructor
 public class ImageAnalysisService {
 
     static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png");
@@ -58,29 +57,12 @@ public class ImageAnalysisService {
     static final double CROP_PADDING_RATIO = 0.05;
     static final int MAX_SUB_IMAGES_PER_IMAGE = 5;
     private static final String CROP_CONTENT_TYPE = "image/jpeg";
-    private static final int MAX_OUTPUT_TOKENS = 8192;
 
     static final BeanOutputConverter<ImageAnalysisAiDTO> ANALYSIS_CONVERTER = new BeanOutputConverter<>(
             ImageAnalysisAiDTO.class);
 
-    private final ChatClient analysisChatClient;
+    private final ChatClient imageAnalysisChatClient;
     private final ImageStorageService imageStorageService;
-
-    public ImageAnalysisService(
-            ChatClient.Builder builder,
-            @Value("classpath:prompts/image-analysis.md") Resource systemPrompt,
-            @Value("${recipemate.ai.image-analysis.model}") String model,
-            ImageStorageService imageStorageService) {
-        this.analysisChatClient = builder
-                .defaultSystem(systemPrompt)
-                // Native structured output, the response text is guaranteed to match the schema
-                .defaultOptions(AnthropicChatOptions.builder()
-                        .model(model)
-                        .maxTokens(MAX_OUTPUT_TOKENS)
-                        .outputSchema(ANALYSIS_CONVERTER.getJsonSchema()))
-                .build();
-        this.imageStorageService = imageStorageService;
-    }
 
     /**
      * Analyses the images in parallel and stores the cropped sub-images for the user.
@@ -154,7 +136,7 @@ public class ImageAnalysisService {
         BufferedImage analysed = ImageProcessing.downscale(source, ANALYSIS_MAX_EDGE);
         byte[] data = ImageProcessing.encodeJpeg(analysed);
 
-        ChatResponse response = analysisChatClient.prompt()
+        ChatResponse response = imageAnalysisChatClient.prompt()
                 .user(user -> user
                         .text("The image is %d x %d pixels.".formatted(analysed.getWidth(), analysed.getHeight()))
                         .media(MimeTypeUtils.IMAGE_JPEG, new ByteArrayResource(data)))
