@@ -1,6 +1,6 @@
 package de.example.backend.service;
 
-import de.example.backend.boundary.dto.chat.ChatRequestUiDTO;
+import de.example.backend.boundary.dto.chat.IncomingChatMessageUiDTO;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.chat.ChatResponseUtils;
 import de.example.backend.service.chat.advisor.CurrentViewAdvisor;
@@ -90,7 +90,7 @@ public class ChatService {
         return chatId;
     }
 
-    public String sendMessage(ChatRequestUiDTO request, UUID chatId, UserEntity subject) {
+    public String getAnswer(IncomingChatMessageUiDTO request, UUID chatId, UserEntity subject) {
         assertHasAccess(chatId, subject);
 
         // Analyse the images first, only the result is passed on to the chat

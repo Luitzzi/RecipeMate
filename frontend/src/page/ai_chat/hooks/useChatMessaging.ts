@@ -4,7 +4,7 @@ import { useApi } from "#/api/apiContext.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
 import type {
-  ChatRequestUiDTO,
+  IncomingChatMessageUiDTO,
   CurrentViewUiDTO,
 } from "#/generated/interface-api.ts";
 import type { PreparedChatImage } from "#/page/ai_chat/utils/prepareChatImage.ts";
@@ -49,8 +49,8 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
         message: prompt || undefined,
         images: images.map(({ image }) => image),
         currentView: currentView!,
-      } satisfies ChatRequestUiDTO;
-      return api.chat.sendMessage(id, request);
+      } satisfies IncomingChatMessageUiDTO;
+      return api.chat.answerMessage(id, request);
     },
   );
 

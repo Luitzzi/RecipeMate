@@ -17,7 +17,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ChatRequestUiDTO {
+public class IncomingChatMessageUiDTO {
 
     public static final int MAX_IMAGES = 5;
 

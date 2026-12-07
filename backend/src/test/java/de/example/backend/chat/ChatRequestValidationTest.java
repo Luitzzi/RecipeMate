@@ -1,7 +1,7 @@
 package de.example.backend.chat;
 
 import de.example.backend.boundary.dto.chat.ChatImageUiDTO;
-import de.example.backend.boundary.dto.chat.ChatRequestUiDTO;
+import de.example.backend.boundary.dto.chat.IncomingChatMessageUiDTO;
 import de.example.backend.boundary.dto.chat.CurrentViewUiDTO;
 import jakarta.validation.Validation;
 import jakarta.validation.Validator;
@@ -32,38 +32,38 @@ class ChatRequestValidationTest {
 
     @Test
     void acceptsMessageWithoutImages() {
-        ChatRequestUiDTO request = request("Hello", 0);
+        IncomingChatMessageUiDTO request = request("Hello", 0);
 
         assertThat(validator.validate(request)).isEmpty();
     }
 
     @Test
     void acceptsImagesWithoutMessage() {
-        ChatRequestUiDTO request = request(null, 1);
+        IncomingChatMessageUiDTO request = request(null, 1);
 
         assertThat(validator.validate(request)).isEmpty();
     }
 
     @Test
     void rejectsRequestWithoutMessageAndImages() {
-        ChatRequestUiDTO request = request("  ", 0);
+        IncomingChatMessageUiDTO request = request("  ", 0);
 
         assertThat(validator.validate(request)).hasSize(1);
     }
 
     @Test
     void rejectsTooManyImages() {
-        ChatRequestUiDTO request = request("Hello", ChatRequestUiDTO.MAX_IMAGES + 1);
+        IncomingChatMessageUiDTO request = request("Hello", IncomingChatMessageUiDTO.MAX_IMAGES + 1);
 
         assertThat(validator.validate(request)).hasSize(1);
     }
 
-    private static ChatRequestUiDTO request(String message, int imageCount) {
+    private static IncomingChatMessageUiDTO request(String message, int imageCount) {
         ChatImageUiDTO image = new ChatImageUiDTO();
         image.setContentType("image/jpeg");
         image.setData("data");
 
-        ChatRequestUiDTO request = new ChatRequestUiDTO();
+        IncomingChatMessageUiDTO request = new IncomingChatMessageUiDTO();
         request.setMessage(message);
         request.setImages(Collections.nCopies(imageCount, image));
         CurrentViewUiDTO currentView = new CurrentViewUiDTO();

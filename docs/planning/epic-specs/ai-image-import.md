@@ -59,7 +59,7 @@ sequenceDiagram
 
 ### Request
 
-`ChatRequestUiDTO` carries up to `MAX_IMAGES = 5` `ChatImageUiDTO { contentType, data }` (base64 without `data:`
+`IncomingChatMessageUiDTO` carries up to `MAX_IMAGES = 5` `ChatImageUiDTO { contentType, data }` (base64 without `data:`
 prefix). `message` may be empty when images are present (`@AssertTrue isMessageOrImagePresent`). The base64 length is
 limited by `@Size` (`ChatImageUiDTO.MAX_DATA_LENGTH`, equals 5 MB decoded), so oversized payloads are rejected before
 decoding.
@@ -115,16 +115,16 @@ Unused crops stay `RESERVED` and are deleted by the garbage collection.
 
 ### Limits
 
-| Limit                       | Value        | Where                                        |
-|-----------------------------|--------------|----------------------------------------------|
-| Images per message          | 5            | `ChatRequestUiDTO`, `MAX_CHAT_IMAGES` (FE)   |
-| Upload size (decoded)       | 5 MB         | `ChatImageUiDTO.MAX_SIZE_BYTES`              |
-| Frontend downscale          | 2048 px      | `prepareChatImage.ts`                        |
-| Source edge (rejected above)| 4096 px      | `ImageAnalysisService`                       |
-| Analysis edge               | 1568 px      | `ImageAnalysisService`                       |
-| Sub-images per image        | 5            | `ImageAnalysisService`, prompt               |
-| Sub-image edge              | 64–2048 px   | `ImageProcessing`, `ImageAnalysisService`    |
-| Analysis model              | configurable | `recipemate.ai.image-analysis.model`         |
+| Limit                        | Value        | Where                                              |
+|------------------------------|--------------|----------------------------------------------------|
+| Images per message           | 5            | `IncomingChatMessageUiDTO`, `MAX_CHAT_IMAGES` (FE) |
+| Upload size (decoded)        | 5 MB         | `ChatImageUiDTO.MAX_SIZE_BYTES`                    |
+| Frontend downscale           | 2048 px      | `prepareChatImage.ts`                              |
+| Source edge (rejected above) | 4096 px      | `ImageAnalysisService`                             |
+| Analysis edge                | 1568 px      | `ImageAnalysisService`                             |
+| Sub-images per image         | 5            | `ImageAnalysisService`, prompt                     |
+| Sub-image edge               | 64–2048 px   | `ImageProcessing`, `ImageAnalysisService`          |
+| Analysis model               | configurable | `recipemate.ai.image-analysis.model`               |
 
 ## Open questions
 
