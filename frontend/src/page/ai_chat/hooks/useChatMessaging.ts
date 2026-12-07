@@ -1,5 +1,7 @@
 import { useState } from "react";
 
+import { useTranslation } from "react-i18next";
+
 import { useApi } from "#/api/apiContext.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
@@ -20,6 +22,7 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
     setLastMessageError,
     resetChat,
   } = useChatSession();
+  const { t } = useTranslation("aiChat");
 
   // Number of images in the pending request, they are analysed before Mate answers.
   const [pendingImageCount, setPendingImageCount] = useState(0);
@@ -29,7 +32,7 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
 
   const onMessageError = (error: Error) => {
     notify.error({
-      title: "Mate could not answer.",
+      title: t("answerFailed"),
       description: error.message,
     });
     setLastMessageError();

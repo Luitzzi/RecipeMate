@@ -4,6 +4,7 @@ import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
 import de.example.backend.entity.ingredient.IngredientType;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.ingredient.IngredientEntity;
+import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.IngredientRepository;
 import de.example.backend.repository.query.IngredientQueries;
 import de.example.backend.service.mapper.IngredientMapper;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Service;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
-import java.util.UUID;
 
 @Slf4j
 @Service
@@ -35,8 +35,8 @@ public class IngredientService {
     /**
      * Get all standing data ingredients and the user's custom ingredients
      */
-    public List<IngredientUiDTO> getAllWithCustomCreated(UUID userId, Language language) {
-        List<IngredientEntity> ingredients = ingredientQueries.get(userId);
+    public List<IngredientUiDTO> getAllWithCustomCreated(UserEntity subject, Language language) {
+        List<IngredientEntity> ingredients = ingredientQueries.findAllViewableBy(subject);
         return ingredients.stream()
                 .map(ingredient -> ingredientMapper.toDTO(ingredient, language))
                 .sorted(Comparator.comparing(IngredientUiDTO::getName))
