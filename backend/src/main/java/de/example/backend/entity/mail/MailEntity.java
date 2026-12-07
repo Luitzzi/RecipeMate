@@ -7,6 +7,7 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.Instant;
+import java.util.Locale;
 import java.util.Objects;
 
 @Entity
@@ -35,7 +36,7 @@ public class MailEntity {
     private String variablesJson;
 
     @Column(nullable = false)
-    private String locale;
+    private Locale locale;
 
     public enum MailStatus {
         PENDING,
@@ -57,7 +58,7 @@ public class MailEntity {
     @Nullable
     private Instant sentAt;
 
-    public MailEntity(String recipient, String subject, String template, String variablesJson, String locale) {
+    public MailEntity(String recipient, String subject, String template, String variablesJson, Locale locale) {
         this.recipient = recipient;
         this.subject = subject;
         this.template = template;

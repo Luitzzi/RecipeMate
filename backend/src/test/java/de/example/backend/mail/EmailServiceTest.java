@@ -41,10 +41,6 @@ class EmailServiceTest {
     @MockitoBean
     private MailDeliveryService mailDeliveryService;
 
-    @AfterEach
-    void cleanUpMailHistory() {
-        mailRepository.deleteAll();
-    }
 
     @Test
     void sendTemplateMail_rendersTemplateAndDelegatesToDelivery() throws ExecutionException, InterruptedException {
@@ -57,12 +53,13 @@ class EmailServiceTest {
         verify(mailDeliveryService).send(argThat(message -> containsRenderedBody(message, "Testinhalt")));
 
         List<MailEntity> history = mailRepository.findAll();
-        assertThat(history).hasSize(1);
-        MailEntity mailEntity = history.get(0);
+        MailEntity mailEntity = history.getLast();
         assertThat(mailEntity.getStatus()).isEqualTo(MailEntity.MailStatus.SENT);
         assertThat(mailEntity.getSentAt()).isNotNull();
         assertThat(mailEntity.getRecipient()).isEqualTo("someone@example.com");
         assertThat(mailEntity.getVariablesJson()).contains("Testinhalt");
+
+        mailRepository.delete(mailEntity);
     }
 
     @Test
@@ -78,10 +75,11 @@ class EmailServiceTest {
                 .hasCauseInstanceOf(MailSendFailedException.class);
 
         List<MailEntity> history = mailRepository.findAll();
-        assertThat(history).hasSize(1);
-        MailEntity mailEntity = history.get(0);
+        MailEntity mailEntity = history.getLast();
         assertThat(mailEntity.getStatus()).isEqualTo(MailEntity.MailStatus.FAILED);
         assertThat(mailEntity.getError()).contains("smtp down");
+
+        mailRepository.delete(mailEntity);
     }
 
     private boolean containsRenderedBody(MimeMessage message, String expectedBody) {

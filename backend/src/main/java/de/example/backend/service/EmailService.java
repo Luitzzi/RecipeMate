@@ -65,7 +65,8 @@ public class EmailService {
     }
 
     private MailEntity createAuditRecord(String to, String subject, String template, Map<String, Object> variables, Locale locale) {
-        MailEntity mailEntity = new MailEntity(to, subject, template, null, locale.toString());
+        MailEntity mailEntity = new MailEntity(to, subject, template, null, locale);
+
         try {
             mailEntity.setVariablesJson(objectMapper.writeValueAsString(variables));
         } catch (JacksonException e) {
@@ -74,6 +75,7 @@ public class EmailService {
             mailRepository.persist(mailEntity);
             throw new MailSendFailedException(e);
         }
+
         mailRepository.persist(mailEntity);
         return mailEntity;
     }

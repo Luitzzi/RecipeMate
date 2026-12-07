@@ -30,14 +30,10 @@ public class EmailUiController {
         Map<String, Object> variables = new HashMap<>();
         variables.put("subject", mailUiDTO.getSubject());
         variables.put("body", mailUiDTO.getBody());
-        try {
-            emailService.sendTemplateMail(mailUiDTO.getTo(), mailUiDTO.getSubject(), "test-mail", variables, Locale.GERMAN).join();
-        } catch (CompletionException e) {
-            if (e.getCause() instanceof RuntimeException re) {
-                throw re;
-            }
-            throw e;
-        }
+
+        emailService.sendTemplateMail(mailUiDTO.getRecipient(), mailUiDTO.getSubject(),
+                "test-mail", variables, Locale.GERMAN).join();
+
         return ResponseEntity.ok("E-Mail wurde erfolgreich an den Mailpit-Server gesendet!");
     }
 }
