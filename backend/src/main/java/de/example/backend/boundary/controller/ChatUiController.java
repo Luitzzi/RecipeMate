@@ -27,10 +27,12 @@ public class ChatUiController {
 
     private final ChatService chatBA;
 
+    private final UserService userService;
+
     @PostMapping("/")
     @Operation(summary = "Create a new chat")
     UUID createChat() {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return this.chatBA.startChat(owner);
     }
 
@@ -41,7 +43,7 @@ public class ChatUiController {
     ResponseEntity<String> sendMessage(
             @PathVariable UUID chatId,
             @Valid @RequestBody ChatRequestUiDTO request) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return ResponseEntity.ok(this.chatBA.sendMessage(request, chatId, owner));
     }
 }

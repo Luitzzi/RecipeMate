@@ -19,7 +19,6 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/recipies")
@@ -34,7 +33,7 @@ public class RecipeUiController {
     @GetMapping
     @Operation(summary = "Get all recipes created by an user in a given language")
     public List<RecipeUiDTO> getAll() {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return recipeService.getAll(owner);
     }
 
@@ -42,18 +41,16 @@ public class RecipeUiController {
     @Operation(summary = "Get a recipe")
     public ResponseEntity<RecipeUiDTO> get(
             @PathVariable Long id) {
-        UUID userId = userService.getCurrentUserId();
-        return recipeService.get(id)
+        UserEntity subject = userService.getCurrentUser();
+        return recipeService.get(id, subject)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
     @GetMapping("/titles")
     @Operation(summary = "Get the distinct titles of all recipes of an user")
-    public List<String> getRecipeTitles(@RequestParam String titlePrefix, @RequestParam Boolean considerOwner) {
-        UserEntity owner = null;
-        if (considerOwner)
-            owner = userService.getCurrentUser();
+    public List<String> getRecipeTitles(@RequestParam String titlePrefix) {
+        UserEntity owner = userService.getCurrentUser();
         return recipeService.getRecipeTitles(titlePrefix, owner);
     }
 
@@ -62,14 +59,14 @@ public class RecipeUiController {
     public PageUiDTO<RecipeUiDTO> filter(
             @RequestBody @Valid RecipeFilterUiDTO filter,
             @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return recipeService.filter(filter, owner, pageable);
     }
 
     @PostMapping
     @Operation(summary = "Create a recipe")
     public ResponseEntity<RecipeUiDTO> create(@RequestBody @Valid RecipeUiDTO recipeUiDTO) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         RecipeUiDTO created = recipeService.create(recipeUiDTO, owner);
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()

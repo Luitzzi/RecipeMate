@@ -2,15 +2,16 @@ package de.example.backend.repository.query;
 
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import de.example.backend.entity.Language;
+import de.example.backend.entity.OwnedEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.ingredient.QIngredientEntity;
 import de.example.backend.entity.ingredient.QIngredientTranslationEntity;
+import de.example.backend.entity.user.UserEntity;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -21,11 +22,10 @@ public class IngredientQueries {
     private final QIngredientEntity ENTITY = QIngredientEntity.ingredientEntity;
     private final QIngredientTranslationEntity INGREDIENT_TRANSLATION_ENTITY = QIngredientTranslationEntity.ingredientTranslationEntity;
 
-    public List<IngredientEntity> get(UUID userId) {
+    public List<IngredientEntity> findAllViewableBy(UserEntity subject) {
         return queryFactory.select(ENTITY)
                 .from(ENTITY)
-                .where(ENTITY.createdBy.isNull()
-                        .or(ENTITY.createdBy.id.eq(userId)))
+                .where(OwnedEntity.viewableBy(ENTITY.createdBy, subject))
                 .fetch();
     }
 

@@ -61,7 +61,6 @@ export const RecipeSearchBox = ({
     () =>
       recipe.getRecipeTitles({
         titlePrefix: debouncedTitleFilter ?? "",
-        considerOwner: false,
       }),
     [debouncedTitleFilter],
   );
