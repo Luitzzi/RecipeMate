@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { useApi } from "#/api/apiContext.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
@@ -18,12 +20,13 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
     resetChat,
   } = useChatSession();
 
+  const { t } = useTranslation("aiChat");
   const api = useApi();
   const notify = useNotification();
 
   const onMessageError = (error: Error) => {
     notify.error({
-      title: "Mate could not answer.",
+      title: t("answerFailed"),
       description: error.message,
     });
     setLastMessageError();

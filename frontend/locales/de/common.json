@@ -1,7 +1,10 @@
 {
   "buttons": {
     "save": "Speichern",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "create": "Erstellen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen"
   },
   "profile": {
     "title": "Profil",

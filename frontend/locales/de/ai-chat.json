@@ -1,0 +1,7 @@
+{
+  "name": "Mate",
+  "greeting": "Hi, ich bin Mate. Wie kann ich dir heute helfen?",
+  "inputPlaceholder": "Schreib Mate eine Nachricht.",
+  "answerFailed": "Mate konnte nicht antworten.",
+  "defaultPlaceholder": "Nachricht senden."
+}
