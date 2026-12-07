@@ -13,7 +13,7 @@ public class MailUiDTO {
 
     @NotNull
     @Email
-    private String to;
+    private String recipient;
 
     @NotNull
     @Size(max = 255)
