@@ -5,12 +5,15 @@ import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.folder.FolderEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.recipe.RecipeIngredientEntity;
+import de.example.backend.repository.FolderRepository;
 import de.example.backend.repository.RecipeRepository;
 import de.example.backend.repository.query.RecipeQueries;
+import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.mapper.RecipeMapper;
 import jakarta.annotation.Nullable;
 import jakarta.transaction.Transactional;
@@ -19,7 +22,6 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -37,6 +39,8 @@ public class RecipeService {
 
     private final RecipeQueries recipeQueries;
 
+    private final FolderRepository folderRepository;
+
     private final AccessGuard accessGuard;
 
     public List<RecipeUiDTO> getAll(UserEntity user) {
@@ -46,6 +50,11 @@ public class RecipeService {
     }
 
     public PageUiDTO<RecipeUiDTO> filter(RecipeFilterUiDTO filter, UserEntity user, Pageable pageable) {
+        if (filter.getFolderId() != null) {
+            FolderEntity folder = folderRepository.findById(filter.getFolderId())
+                    .orElseThrow(() -> new NotFoundException("Folder with ID " + filter.getFolderId()));
+            accessGuard.assertCanView(folder, user);
+        }
         return PageUiDTO.from(recipeQueries.findPageViewableMatchingFilter(filter, user, pageable)
                 .map(recipeMapper::toUiDTO));
     }
@@ -81,6 +90,7 @@ public class RecipeService {
     @Transactional
     public RecipeUiDTO create(RecipeUiDTO recipeUiDTO, UserEntity owner) {
         RecipeEntity recipeEntity = recipeMapper.toEntity(recipeUiDTO, owner, null);
+        assertCanViewIngredients(recipeEntity, owner);
         List<IngredientEntity> customIngredients = filterForCustomIngredients(recipeEntity.getIngredients());
         ingredientService.createAll(customIngredients);
         RecipeEntity created = recipeRepository.persist(recipeEntity);
@@ -121,6 +131,13 @@ public class RecipeService {
         ingredientService.createAll(customIngredients);
         RecipeEntity created = recipeRepository.persist(recipeEntity);
         return created.getId();
+    }
+
+    private void assertCanViewIngredients(RecipeEntity recipe, UserEntity subject) {
+        recipe.getIngredients().stream()
+                .map(RecipeIngredientEntity::getIngredient)
+                .filter(ingredient -> ingredient.getId() != null)
+                .forEach(ingredient -> accessGuard.assertCanView(ingredient, subject));
     }
 
     private List<IngredientEntity> filterForCustomIngredients(List<RecipeIngredientEntity> recipeIngredients) {

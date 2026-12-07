@@ -1,6 +1,7 @@
 package de.example.backend.entity.ingredient;
 
 import de.example.backend.entity.Language;
+import de.example.backend.entity.OwnedEntity;
 import de.example.backend.entity.recipe.RecipeIngredientEntity;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.annotation.Nullable;
@@ -16,7 +17,7 @@ import java.util.*;
 @Getter
 @Setter
 @NoArgsConstructor
-public class IngredientEntity {
+public class IngredientEntity implements OwnedEntity {
     public static final String tableName = "ingredients";
 
     @Id
@@ -40,6 +41,20 @@ public class IngredientEntity {
     // or the user creates a custom ingredient only he should see
     @ManyToOne(fetch = FetchType.LAZY)
     private UserEntity createdBy;
+
+    /**
+     * The creator of a custom ingredient, null for standing data (public).
+     */
+    @Override
+    @Nullable
+    public UserEntity getOwner() {
+        return createdBy;
+    }
+
+    @Override
+    public String getEntityName() {
+        return "Ingredient";
+    }
 
     public String getName(Language language) {
         return translationsByLanguage

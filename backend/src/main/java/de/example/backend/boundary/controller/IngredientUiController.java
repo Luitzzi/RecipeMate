@@ -2,6 +2,7 @@ package de.example.backend.boundary.controller;
 
 import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
 import de.example.backend.entity.Language;
+import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.IngredientService;
 import de.example.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -22,6 +23,8 @@ public class IngredientUiController {
 
     private final IngredientService ingredientService;
 
+    private final UserService userService;
+
     @GetMapping("/standing-data")
     @Operation(summary = "Get the standing data ingredients")
     public List<IngredientUiDTO> getAllStandingDataIngredients(
@@ -33,8 +36,7 @@ public class IngredientUiController {
     @Operation(summary = "Get the standing data ingredients and custom created ones of the user")
     public List<IngredientUiDTO> getAllStandingDataAndCustomIngredients(
             @RequestParam Language language) {
-        return ingredientService.getAllWithCustomCreated(
-                UserService.TEST_USER.getId(),
-                language);
+        UserEntity subject = userService.getCurrentUser();
+        return ingredientService.getAllWithCustomCreated(subject, language);
     }
 }
