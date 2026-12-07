@@ -6,6 +6,7 @@ import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.exception.feed.InvalidFeedSectionException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import de.example.backend.service.exception.ingredient.InvalidIngredientException;
+import de.example.backend.service.exception.mail.MailSendFailedException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -104,6 +105,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Invalid ingredient request", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problem.setTitle("Invalid ingredient");
+        return problem;
+    }
+
+    @ExceptionHandler(MailSendFailedException.class)
+    ProblemDetail handleMailSendFailed(MailSendFailedException ex) {
+        log.error("Mail could not be sent", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, ex.getMessage());
+        problem.setTitle("Mail could not be sent");
         return problem;
     }
 }

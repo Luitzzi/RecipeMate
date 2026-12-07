@@ -50,7 +50,7 @@ public abstract class RecipeMapper {
      * - Owner must be loaded from the token
      * - SourceUrl should only be managed by the backend.
      */
-    public RecipeEntity toEntity(RecipeUiDTO dto, UserEntity owner, @Nullable String existingSourceUrl) {
+    public RecipeEntity toEntity(RecipeUiDTO dto, @Nullable UserEntity owner, @Nullable String existingSourceUrl) {
         RecipeEntity recipeEntity = toCommonEntity(dto, owner);
         recipeEntity.setId(dto.getId());
         addIngredients(recipeEntity, dto.getIngredients(),
@@ -81,7 +81,7 @@ public abstract class RecipeMapper {
     /**
      * Maps the shared fields from a RecipeDTO.
      */
-    private RecipeEntity toCommonEntity(RecipeDTO dto, UserEntity owner) {
+    private RecipeEntity toCommonEntity(RecipeDTO dto, @Nullable UserEntity owner) {
         RecipeEntity recipeEntity = new RecipeEntity();
         addSteps(recipeEntity, dto.getSteps());
         recipeEntity.addCuisines(dto.getCuisines());

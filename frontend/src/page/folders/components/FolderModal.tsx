@@ -1,6 +1,7 @@
 import { PlusOutlined } from "@ant-design/icons";
 import { Form, Input, Modal, Spin, Upload, type UploadFile } from "antd";
 import { useEffect } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useImageUpload } from "#/common/hooks/useImageUpload.ts";
 import { useImageUrls } from "#/common/hooks/useImageUrls.ts";
@@ -29,6 +30,7 @@ export const FolderModal = ({
   onSubmit,
   onCancel,
 }: FolderModalProps) => {
+  const { t } = useTranslation(["folders", "common"]);
   const [form] = Form.useForm<FolderFormValues>();
   const { beforeUpload, customRequest } = useImageUpload();
   const getImageUrl = useImageUrls();
@@ -57,10 +59,10 @@ export const FolderModal = ({
   // --- Render ---
   return (
     <Modal
-      title={editMode ? "Ordner bearbeiten" : "Neuer Ordner"}
+      title={editMode ? t("modal.editTitle") : t("modal.createTitle")}
       open={open}
-      okText={editMode ? "Speichern" : "Erstellen"}
-      cancelText={"Abbrechen"}
+      okText={editMode ? t("common:buttons.save") : t("common:buttons.create")}
+      cancelText={t("common:buttons.cancel")}
       confirmLoading={saving}
       okButtonProps={{ disabled: isUploading }}
       onOk={() => form.submit()}
@@ -81,7 +83,7 @@ export const FolderModal = ({
               ? [
                   {
                     uid: initialImageKey,
-                    name: "Bild",
+                    name: t("modal.image"),
                     status: "done",
                     response: { key: initialImageKey },
                   },
@@ -92,19 +94,19 @@ export const FolderModal = ({
       >
         <Form.Item
           name={"name"}
-          label={"Name"}
+          label={t("modal.name")}
           rules={[
             {
               required: true,
               whitespace: true,
-              message: "Bitte einen Namen eingeben",
+              message: t("modal.nameRequired"),
             },
           ]}
         >
-          <Input autoFocus placeholder={"z. B. Lieblingsrezepte"} />
+          <Input autoFocus placeholder={t("modal.namePlaceholder")} />
         </Form.Item>
 
-        <Form.Item label={"Bild"}>
+        <Form.Item label={t("modal.image")}>
           <Spin spinning={loadingImage}>
             <Form.Item
               name={"image"}

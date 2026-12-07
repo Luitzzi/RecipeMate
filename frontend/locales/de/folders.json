@@ -1,0 +1,27 @@
+{
+  "title": "Meine Rezepte",
+  "new": "Neu",
+  "newFolder": "Neuer Ordner",
+  "newRecipe": "Neues Rezept",
+  "empty": "Keine Ordner vorhanden",
+  "allRecipes": {
+    "title": "Alle deine Rezepte",
+    "meta": "Alle Rezepte"
+  },
+  "folder": "Ordner",
+  "loadFailed": "Die Ordner konnten nicht geladen werden",
+  "modal": {
+    "editTitle": "Ordner bearbeiten",
+    "createTitle": "Neuer Ordner",
+    "name": "Name",
+    "nameRequired": "Bitte einen Namen eingeben",
+    "namePlaceholder": "z. B. Lieblingsrezepte",
+    "image": "Bild"
+  },
+  "saved": "Ordner {{name}} gespeichert",
+  "created": "Ordner {{name}} erstellt",
+  "saveFailed": "Der Ordner konnte nicht gespeichert werden",
+  "createFailed": "Der Ordner konnte nicht erstellt werden",
+  "deleteConfirm": "Ordner {{name}} löschen?",
+  "deleteFailed": "Der Ordner konnte nicht gelöscht werden"
+}

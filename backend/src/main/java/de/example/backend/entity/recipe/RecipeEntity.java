@@ -13,7 +13,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.apache.commons.lang3.NotImplementedException;
 import org.hibernate.annotations.ColumnDefault;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.validator.constraints.URL;
@@ -56,9 +55,9 @@ public class RecipeEntity implements OwnedEntity {
     @NotNull
     private List<@NotNull RecipeStepEntity> steps = new ArrayList<>();
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
-    private UserEntity owner;
+    private @Nullable UserEntity owner;
 
     /**
      * Set by Hibernate on insert.
@@ -141,10 +140,19 @@ public class RecipeEntity implements OwnedEntity {
 
     private void activateImage(ImageEntity image) {
         image.setStatus(ImageEntity.ImageUploadStatus.ACTIVE);
+        image.attachTo(this);
     }
 
+    /**
+     * Removes the image from the recipe. The image is deleted.
+     */
     public void removeImage(String key) {
-        throw new NotImplementedException();
+        ImageEntity image = images.stream()
+                .filter(candidate -> candidate.getKey().equals(key))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("The recipe has no image " + key));
+        images.remove(image);
+        image.detachFromRecipe();
     }
 
     public Optional<ImageEntity> getCoverImage() {

@@ -9,6 +9,7 @@ import {
   useRef,
   useState,
 } from "react";
+import { useTranslation } from "react-i18next";
 
 import { tokens } from "#/theme/tokens.ts";
 
@@ -25,6 +26,7 @@ export const ChatInput = ({
   disabled = false,
   ref,
 }: Props) => {
+  const { t } = useTranslation("aiChat");
   const [sendEnabled, setSendEnabled] = useState(false);
 
   const [form] = Form.useForm();
@@ -74,7 +76,7 @@ export const ChatInput = ({
         >
           <Input.TextArea
             autoSize={{ minRows: 1, maxRows: 6 }}
-            placeholder={placeholder ?? "Send a message."}
+            placeholder={placeholder ?? t("defaultPlaceholder")}
             onKeyDown={handleKeyDown}
             ref={inputRef}
           />
