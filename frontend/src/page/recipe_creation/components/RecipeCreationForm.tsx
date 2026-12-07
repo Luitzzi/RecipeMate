@@ -36,11 +36,13 @@ import {
   toRecipeUiDTO,
 } from "#/page/recipe_creation/utils/recipeMapper.ts";
 import { tokens } from "#/theme/tokens.ts";
+import { useNavigate } from "react-router";
 
 export const RecipeCreationForm = () => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
   const { ingredient, recipe } = useApi();
   const notify = useNotification();
+  const navigate = useNavigate();
 
   const images: UploadFile[] =
     Form.useWatch(RECIPE_CREATION_FORM_FIELDS.images, form) ?? [];
@@ -51,8 +53,13 @@ export const RecipeCreationForm = () => {
   const saveRecipe = () => {
     const formValues = form.getFieldsValue(true);
     const recipeToCreate = toRecipeUiDTO(formValues);
-    const createdRecipe = recipe.create(recipeToCreate);
-    // TODO LGE/OSA: Add recipe overview navigation
+    recipe
+      .create(recipeToCreate)
+      .then((createdRecipe) => {
+        notify.success({ title: "Rezept wurde erfolgreich erstellt" });
+        navigate("/recipe/" + createdRecipe.id);
+      })
+      .catch(() => notify.error({ title: "Rezept-Erstellung fehlgeschlagen" }));
   };
 
   return (
