@@ -87,15 +87,15 @@ class ImageAnalysisServiceTest {
         List<ImageAnalysisResult> results = imageAnalysisService.analyse(List.of(image(400, 300)), owner);
 
         assertThat(results).singleElement().satisfies(result -> {
-            assertThat(result.containsRecipe()).isTrue();
-            assertThat(result.description()).isEqualTo("# Pancakes");
-            assertThat(result.subImages()).singleElement().satisfies(subImage -> {
-                assertThat(subImage.description()).isEqualTo("finished dish");
-                assertThat(subImage.key()).startsWith("users/%s/".formatted(owner.getId()));
+            assertThat(result.isContainsRecipe()).isTrue();
+            assertThat(result.getDescription()).isEqualTo("# Pancakes");
+            assertThat(result.getSubImages()).singleElement().satisfies(subImage -> {
+                assertThat(subImage.getDescription()).isEqualTo("finished dish");
+                assertThat(subImage.getKey()).startsWith("users/%s/".formatted(owner.getId()));
                 assertThat(imageRepository.findAllByKeyInAndCreatedByAndStatus(
-                        List.of(subImage.key()), owner, ImageUploadStatus.RESERVED))
+                        List.of(subImage.getKey()), owner, ImageUploadStatus.RESERVED))
                         .extracting(ImageEntity::getKey)
-                        .containsExactly(subImage.key());
+                        .containsExactly(subImage.getKey());
             });
         });
         verify(s3Client, times(1)).putObject(any(Consumer.class), any(RequestBody.class));
@@ -139,7 +139,7 @@ class ImageAnalysisServiceTest {
 
         List<ImageAnalysisResult> results = imageAnalysisService.analyse(List.of(image(400, 300)), owner);
 
-        assertThat(results.getFirst().subImages()).isEmpty();
+        assertThat(results.getFirst().getSubImages()).isEmpty();
         verify(s3Client, never()).putObject(any(Consumer.class), any(RequestBody.class));
     }
 

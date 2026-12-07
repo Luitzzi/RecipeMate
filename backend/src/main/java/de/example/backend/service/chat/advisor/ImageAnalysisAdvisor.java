@@ -59,15 +59,15 @@ public class ImageAnalysisAdvisor implements BaseAdvisor {
     private static String describe(int imageNumber, ImageAnalysisResult analysis) {
         StringBuilder text = new StringBuilder()
                 .append("<image_analysis image=\"%d\" contains_recipe=\"%b\">\n"
-                        .formatted(imageNumber, analysis.containsRecipe()))
-                .append(escape(analysis.description().strip()))
+                        .formatted(imageNumber, analysis.isContainsRecipe()))
+                .append(escape(analysis.getDescription().strip()))
                 .append('\n');
 
-        if (!analysis.subImages().isEmpty()) {
+        if (!analysis.getSubImages().isEmpty()) {
             text.append("<sub_images>\n");
-            analysis.subImages().forEach(subImage -> text
+            analysis.getSubImages().forEach(subImage -> text
                     .append("<sub_image key=\"%s\">%s</sub_image>\n"
-                            .formatted(subImage.key(), escape(subImage.description()))));
+                            .formatted(subImage.getKey(), escape(subImage.getDescription()))));
             text.append("</sub_images>\n");
         }
         return text.append("</image_analysis>").toString();

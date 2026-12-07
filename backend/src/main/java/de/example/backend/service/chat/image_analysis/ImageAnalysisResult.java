@@ -1,19 +1,20 @@
 package de.example.backend.service.chat.image_analysis;
 
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
 import java.util.List;
 
-/**
- * Result of the analysis of one chat image.
- *
- * @param containsRecipe Whether the image contains a recipe
- * @param description    Content of the image as Markdown
- * @param subImages      Photos cropped from the image and stored as reserved images
- */
-public record ImageAnalysisResult(
-        boolean containsRecipe,
-        String description,
-        List<SubImage> subImages) {
+@Getter
+@AllArgsConstructor
+public class ImageAnalysisResult {
 
-    public record SubImage(String key, String description) {
-    }
+    // Handles edge-case that user send an image
+    // that the model does not recognize as a recipe
+    private boolean containsRecipe;
+
+    private String description;
+
+    private List<SubImage> subImages;
+
 }

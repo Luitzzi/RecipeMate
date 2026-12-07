@@ -102,7 +102,7 @@ public class ImageAnalysisService {
         List<ImageAnalysisResult> results = new ArrayList<>();
         for (int i = 0; i < sources.size(); i++) {
             Analysis analysis = analyses.get(i);
-            List<ImageAnalysisResult.SubImage> subImages = storeSubImages(sources.get(i), analysis, user);
+            List<SubImage> subImages = storeSubImages(sources.get(i), analysis, user);
             results.add(new ImageAnalysisResult(
                     analysis.output().isContainsRecipe(),
                     analysis.output().getMarkdown(),
@@ -173,11 +173,11 @@ public class ImageAnalysisService {
         return new Analysis(analysed.getWidth(), analysed.getHeight(), output);
     }
 
-    private List<ImageAnalysisResult.SubImage> storeSubImages(
+    private List<SubImage> storeSubImages(
             BufferedImage source, Analysis analysis, UserEntity user) {
         List<SubImageAiDTO> boxes = Optional.ofNullable(analysis.output().getSubImages()).orElse(List.of());
 
-        List<ImageAnalysisResult.SubImage> subImages = new ArrayList<>();
+        List<SubImage> subImages = new ArrayList<>();
         for (SubImageAiDTO box : boxes) {
             if (subImages.size() >= MAX_SUB_IMAGES_PER_IMAGE)
                 break;
@@ -195,7 +195,7 @@ public class ImageAnalysisService {
             BufferedImage crop = ImageProcessing.downscale(ImageProcessing.crop(source, region.get()), MAX_CROP_EDGE);
             byte[] data = ImageProcessing.encodeJpeg(crop);
             String key = imageStorageService.storeImage(data, CROP_CONTENT_TYPE, user);
-            subImages.add(new ImageAnalysisResult.SubImage(key, box.getDescription()));
+            subImages.add(new SubImage(key, box.getDescription()));
         }
         return subImages;
     }
