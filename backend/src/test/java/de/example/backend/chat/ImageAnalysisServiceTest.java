@@ -88,7 +88,7 @@ class ImageAnalysisServiceTest {
 
         assertThat(results).singleElement().satisfies(result -> {
             assertThat(result.containsRecipe()).isTrue();
-            assertThat(result.markdown()).isEqualTo("# Pancakes");
+            assertThat(result.description()).isEqualTo("# Pancakes");
             assertThat(result.subImages()).singleElement().satisfies(subImage -> {
                 assertThat(subImage.description()).isEqualTo("finished dish");
                 assertThat(subImage.key()).startsWith("users/%s/".formatted(owner.getId()));
