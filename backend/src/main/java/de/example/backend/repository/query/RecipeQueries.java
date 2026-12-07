@@ -55,14 +55,16 @@ public class RecipeQueries {
     }
 
     /**
-     * Loads compact recipes without ingredients and steps, ordered from newest to oldest.
-     * The sort of the pageable is not applied.
+     * Loads compact recipes the subject can view (own and public) without ingredients and steps,
+     * ordered from newest to oldest. The sort of the pageable is not applied.
      *
      * @param properties The recipes must have all of them. Empty for no restriction.
      */
-    public Page<RecipeSummaryProjection> findSummaryPageOfOwnerWithProperties(UserEntity owner,
-                                                                              Set<RecipeProperty> properties, Pageable pageable) {
-        Predicate criteria = Expressions.allOf(isOwnedBy(owner), hasAllProperties(properties));
+    public Page<RecipeSummaryProjection> findSummaryPageViewableWithProperties(UserEntity subject,
+            Set<RecipeProperty> properties, Pageable pageable) {
+        Predicate criteria = Expressions.allOf(
+                OwnedEntity.viewableBy(ENTITY.owner, subject),
+                hasAllProperties(properties));
         QImageEntity coverImage = new QImageEntity("coverImage");
 
         List<RecipeSummaryProjection> recipes = queryFactory
@@ -128,11 +130,6 @@ public class RecipeQueries {
                 hasAllProperties(filter.getProperties()),
                 containsAllIngredients(filter.getIngredientIds()),
                 isInFolder(filter.getFolderId()));
-    }
-
-    @Nullable
-    private BooleanExpression isOwnedBy(@Nullable UserEntity owner) {
-        return owner != null ? ENTITY.owner.eq(owner) : null;
     }
 
     @Nullable

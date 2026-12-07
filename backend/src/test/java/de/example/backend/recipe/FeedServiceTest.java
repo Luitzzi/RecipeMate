@@ -7,6 +7,7 @@ import de.example.backend.boundary.dto.feed.RecipeSummaryUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.image.ImageEntity.ImageUploadStatus;
+import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.recipe.RecipeProperty;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.FeedService;
@@ -39,6 +40,13 @@ public class FeedServiceTest extends AbstractRecipeServiceTest {
 
     @BeforeEach
     void setUp() {
+        // The feed contains public recipes: remove the seeded ones, so only the recipes of each test are counted.
+        // Rolled back with the test transaction.
+        recipeRepository.deleteAll(recipeRepository.findAll().stream()
+                .filter(RecipeEntity::isPublic)
+                .toList());
+        dataSchemaTestUtils.flushAndClear();
+
         // Every image key exists in the mocked S3 bucket
         when(s3Client.headObject(any(Consumer.class))).thenAnswer(invocation -> HeadObjectResponse.builder()
                 .contentType("image/png")
@@ -104,12 +112,16 @@ public class FeedServiceTest extends AbstractRecipeServiceTest {
     }
 
     @Test
-    void getSections_containsOnlyRecipesOfTheOwner() {
+    void getSections_containsOwnAndPublicButNotForeignRecipes() {
         UserEntity otherUser = new UserEntity(UUID.randomUUID());
         entityManager.persist(otherUser);
         RecipeUiDTO foreignRecipe = createRecipeUiDTO();
         foreignRecipe.setTitle("Foreign");
         recipeService.create(foreignRecipe, otherUser);
+        RecipeUiDTO publicRecipe = createRecipeUiDTO();
+        publicRecipe.setTitle("Public");
+        publicRecipe.getProperties().clear();
+        recipeService.createPublic(List.of(publicRecipe));
         createRecipe("Own");
         dataSchemaTestUtils.flushAndClear();
 
@@ -118,7 +130,7 @@ public class FeedServiceTest extends AbstractRecipeServiceTest {
         assertThat(sections).singleElement()
                 .satisfies(section -> assertThat(section.getRecipes().getContent())
                         .extracting(RecipeSummaryUiDTO::getTitle)
-                        .containsExactly("Own"));
+                        .containsExactly("Own", "Public"));
     }
 
     @Test

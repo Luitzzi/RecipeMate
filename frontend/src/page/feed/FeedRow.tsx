@@ -10,6 +10,10 @@ import {
 import { FeedRecipeCard } from "#/page/feed/FeedRecipeCard.tsx";
 import { useFeedSectionPages } from "#/page/feed/useFeedSectionPages.ts";
 import { tokens } from "#/theme/tokens.ts";
+import { FolderOutlined } from "@ant-design/icons";
+import { MediaCard } from "#/common/components/MediaCard.tsx";
+import { useNavigate } from "react-router";
+import { ChefHat } from "lucide-react";
 
 /** Distance to the end of the row at which the next page is loaded. */
 const LOAD_MORE_THRESHOLD_PX = 400;
@@ -26,6 +30,8 @@ type FeedRowProps = {
 export const FeedRow = ({ section }: FeedRowProps) => {
   const { t } = useTranslation("feed");
   const { t: tEnums } = useTranslation("enums");
+
+  const navigate = useNavigate();
 
   const { recipes, loading, error, hasMore, loadNext } =
     useFeedSectionPages(section);

@@ -40,16 +40,18 @@ public class FeedService {
     private final ImageStorageService imageStorageService;
 
     /**
+     * Contains the recipes the subject can view: own and public ones.
+     *
      * @param size Number of recipes in the first page of each section
      * @return The sections in feed order with their first page. Sections without recipes are omitted.
      */
-    public List<FeedSectionUiDTO> getSections(UserEntity owner, int size) {
+    public List<FeedSectionUiDTO> getSections(UserEntity subject, int size) {
         Pageable firstPage = PageRequest.of(0, size);
         return SECTIONS.stream()
                 .map(section -> new FeedSectionUiDTO(
                         section.type(),
                         section.property(),
-                        getPage(section, owner, firstPage)))
+                        getPage(section, subject, firstPage)))
                 .filter(section -> section.getRecipes().getTotalElements() > 0)
                 .toList();
     }
@@ -61,20 +63,20 @@ public class FeedService {
      * @throws InvalidFeedSectionException If the property does not match the type
      */
     public PageUiDTO<RecipeSummaryUiDTO> getSectionPage(FeedSectionType type, @Nullable RecipeProperty property,
-            UserEntity owner, Pageable pageable) {
-        return getPage(FeedSection.of(type, property), owner, pageable);
+            UserEntity subject, Pageable pageable) {
+        return getPage(FeedSection.of(type, property), subject, pageable);
     }
 
-    private PageUiDTO<RecipeSummaryUiDTO> getPage(FeedSection section, UserEntity owner, Pageable pageable) {
-        Page<RecipeSummaryProjection> recipes = recipeQueries.findSummaryPageOfOwnerWithProperties(
-                owner, section.properties(), pageable);
+    private PageUiDTO<RecipeSummaryUiDTO> getPage(FeedSection section, UserEntity subject, Pageable pageable) {
+        Page<RecipeSummaryProjection> recipes = recipeQueries.findSummaryPageViewableWithProperties(
+                subject, section.properties(), pageable);
 
         // Sign all cover images of the page at once instead of one call per recipe
         List<String> coverImageKeys = recipes.stream()
                 .map(RecipeSummaryProjection::coverImageKey)
                 .filter(Objects::nonNull)
                 .toList();
-        Map<String, String> coverImageUrls = imageStorageService.createDownloadUrls(coverImageKeys, owner);
+        Map<String, String> coverImageUrls = imageStorageService.createDownloadUrls(coverImageKeys, subject);
 
         return PageUiDTO.from(recipes.map(recipe -> toSummaryUiDTO(recipe, coverImageUrls)));
     }
