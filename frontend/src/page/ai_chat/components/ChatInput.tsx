@@ -36,7 +36,6 @@ export const ChatInput = ({
   ref,
 }: Props) => {
   const { t } = useTranslation("aiChat");
-  const { t } = useTranslation("aiChat");
   const notify = useNotification();
 
   const [form] = Form.useForm<{ message?: string }>();
@@ -154,7 +153,7 @@ export const ChatInput = ({
           <Form.Item name="message" style={{ marginBottom: 0 }}>
             <Input.TextArea
               autoSize={{ minRows: 1, maxRows: 6 }}
-              placeholder={placeholder ?? t("defaultPlaceholder")}
+              placeholder={placeholder ?? t("input.defaultPlaceholder")}
               onKeyDown={handleKeyDown}
               ref={inputRef}
             />

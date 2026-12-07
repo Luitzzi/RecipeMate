@@ -28,7 +28,6 @@ export const resources = {
     aiChat: aiChatDE,
     recipeOverview: recipeOverviewDE,
     folders: foldersDE,
-    aiChat: aiChatDE,
     enums: enumsDE satisfies EnumTranslations,
   },
   en: {
@@ -36,7 +35,6 @@ export const resources = {
     aiChat: aiChatEN,
     recipeOverview: recipeOverviewEN,
     folders: foldersEN,
-    aiChat: aiChatEN,
     enums: enumsEN satisfies EnumTranslations,
   },
 } as const;

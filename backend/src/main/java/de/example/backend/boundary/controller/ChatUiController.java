@@ -51,7 +51,6 @@ public class ChatUiController {
             @Valid @RequestBody IncomingChatMessageUiDTO request) {
         UserEntity owner = userService.getCurrentUser();
         assertWithinRateLimit(owner);
-        return ResponseEntity.ok(this.chatBA.sendMessage(request, chatId, owner));
         String message = chatBA.getAnswer(request, chatId, owner);
         return ResponseEntity.ok(message);
     }

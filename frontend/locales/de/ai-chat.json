@@ -1,10 +1,10 @@
 {
   "name": "Mate",
-  "greeting": "Hi, I'm Mate. How can I help you today?",
-  "inputPlaceholder": "Send a message to Mate.",
-  "answerFailed": "Mate could not answer.",
-  "defaultPlaceholder": "Send a message.",
+  "greeting": "Hi, ich bin Mate. Wie kann ich dir heute helfen?",
+  "answerFailed": "Mate konnte nicht antworten.",
   "input": {
+    "placeholder": "Schreib Mate eine Nachricht.",
+    "defaultPlaceholder": "Nachricht senden.",
     "addImages": "Bilder hinzufügen",
     "removeImage": "Bild entfernen"
   },

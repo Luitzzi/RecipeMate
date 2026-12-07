@@ -28,7 +28,6 @@ export const AiChat = () => {
   const currentView = useAiChatCurrentView();
   const { messages, sendMessage, loading, pendingImageCount, resetChat } =
     useChatMessaging(currentView);
-  const { t } = useTranslation("aiChat");
 
   // --- Layout ---
   const screens = Grid.useBreakpoint();
@@ -91,7 +90,7 @@ export const AiChat = () => {
 
           <ChatInput
             sendMessage={sendMessage}
-            placeholder={t("inputPlaceholder")}
+            placeholder={t("input.placeholder")}
             disabled={loading}
             ref={inputRef}
           />

@@ -1,10 +1,10 @@
 {
   "name": "Mate",
   "greeting": "Hi, I'm Mate. How can I help you today?",
-  "inputPlaceholder": "Send a message to Mate.",
   "answerFailed": "Mate could not answer.",
-  "defaultPlaceholder": "Send a message.",
   "input": {
+    "placeholder": "Send a message to Mate.",
+    "defaultPlaceholder": "Send a message.",
     "addImages": "Add images",
     "removeImage": "Remove image"
   },
