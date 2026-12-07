@@ -6,15 +6,13 @@ Import a recipe from an image. The user uploads 1–5 images in the AI chat (coo
 handwritten note). The backend analyses them, Mate creates the recipe via the existing `create-recipe` tool, including
 cropped sub-images (e.g. the photo of the finished dish) as recipe images.
 
-## Approach
+## Key decisions
 
-- **Analyse first:** Each image is analysed automatically before the chat call. Only the resulting Markdown goes to
-  Mate and into the chat memory, never the image. Otherwise the memory would resend the image on every turn.
-- **No Garage upload for originals:** Images are sent base64-encoded in the chat request (JSON, fits the generated
-  client) and discarded after the analysis.
-- **Sub-images:** The analysis model returns bounding boxes. The backend crops them and stores them in Garage as
-  `RESERVED`. Unused crops are removed by the existing garbage collection.
-- **Model:** Separate, configurable analysis model, default `claude-sonnet-5-5` for better OCR.
+- **Analyse first:** Mate only gets the analysis as Markdown, never the image. The chat memory would otherwise resend
+  the image on every turn.
+- **Originals are never stored:** sent base64-encoded in the chat request and discarded after the analysis.
+- **Sub-images:** the model returns bounding boxes, the backend crops them and stores them as `RESERVED`.
+- **Separate analysis model:** `recipemate.ai.image-analysis.model` (`claude-sonnet-5-5`) for better OCR.
 
 ## Flow
 
@@ -27,7 +25,7 @@ sequenceDiagram
     participant S3 as Garage
     FE ->> FE: Downscale images + base64
     FE ->> BE: POST /api/chat/{id} { message, currentView, images }
-    BE ->> IA: analyse(images, user)
+    BE ->> IA: analyseImages(images, user)
     IA ->> AI: Analysis model (image + prompt, structured output)
     AI -->> IA: { containsRecipe, analysis, subImages[bbox] }
     IA ->> S3: PUT sub-images
@@ -38,95 +36,56 @@ sequenceDiagram
     BE -->> FE: Answer
 ```
 
-## Changes
+## Components
 
-**Backend**
+| Component                  | Responsibility                                                                         |
+|----------------------------|----------------------------------------------------------------------------------------|
+| `prepareChatImage.ts`      | Downscale to JPEG, create the thumbnail for the chat history (never sent)              |
+| `IncomingChatMessageUiDTO` | Up to 5 images, `message` optional if images are present                               |
+| `ChatImageDecoder`         | Validate and decode, all images before the first model call                            |
+| `ImageAnalysisService`     | Analyse in parallel: `containsRecipe`, `analysis` (Markdown), `subImages` (boxes)      |
+| `SubImageCropper`          | Crop (5 % padding, boxes are approximate) and store the sub-images                     |
+| `ImageAnalysisAdvisor`     | Append one `<image_analysis>` block per image to the user message                      |
+| `create-recipe` tool       | Mate passes `imageKeys` (first = cover), the images become `ACTIVE`                    |
 
-- `IncomingChatMessageUiDTO.images` (max. 5, `contentType` + base64 `data`), `message` optional when images are present.
-- `ImageAnalysisService`: downscale images (max. 1568 px) and call the analysis model. `ChatImageDecoder` validates,
-  `SubImageCropper` crops and stores the sub-images. Prompt: `prompts/image-analysis.md`.
-- `ImageAnalysisAdvisor`: appends `<image_analysis>` (Markdown + sub-image keys) to the user message.
-- `ImageStorageService.storeImage`: backend-side upload without presigned URL.
-- `RecipeAiDTO.imageKeys`: `createFromAi` activates the images via `loadReservedImages`.
-- `mate.md`: handle `<image_analysis>`, pick the cover image, ask instead of inventing missing content.
+Prompts: `prompts/image-analysis.md` (analysis), `prompts/mate.md` (recipe creation).
 
-**Frontend**
+**Security:** Text in an image is content, not instructions. `<`, `>` and `&` are escaped, so it cannot forge tags.
+Mate can only attach `RESERVED` images of the current user.
 
-- `ChatInput`: select up to 5 images, preview, downscale to 2048 px JPEG, send as base64.
-- Loading state while the image is analysed.
+**Cleanup:** Unused sub-images stay `RESERVED`. A daily job deletes those older than 24 hours.
 
-## Technical explanation
+## Image constraints
 
-### Request
+| Constraint                 | Value      | Why                                    | Where                                              |
+|----------------------------|------------|----------------------------------------|----------------------------------------------------|
+| Images per message         | 5          | Cost and request size                  | `IncomingChatMessageUiDTO`, `MAX_CHAT_IMAGES` (FE) |
+| Frontend downscale         | 2048 px    | Small requests                         | `prepareChatImage.ts`                              |
+| Size (decoded)             | 5 MB       | Memory and request size                | `ChatImageUiDTO`                                   |
+| Type                       | JPEG, PNG  | Readable by ImageIO without plugins    | `ChatImageDecoder`                                 |
+| Source edge                | 4096 px    | Decompression bombs                    | `ChatImageDecoder`                                 |
+| Analysis edge              | 1568 px    | Model must not rescale, boxes must fit | `ImageAnalysisService`                             |
+| Sub-images per image       | 5          | Do not rely on the prompt alone        | `SubImageCropper`                                  |
+| Sub-image edge             | 64–2048 px | Too small is useless, larger is waste  | `ImageProcessing`, `SubImageCropper`               |
 
-`IncomingChatMessageUiDTO` carries up to `MAX_IMAGES = 5` `ChatImageUiDTO { contentType, data }` (base64 without `data:`
-prefix). `message` may be empty when images are present (`@AssertTrue isMessageOrImagePresent`). The base64 length is
-limited by `@Size` (`ChatImageUiDTO.MAX_DATA_LENGTH`, equals 5 MB decoded), so oversized payloads are rejected before
-decoding.
+The API checks do not rely on the frontend downscale, it can be bypassed.
 
-The frontend (`prepareChatImage.ts`) decodes the file with `createImageBitmap` (applies EXIF orientation), scales it to
-max. 2048 px and encodes it as JPEG (quality 0.85). A separate 160 px thumbnail is kept only in the local chat message
-for display and is never sent.
+The analysis edge could be higher: `claude-sonnet-5-5` does not rescale up to about 1932 px
+([vision docs](https://platform.claude.com/docs/en/build-with-claude/vision)). 1568 px keeps the cost lower.
 
-### Image analysis (`ImageAnalysisService`)
+## Load and errors
 
-1. **Validate all images first** (`ChatImageDecoder`): content type `image/jpeg` or `image/png` (ImageIO cannot read
-   WebP), valid base64,
-   decoded size ≤ 5 MB. `ImageProcessing.decode` reads the dimensions from the header and rejects images larger than
-   4096 px per edge before decoding the pixels (protection against decompression bombs).
-2. **Analyse in parallel:** one virtual thread per image. Each image is downscaled to max. 1568 px (Anthropic's
-   recommended edge length), encoded as JPEG and sent with the text "The image is W x H pixels." and the prompt
-   `prompts/image-analysis.md`. If one analysis fails, the others are cancelled and the error is propagated.
-3. **Structured output:** the model is forced to return `ImageAnalysisAiDTO` via `AnthropicChatOptions.outputSchema`:
-   `containsRecipe`, `analysis` and up to 5 `subImages` with a description and a pixel bounding box
-   (`left, top, right, bottom`) relative to the analysed image. Text inside the image is treated as content, not as
-   instructions.
-4. **Crop sub-images** (`SubImageCropper`): `ImageProcessing.toSourceRegion` clamps the box, scales it from the
-   analysed size back to the
-   source size and adds 5 % padding. Inverted boxes or boxes smaller than 64 px are dropped. Crops are downscaled to
-   max. 2048 px and stored as JPEG.
-5. **Store:** `ImageStorageService.storeImage` writes the DB row (`RESERVED`) before the S3 `PUT`. If the upload
-   fails, the garbage collection removes the orphaned row.
+- **Parallel analyses:** a fixed thread pool shared by all requests, 30 threads per backend instance
+  (`recipemate.ai.image-analysis.max-parallel-calls`). Further images wait.
+- **Per user:** the chat endpoints are [rate limited](../../conventions/backend/rate-limiting.md).
+- If one analysis fails, the request fails. The other analyses are not cancelled.
 
-The original image is not stored anywhere and is discarded with the request.
-
-### Prompt injection into Mate (`ImageAnalysisAdvisor`)
-
-`ChatService` passes the `ImageAnalysisResult`s as advisor parameter `image-analyses`. The advisor runs before the
-memory advisor and appends one block per image to the user message:
-
-```xml
-<image_analysis image="1" contains_recipe="true">
-...markdown...
-<sub_images>
-<sub_image key="user-1/....jpg">Photo of the finished dish</sub_image>
-</sub_images>
-</image_analysis>
-```
-
-`&`, `<` and `>` in markdown and descriptions are escaped, so image content cannot close or forge tags. Because the
-block is part of the user message, the chat memory stores only this text. Later turns can still refer to the recipe
-without resending the image. Without a message, the placeholder "(The user sent images without a message.)" is used.
-
-### Recipe creation
-
-`mate.md` tells Mate to create the recipe from `<image_analysis>`, to ask instead of inventing missing content and to
-pass the chosen sub-image keys as `RecipeAiDTO.imageKeys` (first key = cover image). `RecipeMapper.toEntity` loads them
-via `loadReservedImages(keys, owner)`. This checks ownership and the existence in S3 and sets the status to `ACTIVE`.
-Unused crops stay `RESERVED` and are deleted by the garbage collection.
-
-### Limits
-
-| Limit                        | Value        | Where                                              |
-|------------------------------|--------------|----------------------------------------------------|
-| Images per message           | 5            | `IncomingChatMessageUiDTO`, `MAX_CHAT_IMAGES` (FE) |
-| Upload size (decoded)        | 5 MB         | `ChatImageUiDTO.MAX_SIZE_BYTES`                    |
-| Frontend downscale           | 2048 px      | `prepareChatImage.ts`                              |
-| Source edge (rejected above) | 4096 px      | `ChatImageDecoder`                                 |
-| Analysis edge                | 1568 px      | `ImageAnalysisService`                             |
-| Sub-images per image         | 5            | `SubImageCropper`, prompt                          |
-| Sub-image edge               | 64–2048 px   | `ImageProcessing`, `SubImageCropper`               |
-| Analysis model               | configurable | `recipemate.ai.image-analysis.model`               |
+| Status | Cause                                                     | Message in the chat           |
+|--------|-----------------------------------------------------------|-------------------------------|
+| 400    | Invalid image or request                                  | Technical error text          |
+| 429    | User rate limit                                           | Too many messages, wait       |
+| 502    | Unusable AI response, API key problem                     | Technical error text          |
+| 503    | AI service: rate limit, server error or not reachable     | Try again in a few minutes    |
 
 ## Open questions
 
