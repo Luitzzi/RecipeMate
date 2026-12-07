@@ -1,21 +1,27 @@
-# Project Name
+# RecipeMate
 
-TODO: Enter short description of the project
+AI assisted recipe management: recipe import (website, image, chat), cooking mode, week planning, shopping list.
 
-## Techstack
-All subproject contain AGENTS.md files in their root directory with
-more detailed description.
+- `backend/` Spring Boot REST API, `frontend/` React + Ant Design, `docs/` MkDocs incl. conventions.
+- `frontend/src/generated/interface-api.ts` is generated from backend `*UiDTO` / `*UiController`: run `mise run ts-gen` after changing them.
+- All tasks: `mise tasks` (`mise run dev` starts everything).
 
-**Backend:** \
-Java Spring Boot application with Hibernate. Lombok and Mapstruct to reduce boilerplate code. \
-Typescript generator plugin generates the api interfaces for the frontend.
+## Conventions
 
-**Frontend:** \
-Typescript / React application using Ant Design as a design system
+The docs are the source of truth. Read the relevant ones before writing code:
+
+- Git: [git-usage](docs/conventions/git-usage.md)
+- Backend: [techstack](docs/conventions/backend/techstack.md) · [conventions](docs/conventions/backend/bce-pattern-and-data-flow.md) · [authorization](docs/conventions/backend/authorization.md)
+- Frontend: [techstack](docs/conventions/frontend/techstack.md) · [API usage](docs/conventions/frontend/api-usage.md) · [design system](docs/conventions/frontend/design-system.md) · [i18n](docs/conventions/frontend/i18n-translations.md)
+- Backend + frontend: [pagination](docs/conventions/pagination.md)
+
+## Checks
+
+Run the checks of every changed area: [backend](backend/AGENTS.md#checks) · [frontend](frontend/AGENTS.md#checks).
+Changed `*UiDTO` / `*UiController`: run the backend checks first, then the frontend checks.
 
 ## Answer style
-- Give professional, consise and structured answers.
-- Optimize them for readability and do not use fill words.
-- Stick to the truth, if you are not sure disclose it.
-- Always follow the guidelines, if something does not fit the conventions
-say so and offer an alternative.
+
+- Professional, concise, structured. No filler words.
+- If unsure, say so.
+- If something does not fit the conventions, say so and offer an alternative.

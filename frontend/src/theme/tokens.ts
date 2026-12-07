@@ -1,11 +1,11 @@
 import type { ThemeConfig } from "antd";
 
 /**
- * HolidayMate design tokens. Components read values from `tokens` only —
+ * RecipeMate design tokens. Components read values from `tokens` only —
  * never from antd's `theme.useToken()`.
- * Principles and usage rules are documented in docs/design-tokens.md;
+ * Principles and usage rules are documented in design-docs/design-tokens.md;
  * the values are taken from
- * docs/antd-docs/ant-d-design-system.md.
+ * design-docs/antd-docs/ant-d-design-system.md.
  */
 
 /** Spacing scale on the 4 px grid, shared by margins, paddings and gaps. */
