@@ -1,6 +1,7 @@
 import { FloatButton, Grid, Popover } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
 import { useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import mate_head from "#/assets/mate/mate_head.webp";
 import { tokens } from "#/theme/tokens.ts";
@@ -17,6 +18,8 @@ const FLOAT_BUTTON_SIZE = 44;
 const POPOVER_ARROW_GAP = 12;
 
 export const AiChat = () => {
+  const { t } = useTranslation("aiChat");
+
   // --- Popover State ---
   const [open, setOpen] = useState(false);
   const inputRef = useRef<TextAreaRef>(null);
@@ -79,7 +82,7 @@ export const AiChat = () => {
 
           <ChatInput
             sendMessage={sendMessage}
-            placeholder="Send a message to Mate."
+            placeholder={t("inputPlaceholder")}
             disabled={loading}
             ref={inputRef}
           />
@@ -92,7 +95,7 @@ export const AiChat = () => {
         icon={
           <img
             src={mate_head}
-            alt="Mate"
+            alt={t("name")}
             style={{
               width: "100%",
               padding: 4,

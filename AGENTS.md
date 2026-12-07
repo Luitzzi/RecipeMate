@@ -13,6 +13,7 @@ The docs are the source of truth. Read the relevant ones before writing code:
 - Git: [git-usage](docs/conventions/git-usage.md)
 - Backend: [techstack](docs/conventions/backend/techstack.md) · [conventions](docs/conventions/backend/bce-pattern-and-data-flow.md) · [authorization](docs/conventions/backend/authorization.md)
 - Frontend: [techstack](docs/conventions/frontend/techstack.md) · [API usage](docs/conventions/frontend/api-usage.md) · [design system](docs/conventions/frontend/design-system.md) · [i18n](docs/conventions/frontend/i18n-translations.md)
+- Backend + frontend: [pagination](docs/conventions/pagination.md)
 
 ## Checks
 
