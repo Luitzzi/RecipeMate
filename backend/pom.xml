@@ -37,6 +37,7 @@
         <aws.version>2.57.2</aws.version>
         <openfeign-querydsl.version>7.7</openfeign-querydsl.version>
         <commons-collections4.version>4.6.0</commons-collections4.version>
+        <spring-retry.version>2.0.13</spring-retry.version>
     </properties>
 
     <dependencyManagement>
@@ -106,6 +107,28 @@
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
+        </dependency>
+
+        <!-- Spring Starter Mail -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- Retry for transient mail transport failures -->
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+            <version>${spring-retry.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
         </dependency>
 
         <!-- QueryDSL (maintained OpenFeign fork, keeps com.querydsl package names) -->
