@@ -11,7 +11,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import de.example.backend.boundary.dto.chat.ChatRequestUiDTO;
+import de.example.backend.boundary.dto.chat.IncomingChatMessageUiDTO;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.ChatService;
 import de.example.backend.service.UserService;
@@ -46,12 +46,14 @@ public class ChatUiController {
     @Operation(summary = "Send a message to an existing chat")
     @ApiResponse(responseCode = "404", description = "Chat not found")
     @ApiResponse(responseCode = "502", description = "AI service unavailable or returned an error")
-    ResponseEntity<String> sendMessage(
+    @ApiResponse(responseCode = "503", description = "AI service overloaded, try again later")
+    ResponseEntity<String> answerMessage(
             @PathVariable UUID chatId,
-            @Valid @RequestBody ChatRequestUiDTO request) {
+            @Valid @RequestBody IncomingChatMessageUiDTO request) {
         UserEntity owner = userService.getCurrentUser();
         assertWithinRateLimit(owner);
-        return ResponseEntity.ok(this.chatBA.sendMessage(request, chatId, owner));
+        String message = chatBA.getAnswer(request, chatId, owner);
+        return ResponseEntity.ok(message);
     }
 
     private void assertWithinRateLimit(UserEntity subject) {

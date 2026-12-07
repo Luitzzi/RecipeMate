@@ -25,16 +25,16 @@ export type SupportedLanguage = (typeof supportedLanguages)[number];
 export const resources = {
   de: {
     common: commonDE,
+    aiChat: aiChatDE,
     recipeOverview: recipeOverviewDE,
     folders: foldersDE,
-    aiChat: aiChatDE,
     enums: enumsDE satisfies EnumTranslations,
   },
   en: {
     common: commonEN,
+    aiChat: aiChatEN,
     recipeOverview: recipeOverviewEN,
     folders: foldersEN,
-    aiChat: aiChatEN,
     enums: enumsEN satisfies EnumTranslations,
   },
 } as const;

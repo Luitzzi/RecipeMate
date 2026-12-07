@@ -17,6 +17,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
 
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
@@ -73,6 +74,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.error("Anthropic auth failed, check API key config", ex);
         return ResponseEntity.status(HttpStatus.BAD_GATEWAY)
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, "AI service currently unavailable"));
+    }
+
+    /**
+     * Temporary problems of the AI service, the user can try again later.
+     * For example due to exceeded rate limits of the AI Api
+     */
+    @ExceptionHandler({ com.anthropic.errors.RateLimitException.class,
+            com.anthropic.errors.InternalServerException.class, com.anthropic.errors.AnthropicIoException.class })
+    ProblemDetail handleAiOverloaded(AnthropicException ex) {
+        log.warn("AI service overloaded or unreachable", ex);
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.SERVICE_UNAVAILABLE);
+        problem.setTitle("AI service overloaded");
+        return problem;
     }
 
     @ExceptionHandler(NoAccessException.class)

@@ -73,7 +73,7 @@ own. It implements `AccessControlledEntity` directly and **delegates to its pare
   otherwise the foreign key blocks the delete.
 - Effect: whatever changes the parent's rules (public, sharing) applies to its images without further code. Never copy
   the parent's visibility into the child.
-- `ImageStorageService#loadImages` (attach new images) is a query on the uploader and therefore the query form of the
+- `ImageStorageService#loadReservedImages` (attach new images) is a query on the uploader and therefore the query form of the
   rule for **unattached** images.
 
 ## Lists and queries

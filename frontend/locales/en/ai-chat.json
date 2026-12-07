@@ -1,7 +1,23 @@
 {
   "name": "Mate",
   "greeting": "Hi, I'm Mate. How can I help you today?",
-  "inputPlaceholder": "Send a message to Mate.",
   "answerFailed": "Mate could not answer.",
-  "defaultPlaceholder": "Send a message."
+  "errors": {
+    "rateLimited": "You have sent too many messages. Please wait a moment.",
+    "overloaded": "Mate is very busy right now. Please try again in a few minutes."
+  },
+  "input": {
+    "placeholder": "Send a message to Mate.",
+    "defaultPlaceholder": "Send a message.",
+    "addImages": "Add images",
+    "removeImage": "Remove image"
+  },
+  "images": {
+    "alt": "Image {{number}}",
+    "typeNotAllowed": "Only JPG, PNG or WebP images are allowed",
+    "tooMany": "You can send up to {{max}} images per message",
+    "preparationFailed": "The image could not be loaded"
+  },
+  "analysingImages_one": "Reading the image…",
+  "analysingImages_other": "Reading the images…"
 }

@@ -4,6 +4,7 @@ import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
 import de.example.backend.boundary.dto.recipe.OvenStepDTO;
 import de.example.backend.boundary.dto.recipe.PrepareStepDTO;
 import de.example.backend.boundary.dto.recipe.StoveStepDTO;
+import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeIngredientUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.Language;
@@ -33,6 +34,18 @@ public final class RecipeTestData {
 
     public static RecipeUiDTO createRecipeUiDTO() {
         RecipeUiDTO recipe = new RecipeUiDTO();
+        recipe.setTitle(TITLE);
+        recipe.setDescription(DESCRIPTION);
+        recipe.setCookTimeInMinutes(COOK_TIME_IN_MINUTES);
+        recipe.setDifficulty(DIFFICULTY);
+        recipe.setDiet(DIET);
+        recipe.setNote(NOTE);
+        recipe.setLanguage(LANGUAGE);
+        return recipe;
+    }
+
+    public static RecipeAiDTO createRecipeAiDTO() {
+        RecipeAiDTO recipe = new RecipeAiDTO();
         recipe.setTitle(TITLE);
         recipe.setDescription(DESCRIPTION);
         recipe.setCookTimeInMinutes(COOK_TIME_IN_MINUTES);
