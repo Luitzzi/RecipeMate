@@ -105,7 +105,7 @@ public class ImageAnalysisService {
             List<SubImage> subImages = storeSubImages(sources.get(i), analysis, user);
             results.add(new ImageAnalysisResult(
                     analysis.output().isContainsRecipe(),
-                    analysis.output().getMarkdown(),
+                    analysis.output().getAnalysis(),
                     subImages));
         }
         return results;
@@ -168,7 +168,7 @@ public class ImageAnalysisService {
             log.error("Image analysis returned an invalid response", e);
             throw new ChatResponseFailedException();
         }
-        if (output == null || output.getMarkdown() == null)
+        if (output == null || output.getAnalysis() == null)
             throw new ChatResponseFailedException();
         return new Analysis(analysed.getWidth(), analysed.getHeight(), output);
     }

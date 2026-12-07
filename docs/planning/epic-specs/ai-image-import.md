@@ -29,7 +29,7 @@ sequenceDiagram
     FE ->> BE: POST /api/chat/{id} { message, currentView, images }
     BE ->> IA: analyse(images, user)
     IA ->> AI: Analysis model (image + prompt, structured output)
-    AI -->> IA: { containsRecipe, markdown, subImages[bbox] }
+    AI -->> IA: { containsRecipe, analysis, subImages[bbox] }
     IA ->> S3: PUT sub-images
     IA -->> BE: Markdown + sub-image keys (RESERVED)
     BE ->> AI: Mate (user message + <image_analysis>)
@@ -77,7 +77,7 @@ for display and is never sent.
    recommended edge length), encoded as JPEG and sent with the text "The image is W x H pixels." and the prompt
    `prompts/image-analysis.md`. If one analysis fails, the others are cancelled and the error is propagated.
 3. **Structured output:** the model is forced to return `ImageAnalysisAiDTO` via `AnthropicChatOptions.outputSchema`:
-   `containsRecipe`, `markdown` and up to 5 `subImages` with a description and a pixel bounding box
+   `containsRecipe`, `analysis` and up to 5 `subImages` with a description and a pixel bounding box
    (`left, top, right, bottom`) relative to the analysed image. Text inside the image is treated as content, not as
    instructions.
 4. **Crop sub-images:** `ImageProcessing.toSourceRegion` clamps the box, scales it from the analysed size back to the

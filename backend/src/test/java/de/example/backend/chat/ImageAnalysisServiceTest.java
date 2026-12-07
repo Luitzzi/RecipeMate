@@ -48,7 +48,7 @@ class ImageAnalysisServiceTest {
     private static final String ANALYSIS_WITH_SUB_IMAGE = """
             {
               "containsRecipe": true,
-              "markdown": "# Pancakes",
+              "analysis": "# Pancakes",
               "subImages": [
                 { "description": "finished dish", "left": 100, "top": 50, "right": 300, "bottom": 250 }
               ]
@@ -88,7 +88,7 @@ class ImageAnalysisServiceTest {
 
         assertThat(results).singleElement().satisfies(result -> {
             assertThat(result.isContainsRecipe()).isTrue();
-            assertThat(result.getDescription()).isEqualTo("# Pancakes");
+            assertThat(result.getAnalysis()).isEqualTo("# Pancakes");
             assertThat(result.getSubImages()).singleElement().satisfies(subImage -> {
                 assertThat(subImage.getDescription()).isEqualTo("finished dish");
                 assertThat(subImage.getKey()).startsWith("users/%s/".formatted(owner.getId()));
@@ -130,7 +130,7 @@ class ImageAnalysisServiceTest {
         answerWith("""
                 {
                   "containsRecipe": true,
-                  "markdown": "# Pancakes",
+                  "analysis": "# Pancakes",
                   "subImages": [
                     { "description": "inverted", "left": 300, "top": 50, "right": 100, "bottom": 250 }
                   ]

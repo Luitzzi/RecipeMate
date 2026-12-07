@@ -13,7 +13,7 @@ public class ImageAnalysisResult {
     // that the model does not recognize as a recipe
     private boolean containsRecipe;
 
-    private String description;
+    private String analysis;
 
     private List<SubImage> subImages;
 
