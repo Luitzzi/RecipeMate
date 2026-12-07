@@ -73,7 +73,7 @@ public class ImageStorageService {
         return new ImageUrlUiDTO(key, presignedUploadURL.toString());
     }
 
-    public List<ImageEntity> loadImages(
+    public List<ImageEntity> loadReservedImages(
             List<String> keys, UserEntity user) {
         if (new HashSet<>(keys).size() != keys.size())
             throw new IllegalArgumentException("Duplicate image keys");
@@ -89,9 +89,9 @@ public class ImageStorageService {
         return orderImages(keys, images);
     }
 
-    public ImageEntity loadImage(String key, UserEntity user) {
-        // TODO JPI/LGE: Workaround for simplicity, is this fine?
-        return loadImages(List.of(key), user).get(0);
+    public ImageEntity loadReservedImage(String key, UserEntity user) {
+        return loadReservedImages(List.of(key), user)
+                .getFirst();
     }
 
     private void verifyUploaded(String key) {
