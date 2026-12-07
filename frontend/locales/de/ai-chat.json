@@ -2,6 +2,10 @@
   "name": "Mate",
   "greeting": "Hi, ich bin Mate. Wie kann ich dir heute helfen?",
   "answerFailed": "Mate konnte nicht antworten.",
+  "errors": {
+    "rateLimited": "Du hast zu viele Nachrichten gesendet. Bitte warte kurz.",
+    "overloaded": "Mate ist gerade stark ausgelastet. Bitte versuche es in ein paar Minuten noch einmal."
+  },
   "input": {
     "placeholder": "Schreib Mate eine Nachricht.",
     "defaultPlaceholder": "Nachricht senden.",

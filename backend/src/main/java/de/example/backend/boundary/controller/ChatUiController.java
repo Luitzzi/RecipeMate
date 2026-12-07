@@ -46,6 +46,7 @@ public class ChatUiController {
     @Operation(summary = "Send a message to an existing chat")
     @ApiResponse(responseCode = "404", description = "Chat not found")
     @ApiResponse(responseCode = "502", description = "AI service unavailable or returned an error")
+    @ApiResponse(responseCode = "503", description = "AI service overloaded, try again later")
     ResponseEntity<String> answerMessage(
             @PathVariable UUID chatId,
             @Valid @RequestBody IncomingChatMessageUiDTO request) {

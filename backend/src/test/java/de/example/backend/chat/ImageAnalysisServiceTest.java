@@ -173,6 +173,16 @@ class ImageAnalysisServiceTest {
         verify(chatModel, never()).call(any(Prompt.class));
     }
 
+    @Test
+    void analyse_propagatesErrorOfModelCall() {
+        // The exception handler relies on the original exception of the AI service
+        when(chatModel.call(any(Prompt.class))).thenThrow(new IllegalStateException("rate limit"));
+
+        assertThatThrownBy(() -> imageAnalysisService.analyseImages(List.of(image(400, 300)), owner))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("rate limit");
+    }
+
     private void answerWith(String json) {
         when(chatModel.call(any(Prompt.class)))
                 .thenReturn(new ChatResponse(List.of(new Generation(new AssistantMessage(json)))));

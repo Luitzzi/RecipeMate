@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useApi } from "#/api/apiContext.ts";
+import { HttpError } from "#/api/HttpError.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
 import type {
@@ -30,10 +31,17 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
   const api = useApi();
   const notify = useNotification();
 
+  const describeError = (error: Error) => {
+    const status = error instanceof HttpError ? error.status : undefined;
+    if (status === 429) return t("errors.rateLimited");
+    if (status === 503) return t("errors.overloaded");
+    return error.message;
+  };
+
   const onMessageError = (error: Error) => {
     notify.error({
       title: t("answerFailed"),
-      description: error.message,
+      description: describeError(error),
     });
     setLastMessageError();
   };
