@@ -36,6 +36,7 @@
         <lombok.version>1.18.48</lombok.version>
         <aws.version>2.57.2</aws.version>
         <openfeign-querydsl.version>7.7</openfeign-querydsl.version>
+        <spring-retry.version>2.0.13</spring-retry.version>
     </properties>
 
     <dependencyManagement>
@@ -66,6 +67,10 @@
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-webmvc</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
@@ -114,6 +119,17 @@
             <artifactId>spring-boot-starter-thymeleaf</artifactId>
         </dependency>
 
+        <!-- Retry for transient mail transport failures -->
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+            <version>${spring-retry.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
+        </dependency>
+
         <!-- QueryDSL (maintained OpenFeign fork, keeps com.querydsl package names) -->
         <dependency>
             <groupId>io.github.openfeign.querydsl</groupId>
@@ -141,6 +157,35 @@
             <scope>runtime</scope>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <!-- IDEs build into their own folder, so `mvn clean` on the CLI
+             does not race with the IDE rebuilding target/ -->
+        <!-- VS Code (m2e / jdt.ls) and Eclipse -->
+        <profile>
+            <id>ide-m2e</id>
+            <activation>
+                <property>
+                    <name>m2e.version</name>
+                </property>
+            </activation>
+            <build>
+                <directory>${project.basedir}/target-ide</directory>
+            </build>
+        </profile>
+        <!-- IntelliJ IDEA Maven import -->
+        <profile>
+            <id>ide-intellij</id>
+            <activation>
+                <property>
+                    <name>idea.maven.embedder.version</name>
+                </property>
+            </activation>
+            <build>
+                <directory>${project.basedir}/target-ide</directory>
+            </build>
+        </profile>
+    </profiles>
 
     <build>
         <plugins>
@@ -248,6 +293,7 @@
                     <customTypeMappings>
                         <mapping>java.time.LocalDate:string</mapping>
                         <mapping>java.time.LocalDateTime:string</mapping>
+                        <mapping>java.net.URL:string</mapping>
                     </customTypeMappings>
                     <optionalAnnotations>
                         <annotation>jakarta.annotation.Nullable</annotation>

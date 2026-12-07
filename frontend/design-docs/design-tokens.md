@@ -2,20 +2,20 @@
 
 All visual values live in `src/theme/tokens.ts`. Components read them from
 the exported `tokens` object. The values originate from
-`docs/antd-docs/ant-d-design-system.md`.
+`design-docs/antd-docs/ant-d-design-system.md`.
 
 ## Principles
 
 1. **One source.** Every color, spacing, size, radius and shadow in
    component code comes from `tokens`. This is the source of truth.
-   Only use hex codes for specific once occurring problems.
+   Never use own values (hex codes, px). If a token is missing, add it
+   here and in `tokens.ts` after discussing it.
 2. **No antd tokens in components.** Do not use `theme.useToken()` or
    `var(--ant-*)`. antd only receives our values through `themeConfig`
    (seed tokens), so its components stay consistent with ours.
 3. **Three sizes.** Scales use `small` / `medium` / `large`. If a
    design seems to need a fourth step, revisit the design first.
-4. **Role over value.** Pick a token by its purpose (`color.text.secondary`), hex values again only for very specific
-   problems.
+4. **Role over value.** Pick a token by its purpose (`color.text.secondary`), not by its value.
 5. **4 px grid.** All spacing values are multiples of 4.
 
 ## Token overview
@@ -57,13 +57,13 @@ Use `flex: 1` instead of a width for the main input of a row.
 
 ### Colors — `color`
 
-| Group        | Tokens                                           | Use                                             |
-| ------------ | ------------------------------------------------ | ----------------------------------------------- |
-| Brand/status | `primary`, `success`, `warning`, `error`, `info` | Actions, links, feedback states                 |
-| `text`       | `primary`, `secondary`, `tertiary`, `disabled`   | Body, descriptions, hints, disabled/placeholder |
-| `background` | `layout`, `container`, `subtle`                  | Page, cards/forms, table headers/hover          |
-| `border`     | `default`, `subtle`                              | Control outlines, dividers/frames               |
-| `fill`       | —                                                | Inactive indicators (e.g. empty badge)          |
+| Group        | Tokens                                                      | Use                                                                       |
+| ------------ | ----------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Brand/status | `primary`, `success`, `warning`, `error`, `info`            | Actions, links, feedback states                                           |
+| `text`       | `primary`, `secondary`, `tertiary`, `disabled`, `onPrimary` | Body, descriptions, hints, disabled/placeholder, text on a `primary` fill |
+| `background` | `layout`, `container`, `subtle`                             | Page, cards/forms, table headers/hover                                    |
+| `border`     | `default`, `subtle`                                         | Control outlines, dividers/frames                                         |
+| `fill`       | —                                                           | Inactive indicators (e.g. empty badge)                                    |
 
 Rules:
 
@@ -79,6 +79,16 @@ Rules:
 
 `fontWeight` has only `regular` (400) and `strong` (600). Headings use
 `Typography.Title` levels instead of custom sizes.
+
+### Icons — `iconSize`
+
+Sizes of `lucide-react` icons, passed as `size={tokens.iconSize.medium}`.
+`@ant-design/icons` inherit the font size and need no size.
+
+| Token    | Value | Use                                          |
+| -------- | ----- | -------------------------------------------- |
+| `medium` | 16 px | Icons in buttons, menus and inline with text |
+| `large`  | 24 px | Standalone icons, e.g. mobile tab bar        |
 
 ### Shape and elevation
 

@@ -2,8 +2,8 @@ import { useCallback, useState } from "react";
 
 export const useMutation = <TArgs extends unknown[], T>(
   mutation: (...args: TArgs) => Promise<T>,
-): [
-  (...args: TArgs) => Promise<T | undefined>,
+): readonly [
+  (...args: TArgs) => Promise<T>,
   T | undefined,
   boolean,
   Error | undefined,
@@ -22,6 +22,7 @@ export const useMutation = <TArgs extends unknown[], T>(
         return response;
       } catch (err) {
         setError(err as Error);
+        throw err;
       } finally {
         setLoading(false);
       }
@@ -29,5 +30,5 @@ export const useMutation = <TArgs extends unknown[], T>(
     [mutation],
   );
 
-  return [execute, result, loading, error];
+  return [execute, result, loading, error] as const;
 };
