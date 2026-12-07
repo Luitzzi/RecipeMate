@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import { useTranslation } from "react-i18next";
 
 import { useApi } from "#/api/apiContext.ts";
@@ -7,14 +6,18 @@ import { HttpError } from "#/api/HttpError.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
 import type {
-  IncomingChatMessageUiDTO,
   CurrentViewUiDTO,
+  IncomingChatMessageUiDTO,
 } from "#/generated/interface-api.ts";
 import type { PreparedChatImage } from "#/page/ai_chat/utils/prepareChatImage.ts";
 
 import { useChatSession } from "./useChatSession";
 
 export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
+  const { t } = useTranslation("aiChat");
+  const notify = useNotification();
+  const api = useApi();
+
   const {
     chatId,
     setChatId,
@@ -23,13 +26,9 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
     setLastMessageError,
     resetChat,
   } = useChatSession();
-  const { t } = useTranslation("aiChat");
 
   // Number of images in the pending request, they are analysed before Mate answers.
   const [pendingImageCount, setPendingImageCount] = useState(0);
-
-  const api = useApi();
-  const notify = useNotification();
 
   const describeError = (error: Error) => {
     const status = error instanceof HttpError ? error.status : undefined;
