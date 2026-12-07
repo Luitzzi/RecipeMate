@@ -7,7 +7,6 @@ import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.chat.ChatResponseUtils;
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
 import de.example.backend.service.exception.image.InvalidImageException;
-import de.example.backend.service.image_storage.ImageStorageService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.ai.chat.client.ChatClient;
@@ -17,13 +16,10 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.stereotype.Service;
 import org.springframework.util.MimeTypeUtils;
 
-import java.awt.Rectangle;
 import java.awt.image.BufferedImage;
 import java.util.ArrayList;
-import java.util.Base64;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CompletionException;
 import java.util.concurrent.ExecutorService;
@@ -39,30 +35,18 @@ import java.util.concurrent.Executors;
 @RequiredArgsConstructor
 public class ImageAnalysisService {
 
-    static final Set<String> ALLOWED_TYPES = Set.of("image/jpeg", "image/png");
-    static final int MAX_IMAGE_SIZE_BYTES = ChatImageUiDTO.MAX_SIZE_BYTES;
-    /**
-     * The frontend sends at most 2048 px, larger images are rejected before decoding.
-     */
-    static final int MAX_SOURCE_EDGE = 4096;
-    /**
-     * Crops are recipe images, larger ones would only cost storage.
-     */
-    static final int MAX_CROP_EDGE = 2048;
     /**
      * Claude scales larger images down itself, so the bounding boxes would not
      * match the image we know the size of.
      */
-    static final int ANALYSIS_MAX_EDGE = 1568;
-    static final double CROP_PADDING_RATIO = 0.05;
-    static final int MAX_SUB_IMAGES_PER_IMAGE = 5;
-    private static final String CROP_CONTENT_TYPE = "image/jpeg";
+    private static final int ANALYSIS_MAX_EDGE = 1568;
 
-    static final BeanOutputConverter<ImageAnalysisAiDTO> ANALYSIS_CONVERTER = new BeanOutputConverter<>(
+    private static final BeanOutputConverter<ImageAnalysisAiDTO> ANALYSIS_CONVERTER = new BeanOutputConverter<>(
             ImageAnalysisAiDTO.class);
 
     private final ChatClient imageAnalysisChatClient;
-    private final ImageStorageService imageStorageService;
+    private final ChatImageDecoder chatImageDecoder;
+    private final SubImageCropper subImageCropper;
 
     /**
      * Analyses the images in parallel and stores the cropped sub-images for the user.
@@ -76,7 +60,7 @@ public class ImageAnalysisService {
 
         // Validate all images before the first (expensive) model call
         List<BufferedImage> sources = images.stream()
-                .map(ImageAnalysisService::decode)
+                .map(chatImageDecoder::decode)
                 .toList();
 
         List<Analysis> analyses = analyseInParallel(sources);
@@ -84,32 +68,15 @@ public class ImageAnalysisService {
         List<ImageAnalysisResult> results = new ArrayList<>();
         for (int i = 0; i < sources.size(); i++) {
             Analysis analysis = analyses.get(i);
-            List<SubImage> subImages = storeSubImages(sources.get(i), analysis, user);
+            List<SubImageAiDTO> boxes = Optional.ofNullable(analysis.output().getSubImages()).orElse(List.of());
+            List<SubImage> subImages = subImageCropper.cropAndStore(
+                    sources.get(i), boxes, analysis.width(), analysis.height(), user);
             results.add(new ImageAnalysisResult(
                     analysis.output().isContainsRecipe(),
                     analysis.output().getAnalysis(),
                     subImages));
         }
         return results;
-    }
-
-    private static BufferedImage decode(ChatImageUiDTO image) {
-        if (!ALLOWED_TYPES.contains(image.getContentType()))
-            throw new InvalidImageException("Content type %s is not allowed".formatted(image.getContentType()));
-
-        // Check the encoded length first, decoding needs memory
-        if (image.getData().length() > ChatImageUiDTO.MAX_DATA_LENGTH)
-            throw new InvalidImageException("Image exceeds the maximum size");
-
-        byte[] data;
-        try {
-            data = Base64.getDecoder().decode(image.getData());
-        } catch (IllegalArgumentException e) {
-            throw new InvalidImageException("Image data is not valid base64");
-        }
-        if (data.length > MAX_IMAGE_SIZE_BYTES)
-            throw new InvalidImageException("Image exceeds the maximum size");
-        return ImageProcessing.decode(data, MAX_SOURCE_EDGE);
     }
 
     private List<Analysis> analyseInParallel(List<BufferedImage> sources) {
@@ -153,33 +120,6 @@ public class ImageAnalysisService {
         if (output == null || output.getAnalysis() == null)
             throw new ChatResponseFailedException();
         return new Analysis(analysed.getWidth(), analysed.getHeight(), output);
-    }
-
-    private List<SubImage> storeSubImages(
-            BufferedImage source, Analysis analysis, UserEntity user) {
-        List<SubImageAiDTO> boxes = Optional.ofNullable(analysis.output().getSubImages()).orElse(List.of());
-
-        List<SubImage> subImages = new ArrayList<>();
-        for (SubImageAiDTO box : boxes) {
-            if (subImages.size() >= MAX_SUB_IMAGES_PER_IMAGE)
-                break;
-
-            Optional<Rectangle> region = ImageProcessing.toSourceRegion(
-                    box,
-                    analysis.width(), analysis.height(),
-                    source.getWidth(), source.getHeight(),
-                    CROP_PADDING_RATIO);
-            if (region.isEmpty()) {
-                log.info("Skipping invalid or too small sub-image \"{}\"", box.getDescription());
-                continue;
-            }
-
-            BufferedImage crop = ImageProcessing.downscale(ImageProcessing.crop(source, region.get()), MAX_CROP_EDGE);
-            byte[] data = ImageProcessing.encodeJpeg(crop);
-            String key = imageStorageService.storeImage(data, CROP_CONTENT_TYPE, user);
-            subImages.add(new SubImage(key, box.getDescription()));
-        }
-        return subImages;
     }
 
     /**

@@ -58,6 +58,14 @@ class ChatRequestValidationTest {
         assertThat(validator.validate(request)).hasSize(1);
     }
 
+    @Test
+    void rejectsTooLargeImage() {
+        IncomingChatMessageUiDTO request = request("Hello", 1);
+        request.getImages().getFirst().setData("a".repeat(ChatImageUiDTO.MAX_DATA_LENGTH + 1));
+
+        assertThat(validator.validate(request)).hasSize(1);
+    }
+
     private static IncomingChatMessageUiDTO request(String message, int imageCount) {
         ChatImageUiDTO image = new ChatImageUiDTO();
         image.setContentType("image/jpeg");

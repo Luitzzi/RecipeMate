@@ -42,9 +42,9 @@ sequenceDiagram
 
 **Backend**
 
-- `ChatRequestUiDTO.images` (max. 5, `contentType` + base64 `data`), `message` optional when images are present.
-- `ImageAnalysisService`: validate and downscale images (max. 1568 px), call the analysis model, crop and store
-  sub-images. Prompt: `prompts/image-analysis.md`.
+- `IncomingChatMessageUiDTO.images` (max. 5, `contentType` + base64 `data`), `message` optional when images are present.
+- `ImageAnalysisService`: downscale images (max. 1568 px) and call the analysis model. `ChatImageDecoder` validates,
+  `SubImageCropper` crops and stores the sub-images. Prompt: `prompts/image-analysis.md`.
 - `ImageAnalysisAdvisor`: appends `<image_analysis>` (Markdown + sub-image keys) to the user message.
 - `ImageStorageService.storeImage`: backend-side upload without presigned URL.
 - `RecipeAiDTO.imageKeys`: `createFromAi` activates the images via `loadReservedImages`.
@@ -70,7 +70,8 @@ for display and is never sent.
 
 ### Image analysis (`ImageAnalysisService`)
 
-1. **Validate all images first:** content type `image/jpeg` or `image/png` (ImageIO cannot read WebP), base64 length,
+1. **Validate all images first** (`ChatImageDecoder`): content type `image/jpeg` or `image/png` (ImageIO cannot read
+   WebP), valid base64,
    decoded size ≤ 5 MB. `ImageProcessing.decode` reads the dimensions from the header and rejects images larger than
    4096 px per edge before decoding the pixels (protection against decompression bombs).
 2. **Analyse in parallel:** one virtual thread per image. Each image is downscaled to max. 1568 px (Anthropic's
@@ -80,7 +81,8 @@ for display and is never sent.
    `containsRecipe`, `analysis` and up to 5 `subImages` with a description and a pixel bounding box
    (`left, top, right, bottom`) relative to the analysed image. Text inside the image is treated as content, not as
    instructions.
-4. **Crop sub-images:** `ImageProcessing.toSourceRegion` clamps the box, scales it from the analysed size back to the
+4. **Crop sub-images** (`SubImageCropper`): `ImageProcessing.toSourceRegion` clamps the box, scales it from the
+   analysed size back to the
    source size and adds 5 % padding. Inverted boxes or boxes smaller than 64 px are dropped. Crops are downscaled to
    max. 2048 px and stored as JPEG.
 5. **Store:** `ImageStorageService.storeImage` writes the DB row (`RESERVED`) before the S3 `PUT`. If the upload
@@ -120,10 +122,10 @@ Unused crops stay `RESERVED` and are deleted by the garbage collection.
 | Images per message           | 5            | `IncomingChatMessageUiDTO`, `MAX_CHAT_IMAGES` (FE) |
 | Upload size (decoded)        | 5 MB         | `ChatImageUiDTO.MAX_SIZE_BYTES`                    |
 | Frontend downscale           | 2048 px      | `prepareChatImage.ts`                              |
-| Source edge (rejected above) | 4096 px      | `ImageAnalysisService`                             |
+| Source edge (rejected above) | 4096 px      | `ChatImageDecoder`                                 |
 | Analysis edge                | 1568 px      | `ImageAnalysisService`                             |
-| Sub-images per image         | 5            | `ImageAnalysisService`, prompt                     |
-| Sub-image edge               | 64–2048 px   | `ImageProcessing`, `ImageAnalysisService`          |
+| Sub-images per image         | 5            | `SubImageCropper`, prompt                          |
+| Sub-image edge               | 64–2048 px   | `ImageProcessing`, `SubImageCropper`               |
 | Analysis model               | configurable | `recipemate.ai.image-analysis.model`               |
 
 ## Open questions
