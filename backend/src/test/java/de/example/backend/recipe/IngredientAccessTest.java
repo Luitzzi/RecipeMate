@@ -90,7 +90,7 @@ public class IngredientAccessTest extends AbstractRecipeServiceTest {
         for (UserEntity subject : List.of(owner, otherUser, userWithoutIngredients)) {
             Set<Long> allowedByEntity = createdIds.stream()
                     .map(id -> ingredientRepository.findById(id).orElseThrow())
-                    .filter(ingredient -> ingredient.canView(subject))
+                    .filter(ingredient -> ingredient.isAccessibleBy(subject))
                     .map(IngredientEntity::getId)
                     .collect(Collectors.toSet());
 

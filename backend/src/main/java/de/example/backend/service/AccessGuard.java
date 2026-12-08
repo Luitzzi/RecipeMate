@@ -13,12 +13,12 @@ import de.example.backend.service.exception.NoAccessException;
 public class AccessGuard {
 
     public void assertCanView(AccessControlledEntity entity, UserEntity subject) {
-        if (!entity.canView(subject))
+        if (!entity.isAccessibleBy(subject))
             throw noAccess(entity, subject);
     }
 
     public void assertCanModify(AccessControlledEntity entity, UserEntity subject) {
-        if (!entity.canModify(subject))
+        if (!entity.isEditableBy(subject))
             throw noAccess(entity, subject);
     }
 

@@ -13,7 +13,7 @@ public interface AccessControlledEntity {
      */
     String getEntityName();
 
-    boolean canView(UserEntity user);
+    boolean isAccessibleBy(UserEntity user);
 
-    boolean canModify(UserEntity user);
+    boolean isEditableBy(UserEntity user);
 }

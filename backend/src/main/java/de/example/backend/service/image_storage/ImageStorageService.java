@@ -102,7 +102,7 @@ public class ImageStorageService {
 
     /**
      * Loads the reserved (not yet attached) images of the user. Images of other users are treated as not existing.
-     * Query form of {@link ImageEntity#canModify(UserEntity)} for unattached images: only the uploader.
+     * Query form of {@link ImageEntity#isEditableBy(UserEntity)} for unattached images: only the uploader.
      */
     public List<ImageEntity> loadReservedImages(
             List<String> keys, UserEntity user) {

@@ -40,7 +40,7 @@ public class OwnedEntityVisibilityTest extends AbstractRecipeServiceTest {
         for (UserEntity subject : List.of(owner, otherUser, userWithoutRecipes)) {
             Set<Long> allowedByEntity = createdIds.stream()
                     .map(id -> recipeRepository.findById(id).orElseThrow())
-                    .filter(recipe -> recipe.canView(subject))
+                    .filter(recipe -> recipe.isAccessibleBy(subject))
                     .map(RecipeEntity::getId)
                     .collect(Collectors.toSet());
 

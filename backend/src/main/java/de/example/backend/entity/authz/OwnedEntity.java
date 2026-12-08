@@ -24,17 +24,17 @@ public interface OwnedEntity extends AccessControlledEntity {
     }
 
     @Override
-    default boolean canView(UserEntity user) {
+    default boolean isAccessibleBy(UserEntity user) {
         return isPublic() || isOwner(user);
     }
 
     @Override
-    default boolean canModify(UserEntity user) {
+    default boolean isEditableBy(UserEntity user) {
         return isOwner(user);
     }
 
     /**
-     * Query form of {@link #canView(UserEntity)}, for queries that return many
+     * Query form of {@link #isAccessibleBy(UserEntity)}, for queries that return many
      * entities.
      * Every query on an {@code OwnedEntity} uses this predicate instead of writing
      * the rule itself.
