@@ -1,13 +1,15 @@
-package de.example.backend.entity;
+package de.example.backend.entity.authz;
 
 import com.querydsl.core.types.dsl.BooleanExpression;
+
 import de.example.backend.entity.user.QUserEntity;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.annotation.Nullable;
 
 /**
  * Entity that belongs to one user, or to nobody if it is public.
- * The owner can view and modify it. Public entities can be viewed by all and modified by nobody.
+ * The owner can view and modify it. Public entities can be viewed by all and
+ * modified by nobody.
  */
 public interface OwnedEntity extends AccessControlledEntity {
 
@@ -32,11 +34,15 @@ public interface OwnedEntity extends AccessControlledEntity {
     }
 
     /**
-     * Query form of {@link #canView(UserEntity)}, for queries that return many entities.
-     * Every query on an {@code OwnedEntity} uses this predicate instead of writing the rule itself.
-     * Both must express the same rule, change them together. {@code OwnedEntityVisibilityTest} checks that.
+     * Query form of {@link #canView(UserEntity)}, for queries that return many
+     * entities.
+     * Every query on an {@code OwnedEntity} uses this predicate instead of writing
+     * the rule itself.
+     * Both must express the same rule, change them together.
+     * {@code OwnedEntityVisibilityTest} checks that.
      *
-     * @param owner the owner path of the queried entity, e.g. {@code QRecipeEntity.recipeEntity.owner}
+     * @param owner the owner path of the queried entity, e.g.
+     *              {@code QRecipeEntity.recipeEntity.owner}
      */
     static BooleanExpression viewableBy(QUserEntity owner, UserEntity subject) {
         return owner.isNull().or(owner.eq(subject));

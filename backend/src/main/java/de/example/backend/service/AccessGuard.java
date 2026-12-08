@@ -2,7 +2,7 @@ package de.example.backend.service;
 
 import org.springframework.stereotype.Component;
 
-import de.example.backend.entity.AccessControlledEntity;
+import de.example.backend.entity.authz.AccessControlledEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.exception.NoAccessException;
 

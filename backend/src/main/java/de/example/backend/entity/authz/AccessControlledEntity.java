@@ -1,4 +1,4 @@
-package de.example.backend.entity;
+package de.example.backend.entity.authz;
 
 import de.example.backend.entity.user.UserEntity;
 

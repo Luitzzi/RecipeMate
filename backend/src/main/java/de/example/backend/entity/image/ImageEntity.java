@@ -1,6 +1,6 @@
 package de.example.backend.entity.image;
 
-import de.example.backend.entity.AccessControlledEntity;
+import de.example.backend.entity.authz.AccessControlledEntity;
 import de.example.backend.entity.folder.FolderEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -49,7 +49,8 @@ public class ImageEntity implements AccessControlledEntity {
     private RecipeEntity recipe;
 
     /**
-     * The folder the image is attached to. Set by {@link FolderEntity}, never directly.
+     * The folder the image is attached to. Set by {@link FolderEntity}, never
+     * directly.
      */
     @Setter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY)
@@ -57,10 +58,15 @@ public class ImageEntity implements AccessControlledEntity {
     private FolderEntity folder;
 
     public enum ImageUploadStatus {
-        /** Uploaded, not attached yet. Removed by the garbage collector after 24 hours. */
+        /**
+         * Uploaded, not attached yet. Removed by the garbage collector after 24 hours.
+         */
         RESERVED,
         ACTIVE,
-        /** Detached from its recipe or folder. Nobody can access it, the garbage collector removes it. */
+        /**
+         * Detached from its recipe or folder. Nobody can access it, the garbage
+         * collector removes it.
+         */
         DELETED
     }
 

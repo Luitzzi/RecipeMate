@@ -2,7 +2,7 @@ package de.example.backend.repository.query;
 
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import de.example.backend.entity.Language;
-import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.ingredient.QIngredientEntity;
 import de.example.backend.entity.ingredient.QIngredientTranslationEntity;
