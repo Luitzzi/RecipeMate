@@ -78,7 +78,7 @@ public class IngredientAccessTest extends AbstractRecipeServiceTest {
     }
 
     /**
-     * Consistency of {@code OwnedEntity#canView} and {@code OwnedEntity#viewableBy} for ingredients.
+     * Consistency of {@code OwnedEntity#isAccessibleBy} and {@code OwnedEntity#viewableBy} for ingredients.
      */
     @Test
     void query_findsExactlyTheIngredientsTheEntityRuleAllows() {

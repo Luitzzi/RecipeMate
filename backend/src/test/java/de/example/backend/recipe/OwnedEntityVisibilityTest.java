@@ -17,7 +17,7 @@ import static de.example.backend.recipe.RecipeTestData.createRecipeUiDTO;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Consistency of the two forms of the visibility rule: {@code OwnedEntity#canView} (one loaded entity)
+ * Consistency of the two forms of the visibility rule: {@code OwnedEntity#isAccessibleBy} (one loaded entity)
  * and {@code OwnedEntity#viewableBy} (query). For every user both must see the same recipes.
  */
 public class OwnedEntityVisibilityTest extends AbstractRecipeServiceTest {
