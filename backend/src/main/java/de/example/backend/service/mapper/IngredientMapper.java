@@ -5,7 +5,8 @@ import de.example.backend.entity.Language;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.repository.IngredientRepository;
-import de.example.backend.repository.querydsl.IngredientQueries;
+import de.example.backend.repository.query.IngredientQueries;
+import de.example.backend.service.exception.NotFoundException;
 import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -30,7 +31,7 @@ public abstract class IngredientMapper {
             return toCustomEntity(dto.getName(), createdBy);
         }
         return ingredientRepository.findById(dto.getId())
-                .orElseThrow();
+                .orElseThrow(() -> new NotFoundException("Ingredient with ID " + dto.getId()));
     }
 
     /**

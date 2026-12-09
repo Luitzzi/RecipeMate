@@ -1,4 +1,12 @@
-import type { HttpClient } from "../generated/interface-api";
+import { HttpError } from "#/api/HttpError.ts";
+import { userManager } from "#/auth/userManager.ts";
+import type { HttpClient } from "#/generated/interface-api.ts";
+
+/** Keycloak access token of the logged-in user as Bearer header. */
+const authHeader = async (): Promise<Record<string, string>> => {
+  const user = await userManager.getUser();
+  return user ? { Authorization: `Bearer ${user.access_token}` } : {};
+};
 
 type QueryParams = Record<string, unknown> | undefined;
 
@@ -20,19 +28,39 @@ const jsonBody = (data: unknown): RequestInit => {
   };
 };
 
+const getMediaType = (response: Response): string => {
+  // Strip endings like "; charset=UTF-8".
+  return response.headers.get("Content-Type")?.split(";")[0] ?? "";
+};
+
+const RESPONSE_PARSERS: Partial<Record<string, (text: string) => unknown>> = {
+  "application/json": JSON.parse,
+};
+
 export const fetchHttpClient: HttpClient = {
   async request({ method, url, queryParams, data }) {
     const requestUrl = `/${url}${buildQueryString(queryParams)}`;
+    const body = jsonBody(data);
     const response = await fetch(requestUrl, {
       method,
-      ...jsonBody(data),
+      ...body,
+      headers: { ...body.headers, ...(await authHeader()) },
     });
 
     if (!response.ok) {
-      throw new Error(`${method} ${url} failed with status ${response.status}`);
+      throw new HttpError(
+        `${method} ${url} failed with status ${response.status}`,
+        response.status,
+      );
     }
 
     const responseText = await response.text();
-    return responseText ? JSON.parse(responseText) : undefined;
+    if (!responseText) return undefined as never;
+
+    const parse = RESPONSE_PARSERS[getMediaType(response)];
+    if (parse) return parse(responseText) as never;
+
+    // Return unknown media types as plain text
+    return responseText as never;
   },
 };

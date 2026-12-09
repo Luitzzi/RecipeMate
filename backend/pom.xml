@@ -36,6 +36,9 @@
         <lombok.version>1.18.48</lombok.version>
         <aws.version>2.57.2</aws.version>
         <openfeign-querydsl.version>7.7</openfeign-querydsl.version>
+        <commons-collections4.version>4.6.0</commons-collections4.version>
+        <spring-retry.version>2.0.13</spring-retry.version>
+        <bucket4j.version>8.23.0</bucket4j.version>
     </properties>
 
     <dependencyManagement>
@@ -69,6 +72,10 @@
         </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-security-oauth2-resource-server</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
         <dependency>
@@ -90,6 +97,11 @@
             <groupId>com.github.ben-manes.caffeine</groupId>
             <artifactId>caffeine</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.bucket4j</groupId>
+            <artifactId>bucket4j_jdk17-core</artifactId>
+            <version>${bucket4j.version}</version>
+        </dependency>
 
         <!-- Spring AI dependencies -->
         <dependency>
@@ -101,6 +113,28 @@
         <dependency>
             <groupId>software.amazon.awssdk</groupId>
             <artifactId>s3</artifactId>
+        </dependency>
+
+        <!-- Spring Starter Mail -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-mail</artifactId>
+        </dependency>
+
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-thymeleaf</artifactId>
+        </dependency>
+
+        <!-- Retry for transient mail transport failures -->
+        <dependency>
+            <groupId>org.springframework.retry</groupId>
+            <artifactId>spring-retry</artifactId>
+            <version>${spring-retry.version}</version>
+        </dependency>
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-aspectj</artifactId>
         </dependency>
 
         <!-- QueryDSL (maintained OpenFeign fork, keeps com.querydsl package names) -->
@@ -122,6 +156,11 @@
             <artifactId>mapstruct</artifactId>
             <version>${mapstruct.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.apache.commons</groupId>
+            <artifactId>commons-collections4</artifactId>
+            <version>${commons-collections4.version}</version>
+        </dependency>
 
         <!-- Else -->
         <dependency>
@@ -130,6 +169,35 @@
             <scope>runtime</scope>
         </dependency>
     </dependencies>
+
+    <profiles>
+        <!-- IDEs build into their own folder, so `mvn clean` on the CLI
+             does not race with the IDE rebuilding target/ -->
+        <!-- VS Code (m2e / jdt.ls) and Eclipse -->
+        <profile>
+            <id>ide-m2e</id>
+            <activation>
+                <property>
+                    <name>m2e.version</name>
+                </property>
+            </activation>
+            <build>
+                <directory>${project.basedir}/target-ide</directory>
+            </build>
+        </profile>
+        <!-- IntelliJ IDEA Maven import -->
+        <profile>
+            <id>ide-intellij</id>
+            <activation>
+                <property>
+                    <name>idea.maven.embedder.version</name>
+                </property>
+            </activation>
+            <build>
+                <directory>${project.basedir}/target-ide</directory>
+            </build>
+        </profile>
+    </profiles>
 
     <build>
         <plugins>
@@ -226,6 +294,10 @@
                         <classPattern>${groupId}.backend.**.*UiDTO</classPattern>
                         <classPattern>${groupId}.backend.**.*UiController</classPattern>
                     </classPatterns>
+                    <!-- Classes / Enums that are not references by an UiDTO, but need to be generated in api-interfaces.ts -->
+                    <classes>
+                        <class>${groupId}.backend.entity.recipe.RecipeStepEntity$StepMethod</class>
+                    </classes>
 
                     <!-- Type mapping -->
                     <mapEnum>asEnum</mapEnum>
@@ -233,6 +305,7 @@
                     <customTypeMappings>
                         <mapping>java.time.LocalDate:string</mapping>
                         <mapping>java.time.LocalDateTime:string</mapping>
+                        <mapping>java.net.URL:string</mapping>
                     </customTypeMappings>
                     <optionalAnnotations>
                         <annotation>jakarta.annotation.Nullable</annotation>

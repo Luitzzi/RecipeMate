@@ -1,117 +1,104 @@
 package de.example.backend.service;
 
-import de.example.backend.boundary.dto.chat.ChatRequestUiDTO;
-import de.example.backend.boundary.dto.chat.ChatResponseUiDTO;
-import de.example.backend.boundary.dto.chat.ChatResponseUiDTO.ChatResponseStatus;
-import de.example.backend.service.ai.advisor.CurrentViewAdvisor;
-import de.example.backend.service.ai.tool.UnitTools;
-import de.example.backend.service.exception.chat.ChatNotFoundException;
+import de.example.backend.boundary.dto.chat.IncomingChatMessageUiDTO;
+import de.example.backend.entity.user.UserEntity;
+import de.example.backend.service.chat.ChatResponseUtils;
+import de.example.backend.service.chat.advisor.CurrentViewAdvisor;
+import de.example.backend.service.chat.advisor.ImageAnalysisAdvisor;
+import de.example.backend.service.chat.image_analysis.ImageAnalysisResult;
+import de.example.backend.service.chat.image_analysis.ImageAnalysisService;
+import de.example.backend.service.exception.NoAccessException;
+import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.ai.chat.client.ChatClient;
-import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
-import org.springframework.ai.chat.client.advisor.ToolCallingAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
-import org.springframework.ai.chat.memory.MessageWindowChatMemory;
-import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.model.ChatResponse;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
-import com.github.benmanes.caffeine.cache.Cache;
-import com.github.benmanes.caffeine.cache.Caffeine;
-import com.github.benmanes.caffeine.cache.RemovalCause;
+import com.github.benmanes.caffeine.cache.*;
 
 import java.time.Duration;
+import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 public class ChatService {
 
-    private final ChatClient chatClient;
+    private final ChatClient mateChatClient;
     private final ChatMemory chatMemory;
-    private final Cache<UUID, Boolean> activeChats;
+    private final ImageAnalysisService imageAnalysisService;
+    // Cache that maps the IDs of active chats to the ID of their owner and cleans
+    // up the chat memory after chat expiration.
+    private final Cache<UUID, UUID> activeChats = Caffeine.newBuilder()
+            .expireAfterAccess(Duration.ofMinutes(30))
+            .removalListener((UUID id, UUID ownerId, RemovalCause cause) -> clearMemory(id))
+            .build();
 
-    // TODO JPI: Docstrings
-    public ChatService(ChatClient.Builder builder,
-                       @Value("classpath:prompts/mate.md") Resource systemPrompt) {
-        this.chatMemory = MessageWindowChatMemory.builder()
-                .maxMessages(10)
-                .build();
-
-        this.activeChats = Caffeine.newBuilder()
-                .expireAfterAccess(Duration.ofMinutes(30))
-                .removalListener((UUID id, Boolean v, RemovalCause cause) -> this.chatMemory
-                        .clear(id.toString()))
-                .build();
-
-        this.chatClient = builder
-                .defaultSystem(systemPrompt)
-                .defaultAdvisors(
-                        MessageChatMemoryAdvisor.builder(this.chatMemory)
-                                .order(ToolCallingAdvisor.DEFAULT_ORDER + 100)
-                                .build(),
-                        new CurrentViewAdvisor()
-                                .setOrder(ToolCallingAdvisor.DEFAULT_ORDER - 100))
-                .defaultTools(
-                        new UnitTools())
-                .build();
+    private void clearMemory(UUID chatId) {
+        chatMemory.clear(chatId.toString());
     }
 
-    public UUID startChat() {
+    public UUID startChat(UserEntity subject) {
         UUID chatId = UUID.randomUUID();
-        activeChats.put(chatId, true);
+        activeChats.put(chatId, subject.getId());
         return chatId;
     }
 
-    public ChatResponseUiDTO sendMessage(ChatRequestUiDTO request, UUID chatId) {
-        if (this.activeChats.getIfPresent(chatId) == null) {
-            throw new ChatNotFoundException(chatId);
-        }
+    public String getAnswer(IncomingChatMessageUiDTO request, UUID chatId, UserEntity subject) {
+        assertHasAccess(chatId, subject);
 
-        ChatResponse response = this.chatClient.prompt()
+        // Analyse the images first, only the result is passed on to the chat.
+        List<ImageAnalysisResult> imageAnalyses = imageAnalysisService.analyseImages(request.getImages(), subject);
+        String message = retrieveMessage(request);
+
+        ChatResponse response = this.mateChatClient.prompt()
+                // Advisor parameters (current view, image analyses & conversation ID)
                 .advisors(advisor -> advisor
                         .param(CurrentViewAdvisor.CURRENT_VIEW, request.getCurrentView())
+                        .param(ImageAnalysisAdvisor.IMAGE_ANALYSES, imageAnalyses)
                         .param(ChatMemory.CONVERSATION_ID, chatId.toString()))
-                .user(request.getMessage())
+                .user(message)
                 .call()
                 .chatResponse();
 
-        ChatResponseStatus status = extractStatus(response);
-        if (status == ChatResponseStatus.ERROR) {
+        boolean responseSuccess = isResponseSuccess(response);
+        if (!responseSuccess)
             throw new ChatResponseFailedException();
-        }
+        return extractAnswer(response);
+    }
 
-        return new ChatResponseUiDTO(extractAnswer(response), status);
+    private void assertHasAccess(UUID chatId, UserEntity subject) {
+        UUID ownerId = this.activeChats.getIfPresent(chatId);
+        if (ownerId == null)
+            throw new NotFoundException("Chat " + chatId);
+        if (!ownerId.equals(subject.getId()))
+            throw new NoAccessException("Chat " + chatId, subject.getId().toString());
+    }
+
+    private String retrieveMessage(IncomingChatMessageUiDTO request) {
+        boolean isMessagePresent = request.getMessage() != null &&
+                !request.getMessage().isBlank();
+
+        if (!isMessagePresent) {
+            return "(The user sent images without a message.)";
+        }
+        return request.getMessage();
     }
 
     private static String extractAnswer(ChatResponse response) {
-        // Taken from
-        // https://docs.spring.io/spring-ai/reference/api/chat/anthropic-chat.html#_non_streaming_example
-        if (response == null) {
-            return "";
-        }
-        return response.getResults().stream()
-                .map(result -> result.getOutput())
-                .filter(message -> !isThinking(message))
-                .map(message -> message.getText())
-                .filter(text -> text != null && !text.isBlank())
+        return ChatResponseUtils.texts(response)
                 .collect(Collectors.joining("\n\n"));
     }
 
-    private static ChatResponseStatus extractStatus(ChatResponse response) {
+    private static boolean isResponseSuccess(ChatResponse response) {
         String reason = response.getResult().getMetadata().getFinishReason();
-        return switch (reason == null ? "" : reason.toLowerCase()) {
-            case "end_turn", "stop_sequence" -> ChatResponseStatus.SUCCESS;
-            case "refusal" -> ChatResponseStatus.REFUSAL;
-            default -> ChatResponseStatus.ERROR;
+        return switch (reason.toLowerCase()) {
+            case "stop_sequence", "end_turn" -> true;
+            default -> false;
         };
-    }
-
-    private static boolean isThinking(AssistantMessage message) {
-        return message.getMetadata().containsKey("signature")
-                || message.getMetadata().containsKey("data");
     }
 }

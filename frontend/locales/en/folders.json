@@ -1,0 +1,27 @@
+{
+  "title": "My recipes",
+  "new": "New",
+  "newFolder": "New folder",
+  "newRecipe": "New recipe",
+  "empty": "No folders yet",
+  "allRecipes": {
+    "title": "All your recipes",
+    "meta": "All recipes"
+  },
+  "folder": "Folder",
+  "loadFailed": "The folders could not be loaded",
+  "modal": {
+    "editTitle": "Edit folder",
+    "createTitle": "New folder",
+    "name": "Name",
+    "nameRequired": "Please enter a name",
+    "namePlaceholder": "e.g. Favourite recipes",
+    "image": "Image"
+  },
+  "saved": "Folder {{name}} saved",
+  "created": "Folder {{name}} created",
+  "saveFailed": "The folder could not be saved",
+  "createFailed": "The folder could not be created",
+  "deleteConfirm": "Delete folder {{name}}?",
+  "deleteFailed": "The folder could not be deleted"
+}

@@ -1,18 +1,32 @@
 import type { ThemeConfig } from "antd";
 
 /**
- * HolidayMate design tokens. Components read values from `tokens` only —
+ * RecipeMate design tokens. Components read values from `tokens` only —
  * never from antd's `theme.useToken()`.
- * Principles and usage rules are documented in docs/design-tokens.md;
+ * Principles and usage rules are documented in design-docs/design-tokens.md;
  * the values are taken from
- * docs/antd-docs/ant-d-design-system.md.
+ * design-docs/antd-docs/ant-d-design-system.md.
  */
 
 /** Spacing scale on the 4 px grid, shared by margins, paddings and gaps. */
 const spacing = {
+  xsmall: 4,
   small: 8,
   medium: 16,
   large: 24,
+};
+
+/** Heights of antd controls for size="small" | "middle" | "large". */
+const controlHeight = {
+  small: 24,
+  medium: 32,
+  large: 40,
+};
+
+const borderWidth = 1;
+const borderColor = {
+  default: "#D9D9D9",
+  subtle: "#F0F0F0",
 };
 
 export const tokens = {
@@ -38,16 +52,14 @@ export const tokens = {
       secondary: "rgba(0, 0, 0, 0.65)",
       tertiary: "rgba(0, 0, 0, 0.45)",
       disabled: "rgba(0, 0, 0, 0.25)",
+      onPrimary: "rgba(255, 255, 255, 1)",
     },
     background: {
       layout: "#F5F5F5",
       container: "#FFFFFF",
       subtle: "#FAFAFA",
     },
-    border: {
-      default: "#D9D9D9",
-      subtle: "#F0F0F0",
-    },
+    border: borderColor,
     /** Neutral fill for inactive indicators (e.g. an empty badge). */
     fill: "#F0F0F0",
   },
@@ -63,6 +75,11 @@ export const tokens = {
     regular: 400,
     strong: 600,
   },
+  /** Sizes of lucide-react icons, passed as `size={tokens.iconSize.medium}`. */
+  iconSize: {
+    medium: 16,
+    large: 24,
+  },
 
   radius: {
     small: 4,
@@ -70,14 +87,17 @@ export const tokens = {
     large: 8,
   },
 
-  /** Heights of antd controls for size="small" | "middle" | "large". */
-  controlHeight: {
-    small: 24,
-    medium: 32,
-    large: 40,
+  controlHeight,
+
+  /** Widths of form fields in a row, derived from the large control height. */
+  width: {
+    numberField: controlHeight.large * 2,
+    selectField: controlHeight.large * 4,
   },
 
-  borderWidth: 1,
+  borderWidth,
+  /** Complete border for frames, e.g. `style={{ border: tokens.border }}`. */
+  border: `${borderWidth}px solid ${borderColor.subtle}`,
 
   shadow: {
     raised:

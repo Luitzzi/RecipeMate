@@ -17,18 +17,20 @@ public class ImageUiController {
 
     private final ImageStorageService imageStorageService;
 
+    private final UserService userService;
+
     @GetMapping("/uploadUrl")
     @Operation(summary = "Get an upload url.")
     public ImageUrlUiDTO getUploadUrl(
             @RequestParam String contentType) {
-        return imageStorageService.createUploadUrl(contentType, UserService.TEST_USER);
+        return imageStorageService.createUploadUrl(contentType, userService.getCurrentUser());
     }
 
     @GetMapping("/downloadUrl")
     @Operation(summary = "Get a download url.")
     public ImageUrlUiDTO getDownloadUrl(
             @RequestParam String key) {
-        UserEntity user = UserService.TEST_USER;
+        UserEntity user = userService.getCurrentUser();
         return imageStorageService.createDownloadUrl(key, user);
     }
 }

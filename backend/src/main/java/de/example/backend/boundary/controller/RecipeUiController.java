@@ -1,7 +1,8 @@
 package de.example.backend.boundary.controller;
 
+import de.example.backend.boundary.dto.PageUiDTO;
+import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
-import de.example.backend.entity.Language;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.RecipeService;
 import de.example.backend.service.UserService;
@@ -9,6 +10,9 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -24,28 +28,45 @@ public class RecipeUiController {
 
     private final RecipeService recipeService;
 
+    private final UserService userService;
+
     @GetMapping
     @Operation(summary = "Get all recipes created by an user in a given language")
-    public List<RecipeUiDTO> getAll(@RequestParam Language language) {
-        UserEntity owner = UserService.TEST_USER;
-        return recipeService.getAll(
-                owner, language);
+    public List<RecipeUiDTO> getAll() {
+        UserEntity owner = userService.getCurrentUser();
+        return recipeService.getAll(owner);
     }
 
     @GetMapping("/{id}")
     @Operation(summary = "Get a recipe")
     public ResponseEntity<RecipeUiDTO> get(
-            @PathVariable Long id,
-            @RequestParam Language language) {
-        return recipeService.get(id, language)
+            @PathVariable Long id) {
+        UserEntity subject = userService.getCurrentUser();
+        return recipeService.get(id, subject)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+
+    @GetMapping("/titles")
+    @Operation(summary = "Get the distinct titles of all recipes of an user")
+    public List<String> getRecipeTitles(@RequestParam String titlePrefix) {
+        UserEntity owner = userService.getCurrentUser();
+        return recipeService.getRecipeTitles(titlePrefix, owner);
+    }
+
+    @PostMapping("/filter")
+    @Operation(summary = "Filter for recipes, ordered from newest to oldest")
+    public PageUiDTO<RecipeUiDTO> filter(
+            @RequestBody @Valid RecipeFilterUiDTO filter,
+            @ParameterObject @PageableDefault(size = 20) Pageable pageable) {
+        UserEntity owner = userService.getCurrentUser();
+        return recipeService.filter(filter, owner, pageable);
     }
 
     @PostMapping
     @Operation(summary = "Create a recipe")
     public ResponseEntity<RecipeUiDTO> create(@RequestBody @Valid RecipeUiDTO recipeUiDTO) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         RecipeUiDTO created = recipeService.create(recipeUiDTO, owner);
         URI location = ServletUriComponentsBuilder
                 .fromCurrentRequest()

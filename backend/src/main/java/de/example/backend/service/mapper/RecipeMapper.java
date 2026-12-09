@@ -4,6 +4,7 @@ import de.example.backend.boundary.dto.recipe.*;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.Language;
+import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.recipe.*;
@@ -30,11 +31,20 @@ public abstract class RecipeMapper {
     @Autowired
     private RecipeStepMapper recipeStepMapper;
 
-    @Mapping(target = "imageKeys", source = "images")
-    public abstract RecipeUiDTO toUiDTO(RecipeEntity entity, @Context Language language);
+    public RecipeUiDTO toUiDTO(RecipeEntity entity) {
+        return toUiDTO(entity, entity.getLanguage());
+    }
 
-    // TODO JPI: how to handle languages? eg. attach language to RecipeDTO?
-    public abstract RecipeAiDTO toAiDTO(RecipeEntity entity, @Context Language language);
+    public RecipeAiDTO toAiDTO(RecipeEntity entity) {
+        return toAiDTO(entity, entity.getLanguage());
+    }
+
+    @Mapping(target = "imageKeys", source = "images")
+    protected abstract RecipeUiDTO toUiDTO(RecipeEntity entity, @Context Language language);
+
+    // Image keys are only for new images, existing ones can not be reused
+    @Mapping(target = "imageKeys", ignore = true)
+    protected abstract RecipeAiDTO toAiDTO(RecipeEntity entity, @Context Language language);
 
     /**
      * Maps a RecipeUiDTO to a RecipeEntity
@@ -42,13 +52,13 @@ public abstract class RecipeMapper {
      * - Owner must be loaded from the token
      * - SourceUrl should only be managed by the backend.
      */
-    public RecipeEntity toEntity(RecipeUiDTO dto, UserEntity owner, @Nullable String existingSourceUrl) {
+    public RecipeEntity toEntity(RecipeUiDTO dto, @Nullable UserEntity owner, @Nullable String existingSourceUrl) {
         RecipeEntity recipeEntity = toCommonEntity(dto, owner);
         recipeEntity.setId(dto.getId());
         addIngredients(recipeEntity, dto.getIngredients(),
                 ingredient -> ingredientMapper.toEntity(ingredient.getIngredient(), owner));
         recipeEntity.setSourceUrl(existingSourceUrl);
-        List<RecipeImageEntity> images = imageStorageService.loadImages(dto.getImageKeys(), owner);
+        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), owner);
         recipeEntity.setImages(images);
         return recipeEntity;
     }
@@ -61,19 +71,21 @@ public abstract class RecipeMapper {
         addIngredients(recipeEntity, dto.getIngredients(),
                 ingredient -> ingredientMapper.toEntity(ingredient.getName(), owner));
         recipeEntity.setSourceUrl(dto.getSourceUrl());
+        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), owner);
+        recipeEntity.setImages(images);
         return recipeEntity;
     }
 
-    protected List<String> getImageKeys(List<RecipeImageEntity> images) {
+    protected List<String> getImageKeys(List<ImageEntity> images) {
         return images.stream()
-                .map(RecipeImageEntity::getKey)
+                .map(ImageEntity::getKey)
                 .toList();
     }
 
     /**
      * Maps the shared fields from a RecipeDTO.
      */
-    private RecipeEntity toCommonEntity(RecipeDTO dto, UserEntity owner) {
+    private RecipeEntity toCommonEntity(RecipeDTO dto, @Nullable UserEntity owner) {
         RecipeEntity recipeEntity = new RecipeEntity();
         addSteps(recipeEntity, dto.getSteps());
         recipeEntity.addCuisines(dto.getCuisines());
@@ -86,6 +98,7 @@ public abstract class RecipeMapper {
         recipeEntity.setDifficulty(dto.getDifficulty());
         recipeEntity.setDiet(dto.getDiet());
         recipeEntity.setNote(dto.getNote());
+        recipeEntity.setLanguage(dto.getLanguage());
         return recipeEntity;
     }
 
