@@ -13,7 +13,7 @@ import tools.jackson.databind.json.JsonMapper;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeValidationAiDTO;
 import de.example.backend.entity.user.UserEntity;
-import de.example.backend.service.RecipeService;
+import de.example.backend.service.RecipeRatingService;
 import de.example.backend.service.UserService;
 import de.example.backend.service.chat.ChatResponseUtils;
 import jakarta.validation.ConstraintViolation;
@@ -33,7 +33,7 @@ public class RecipeTools {
     private final Validator validator;
     private final JsonMapper jsonMapper;
 
-    private final RecipeService recipeService;
+    private final RecipeRatingService recipeService;
     private final UserService userService;
 
     @Tool(name = "create-recipe", description = "Creates a recipe based on the given input, and returns the ID of the created recipe.")

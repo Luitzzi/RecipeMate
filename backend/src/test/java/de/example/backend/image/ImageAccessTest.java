@@ -2,7 +2,7 @@ package de.example.backend.image;
 
 import de.example.backend.boundary.dto.image_storage.ImageUrlUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
-import de.example.backend.service.RecipeService;
+import de.example.backend.service.RecipeRatingService;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.exception.NotFoundException;
@@ -38,7 +38,7 @@ public class ImageAccessTest {
     private ImageStorageService imageStorageService;
 
     @Autowired
-    private RecipeService recipeService;
+    private RecipeRatingService recipeService;
 
     @Autowired
     private EntityManager entityManager;

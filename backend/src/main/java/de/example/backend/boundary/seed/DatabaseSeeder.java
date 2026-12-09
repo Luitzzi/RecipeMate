@@ -21,7 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Create the test users and public test recipes (without owner) if they do not exist yet.
+ * Create the test users and public test recipes (without owner) if they do not
+ * exist yet.
  * Create the ingredient standing data if no data is in the ingredients table
  * yet.
  */
@@ -81,13 +82,12 @@ public class DatabaseSeeder implements ApplicationRunner {
             "Tiramisu",
             "Tomatensuppe",
             "Waffeln",
-            "Zwiebelkuchen"
-    );
+            "Zwiebelkuchen");
     private final int NUM_TEST_RECIPES = TEST_TITLES.size();
 
     private final UserService userService;
     private final IngredientService ingredientService;
-    private final RecipeService recipeService;
+    private final RecipeRatingService recipeService;
 
     @Transactional
     @Override

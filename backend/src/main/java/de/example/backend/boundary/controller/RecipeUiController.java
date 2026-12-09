@@ -4,7 +4,7 @@ import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.user.UserEntity;
-import de.example.backend.service.RecipeService;
+import de.example.backend.service.RecipeRatingService;
 import de.example.backend.service.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,7 +26,7 @@ import java.util.List;
 @Tag(name = "Recipes", description = "Create, update and delete recipes")
 public class RecipeUiController {
 
-    private final RecipeService recipeService;
+    private final RecipeRatingService recipeService;
 
     private final UserService userService;
 

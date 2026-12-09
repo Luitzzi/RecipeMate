@@ -8,7 +8,7 @@ import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.IngredientRepository;
 import de.example.backend.repository.RecipeRepository;
 import de.example.backend.service.IngredientService;
-import de.example.backend.service.RecipeService;
+import de.example.backend.service.RecipeRatingService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -23,14 +23,15 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Shared setup for all RecipeService tests: owner, ingredient standing data and the mocked S3 client.
+ * Shared setup for all RecipeService tests: owner, ingredient standing data and
+ * the mocked S3 client.
  */
 @SpringBootTest
 @Transactional
 abstract class AbstractRecipeServiceTest {
 
     @Autowired
-    protected RecipeService recipeService;
+    protected RecipeRatingService recipeService;
 
     @Autowired
     protected IngredientService ingredientService;

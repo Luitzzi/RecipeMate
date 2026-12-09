@@ -10,7 +10,7 @@ import de.example.backend.repository.FolderRepository;
 import de.example.backend.repository.ImageRepository;
 import de.example.backend.repository.RecipeRepository;
 import de.example.backend.service.FolderService;
-import de.example.backend.service.RecipeService;
+import de.example.backend.service.RecipeRatingService;
 import jakarta.persistence.EntityManager;
 import org.junit.jupiter.api.BeforeEach;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -37,7 +37,7 @@ abstract class AbstractFolderTest {
     protected FolderService folderService;
 
     @Autowired
-    protected RecipeService recipeService;
+    protected RecipeRatingService recipeService;
 
     @Autowired
     protected FolderRepository folderRepository;
