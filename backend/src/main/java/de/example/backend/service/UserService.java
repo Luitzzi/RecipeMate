@@ -5,12 +5,16 @@ import java.util.UUID;
 
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import de.example.backend.boundary.dto.user.UserAccountUiDTO;
 import de.example.backend.boundary.dto.user.UserUiDTO;
 import de.example.backend.entity.Language;
+import de.example.backend.entity.recipe.Diet;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.UserRepository;
 import de.example.backend.service.exception.user.UserNotFoundException;
@@ -51,15 +55,30 @@ public class UserService {
     }
 
     /**
+     * Creates the logged-in user on its first request after the Keycloak registration
+     * and keeps its username and email in sync with the token.
+     * The id is the "sub" claim of the token, so the DB user and the Keycloak account match.
+     */
+    @Transactional
+    public void syncCurrentUser() {
+        Jwt token = getCurrentToken();
+        UUID userId = UUID.fromString(token.getSubject());
+        int changedRows = userRepository.upsertAccount(
+                userId,
+                Diet.OMNIVORE.name(),
+                token.getClaimAsString(StandardClaimNames.PREFERRED_USERNAME),
+                token.getClaimAsString(StandardClaimNames.EMAIL));
+        if (changedRows > 0) {
+            log.info("Created or updated user {} from its Keycloak token", userId);
+        }
+    }
+
+    /**
      * Id of the logged-in user: the "sub" claim of the validated Keycloak access token.
      * Never take the user id from the request body or path.
      */
     public UUID getCurrentUserId() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (!(auth instanceof JwtAuthenticationToken token)) {
-            throw new IllegalStateException("No authenticated user in the current request");
-        }
-        return UUID.fromString(token.getToken().getSubject());
+        return UUID.fromString(getCurrentToken().getSubject());
     }
 
     /**
@@ -68,6 +87,14 @@ public class UserService {
      */
     public UserEntity getCurrentUser() {
         return userRepository.getReferenceById(getCurrentUserId());
+    }
+
+    /**
+     * Username and email of the logged-in user, as synced from Keycloak.
+     */
+    @Transactional(readOnly = true)
+    public UserAccountUiDTO getCurrentAccount() {
+        return userMapper.toAccountUiDTO(load(getCurrentUserId()));
     }
 
     @Transactional
@@ -84,6 +111,14 @@ public class UserService {
         UserEntity userEntity = load(userId);
         userMapper.updateEntity(userUiDTO, userEntity);
         return userMapper.toUiDTO(userEntity, language);
+    }
+
+    private Jwt getCurrentToken() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (!(auth instanceof JwtAuthenticationToken token)) {
+            throw new IllegalStateException("No authenticated user in the current request");
+        }
+        return token.getToken();
     }
 
     private UserEntity load(UUID userId) {

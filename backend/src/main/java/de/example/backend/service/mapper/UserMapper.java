@@ -1,6 +1,7 @@
 package de.example.backend.service.mapper;
 
 import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
+import de.example.backend.boundary.dto.user.UserAccountUiDTO;
 import de.example.backend.boundary.dto.user.UserUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.ingredient.IngredientEntity;
@@ -20,6 +21,8 @@ public abstract class UserMapper {
     private IngredientRepository ingredientRepository;
 
     public abstract UserUiDTO toUiDTO(UserEntity entity, @Context Language language);
+
+    public abstract UserAccountUiDTO toAccountUiDTO(UserEntity entity);
 
     /**
      * Applies the preferences of the DTO to an existing user.
