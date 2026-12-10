@@ -1,6 +1,7 @@
 package de.example.backend.entity.recipe;
 
 import de.example.backend.entity.Language;
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -12,7 +13,6 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.apache.commons.lang3.NotImplementedException;
 import org.hibernate.validator.constraints.URL;
 
 import java.math.BigDecimal;
@@ -24,7 +24,7 @@ import java.util.function.BiConsumer;
 @Getter
 @Setter
 @NoArgsConstructor
-public class RecipeEntity {
+public class RecipeEntity implements OwnedEntity {
     public static final String tableName = "recipies";
     public static final int DIFFICULTY_MIN = 1;
     public static final int DIFFICULTY_MAX = 4;
@@ -52,9 +52,9 @@ public class RecipeEntity {
     @NotNull
     private List<@NotNull RecipeStepEntity> steps = new ArrayList<>();
 
-    @ManyToOne(optional = false, fetch = FetchType.LAZY)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "owner_id")
-    private UserEntity owner;
+    private @Nullable UserEntity owner;
 
     @Setter(AccessLevel.NONE)
     @ElementCollection
@@ -127,10 +127,19 @@ public class RecipeEntity {
 
     private void activateImage(ImageEntity image) {
         image.setStatus(ImageEntity.ImageUploadStatus.ACTIVE);
+        image.attachTo(this);
     }
 
+    /**
+     * Removes the image from the recipe. The image is deleted.
+     */
     public void removeImage(String key) {
-        throw new NotImplementedException();
+        ImageEntity image = images.stream()
+                .filter(candidate -> candidate.getKey().equals(key))
+                .findFirst()
+                .orElseThrow(() -> new IllegalArgumentException("The recipe has no image " + key));
+        images.remove(image);
+        image.detachFromRecipe();
     }
 
     public Optional<ImageEntity> getCoverImage() {
@@ -198,5 +207,10 @@ public class RecipeEntity {
 
     public void addProperties(Collection<RecipeProperty> properties) {
         this.properties.addAll(properties);
+    }
+
+    @Override
+    public String getEntityName() {
+        return "Recipe";
     }
 }

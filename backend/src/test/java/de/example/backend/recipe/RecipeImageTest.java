@@ -1,5 +1,6 @@
 package de.example.backend.recipe;
 
+import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.image.ImageEntity;
@@ -19,6 +20,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Consumer;
 
+import static de.example.backend.recipe.RecipeTestData.createRecipeAiDTO;
 import static de.example.backend.recipe.RecipeTestData.createRecipeUiDTO;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -174,6 +176,38 @@ public class RecipeImageTest extends AbstractRecipeServiceTest {
         RecipeUiDTO created = recipeService.create(recipe, owner);
 
         assertThat(created.getImageKeys()).containsExactly("max-image");
+    }
+
+    @Test
+    void createFromAi_activatesImages() {
+        uploadImage("image-a");
+        uploadImage("image-b");
+        dataSchemaTestUtils.flushAndClear();
+        RecipeAiDTO recipe = createRecipeAiDTO();
+        recipe.setImageKeys(List.of("image-b", "image-a"));
+
+        Long id = recipeService.createFromAi(recipe, owner);
+        dataSchemaTestUtils.flushAndClear();
+
+        RecipeEntity loaded = recipeRepository.findById(id).orElseThrow();
+        assertThat(loaded.getImages())
+                .extracting(ImageEntity::getKey, ImageEntity::getStatus)
+                .containsExactly(
+                        tuple("image-b", ImageUploadStatus.ACTIVE),
+                        tuple("image-a", ImageUploadStatus.ACTIVE));
+    }
+
+    @Test
+    void createFromAi_rejectsImageOfOtherUser() {
+        UserEntity otherUser = new UserEntity(UUID.randomUUID());
+        entityManager.persist(otherUser);
+        uploadImage("foreign-image", otherUser, ImageUploadStatus.RESERVED, "image/png", 1_000L);
+        dataSchemaTestUtils.flushAndClear();
+        RecipeAiDTO recipe = createRecipeAiDTO();
+        recipe.setImageKeys(List.of("foreign-image"));
+
+        assertThatThrownBy(() -> recipeService.createFromAi(recipe, owner))
+                .isInstanceOf(InvalidImageException.class);
     }
 
     /**

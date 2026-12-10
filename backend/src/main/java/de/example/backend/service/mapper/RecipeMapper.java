@@ -42,6 +42,8 @@ public abstract class RecipeMapper {
     @Mapping(target = "imageKeys", source = "images")
     protected abstract RecipeUiDTO toUiDTO(RecipeEntity entity, @Context Language language);
 
+    // Image keys are only for new images, existing ones can not be reused
+    @Mapping(target = "imageKeys", ignore = true)
     protected abstract RecipeAiDTO toAiDTO(RecipeEntity entity, @Context Language language);
 
     /**
@@ -50,13 +52,13 @@ public abstract class RecipeMapper {
      * - Owner must be loaded from the token
      * - SourceUrl should only be managed by the backend.
      */
-    public RecipeEntity toEntity(RecipeUiDTO dto, UserEntity owner, @Nullable String existingSourceUrl) {
+    public RecipeEntity toEntity(RecipeUiDTO dto, @Nullable UserEntity owner, @Nullable String existingSourceUrl) {
         RecipeEntity recipeEntity = toCommonEntity(dto, owner);
         recipeEntity.setId(dto.getId());
         addIngredients(recipeEntity, dto.getIngredients(),
                 ingredient -> ingredientMapper.toEntity(ingredient.getIngredient(), owner));
         recipeEntity.setSourceUrl(existingSourceUrl);
-        List<ImageEntity> images = imageStorageService.loadImages(dto.getImageKeys(), owner);
+        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), owner);
         recipeEntity.setImages(images);
         return recipeEntity;
     }
@@ -69,6 +71,8 @@ public abstract class RecipeMapper {
         addIngredients(recipeEntity, dto.getIngredients(),
                 ingredient -> ingredientMapper.toEntity(ingredient.getName(), owner));
         recipeEntity.setSourceUrl(dto.getSourceUrl());
+        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), owner);
+        recipeEntity.setImages(images);
         return recipeEntity;
     }
 
@@ -81,7 +85,7 @@ public abstract class RecipeMapper {
     /**
      * Maps the shared fields from a RecipeDTO.
      */
-    private RecipeEntity toCommonEntity(RecipeDTO dto, UserEntity owner) {
+    private RecipeEntity toCommonEntity(RecipeDTO dto, @Nullable UserEntity owner) {
         RecipeEntity recipeEntity = new RecipeEntity();
         addSteps(recipeEntity, dto.getSteps());
         recipeEntity.addCuisines(dto.getCuisines());

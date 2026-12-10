@@ -4,6 +4,7 @@ import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.recipe.RecipeTestData;
+import de.example.backend.service.exception.NoAccessException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.data.domain.PageRequest;
@@ -11,6 +12,7 @@ import org.springframework.data.domain.PageRequest;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 public class FolderRecipeFilterTest extends AbstractFolderTest {
 
@@ -34,7 +36,12 @@ public class FolderRecipeFilterTest extends AbstractFolderTest {
 
     @Test
     void filter_withoutFolderReturnsAllRecipes() {
-        assertThat(filterIds(newFilter())).containsExactlyInAnyOrder(cakeId, pieId, soupId);
+        Long foreignRecipeId = createRecipe("Foreign cake", otherUser);
+        dataSchemaTestUtils.flushAndClear();
+
+        assertThat(filterIds(newFilter()))
+                .contains(cakeId, pieId, soupId)
+                .doesNotContain(foreignRecipeId);
     }
 
     @Test
@@ -84,7 +91,7 @@ public class FolderRecipeFilterTest extends AbstractFolderTest {
     }
 
     @Test
-    void filter_byFolderOfOtherUserReturnsNothing() {
+    void filter_rejectsFolderOfOtherUser() {
         Long foreignFolderId = createFolder("Foreign", otherUser).getId();
         Long foreignRecipeId = createRecipe("Foreign cake", otherUser);
         folderService.addRecipe(foreignFolderId, foreignRecipeId, otherUser);
@@ -92,7 +99,8 @@ public class FolderRecipeFilterTest extends AbstractFolderTest {
         RecipeFilterUiDTO filter = newFilter();
         filter.setFolderId(foreignFolderId);
 
-        assertThat(filterIds(filter)).isEmpty();
+        assertThatThrownBy(() -> filterIds(filter))
+                .isInstanceOf(NoAccessException.class);
     }
 
     private RecipeFilterUiDTO newFilter() {

@@ -51,6 +51,9 @@ The project is for the module "Software Entwicklung" at university.
 - [Git usage](conventions/git-usage.md)
 
 - Backend:
-  [Techstack](conventions/backend/techstack) · [BCE pattern and data flow](conventions/backend/bce-pattern-and-data-flow)
+  [Techstack](conventions/backend/techstack) · [Conventions](conventions/backend/bce-pattern-and-data-flow) ·
+  [Rate limiting](conventions/backend/rate-limiting)
 
-- Frontend: [API usage](conventions/frontend/api-usage) · [Design system](conventions/frontend/design-system)
+- Frontend:
+  [Techstack](conventions/frontend/techstack) · [API usage](conventions/frontend/api-usage) ·
+  [Design system](conventions/frontend/design-system) · [i18n](conventions/frontend/i18n-translations)

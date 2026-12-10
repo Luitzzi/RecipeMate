@@ -7,6 +7,7 @@ import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.entity.Language;
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.folder.QFolderEntity;
 import de.example.backend.entity.recipe.Cuisine;
 import de.example.backend.entity.recipe.Diet;
@@ -37,24 +38,24 @@ public class RecipeQueries {
     /**
      * Ordered from newest to oldest. The sort of the pageable is not applied.
      */
-    public Page<RecipeEntity> findPageOfOwnerMatchingFilter(RecipeFilterUiDTO filter, UserEntity owner,
-                                                            Pageable pageable) {
-        Predicate ownerAndFilterCriteria = isOwnedByAndMatchesFilter(filter, owner);
+    public Page<RecipeEntity> findPageViewableMatchingFilter(RecipeFilterUiDTO filter, UserEntity subject,
+                                                             Pageable pageable) {
+        Predicate viewableAndFilterCriteria = canBeViewedByAndMatchesFilter(filter, subject);
 
         List<RecipeEntity> recipes = queryFactory.selectFrom(ENTITY)
-                .where(ownerAndFilterCriteria)
+                .where(viewableAndFilterCriteria)
                 .orderBy(ENTITY.id.desc())
                 .offset(pageable.getOffset())
                 .limit(pageable.getPageSize())
                 .fetch();
 
-        return PageableExecutionUtils.getPage(recipes, pageable, () -> getTotalCount(ownerAndFilterCriteria));
+        return PageableExecutionUtils.getPage(recipes, pageable, () -> getTotalCount(viewableAndFilterCriteria));
     }
 
-    public Long getTotalCount(Predicate ownerAndFilterCriteria) {
+    public Long getTotalCount(Predicate viewableAndFilterCriteria) {
         return queryFactory.select(ENTITY.count())
                 .from(ENTITY)
-                .where(ownerAndFilterCriteria)
+                .where(viewableAndFilterCriteria)
                 .fetchOne();
     }
 
@@ -66,13 +67,13 @@ public class RecipeQueries {
      * results like "aaaaaaaaaa".
      * For long results the user have to search more specifically.
      * <p>
-     * Additionally, it can be optionally filtered for the owner-
+     * Only titles of recipes the subject can view are considered.
      */
-    public List<String> findTop50DistinctTitlesStartingWithAndLowDistanceTo(String prefix, @Nullable UserEntity owner) {
+    public List<String> findTop50DistinctTitlesStartingWithAndLowDistanceTo(String prefix, UserEntity subject) {
         return queryFactory.select(ENTITY.title)
                 .from(ENTITY)
                 .where(ENTITY.title.startsWithIgnoreCase(prefix),
-                        isOwnedBy(owner))
+                        OwnedEntity.viewableBy(ENTITY.owner, subject))
                 .groupBy(ENTITY.title)
                 .orderBy(ENTITY.title.length().asc(),
                         ENTITY.title.asc())
@@ -80,9 +81,9 @@ public class RecipeQueries {
                 .fetch();
     }
 
-    private Predicate isOwnedByAndMatchesFilter(RecipeFilterUiDTO filter, UserEntity owner) {
+    private Predicate canBeViewedByAndMatchesFilter(RecipeFilterUiDTO filter, UserEntity subject) {
         return Expressions.allOf(
-                isOwnedBy(owner),
+                OwnedEntity.viewableBy(ENTITY.owner, subject),
                 titleEqualsExactly(filter.getTitle()),
                 languageEquals(filter.getLanguage()),
                 dietMatchesSearchedDiet(filter.getDiet()),
@@ -92,11 +93,6 @@ public class RecipeQueries {
                 hasAllProperties(filter.getProperties()),
                 containsAllIngredients(filter.getIngredientIds()),
                 isInFolder(filter.getFolderId()));
-    }
-
-    @Nullable
-    private BooleanExpression isOwnedBy(@Nullable UserEntity owner) {
-        return owner != null ? ENTITY.owner.eq(owner) : null;
     }
 
     @Nullable

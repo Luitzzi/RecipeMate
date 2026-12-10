@@ -1,3 +1,4 @@
+import { HttpError } from "#/api/HttpError.ts";
 import { userManager } from "#/auth/userManager.ts";
 import type { HttpClient } from "#/generated/interface-api.ts";
 
@@ -47,7 +48,10 @@ export const fetchHttpClient: HttpClient = {
     });
 
     if (!response.ok) {
-      throw new Error(`${method} ${url} failed with status ${response.status}`);
+      throw new HttpError(
+        `${method} ${url} failed with status ${response.status}`,
+        response.status,
+      );
     }
 
     const responseText = await response.text();

@@ -5,11 +5,15 @@ import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
+import aiChatDE from "##/locales/de/ai-chat.json";
 import commonDE from "##/locales/de/common.json";
 import enumsDE from "##/locales/de/enums.json";
+import foldersDE from "##/locales/de/folders.json";
 import recipeOverviewDE from "##/locales/de/recipe-overview.json";
+import aiChatEN from "##/locales/en/ai-chat.json";
 import commonEN from "##/locales/en/common.json";
 import enumsEN from "##/locales/en/enums.json";
+import foldersEN from "##/locales/en/folders.json";
 import recipeOverviewEN from "##/locales/en/recipe-overview.json";
 
 import type { EnumTranslations } from "./enumTranslations.ts";
@@ -21,12 +25,16 @@ export type SupportedLanguage = (typeof supportedLanguages)[number];
 export const resources = {
   de: {
     common: commonDE,
+    aiChat: aiChatDE,
     recipeOverview: recipeOverviewDE,
+    folders: foldersDE,
     enums: enumsDE satisfies EnumTranslations,
   },
   en: {
     common: commonEN,
+    aiChat: aiChatEN,
     recipeOverview: recipeOverviewEN,
+    folders: foldersEN,
     enums: enumsEN satisfies EnumTranslations,
   },
 } as const;

@@ -1,7 +1,11 @@
 package de.example.backend.entity.image;
 
+import de.example.backend.entity.authz.AccessControlledEntity;
+import de.example.backend.entity.folder.FolderEntity;
+import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -14,7 +18,11 @@ import java.util.Objects;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ImageEntity {
+/**
+ * An image follows the access rules of the recipe or folder it is attached to.
+ * Until it is attached (status RESERVED) only the uploader can access it.
+ */
+public class ImageEntity implements AccessControlledEntity {
     public static final String tableName = "images";
 
     @Id
@@ -31,9 +39,35 @@ public class ImageEntity {
     @Column(nullable = false, unique = true)
     private String key;
 
+    /**
+     * The recipe the image is attached to. At most one of recipe and folder is set.
+     * Set by {@link RecipeEntity}, never directly.
+     */
+    @Setter(AccessLevel.NONE)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "recipe_id")
+    private RecipeEntity recipe;
+
+    /**
+     * The folder the image is attached to. Set by {@link FolderEntity}, never
+     * directly.
+     */
+    @Setter(AccessLevel.NONE)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "folder_id")
+    private FolderEntity folder;
+
     public enum ImageUploadStatus {
+        /**
+         * Uploaded, not attached yet. Removed by the garbage collector after 24 hours.
+         */
         RESERVED,
-        ACTIVE
+        ACTIVE,
+        /**
+         * Detached from its recipe or folder. Nobody can access it, the garbage
+         * collector removes it.
+         */
+        DELETED
     }
 
     @Enumerated(EnumType.STRING)
@@ -47,6 +81,72 @@ public class ImageEntity {
         this.status = status;
     }
 
+    public void attachTo(RecipeEntity recipe) {
+        assertNotAttached();
+        this.recipe = recipe;
+    }
+
+    public void attachTo(FolderEntity folder) {
+        assertNotAttached();
+        this.folder = folder;
+    }
+
+    /**
+     * Detaches the image. It is deleted, because it cannot be reattached.
+     */
+    public void detachFromFolder() {
+        this.folder = null;
+        this.status = ImageUploadStatus.DELETED;
+    }
+
+    /**
+     * Detaches the image. It is deleted, because it cannot be reattached.
+     */
+    public void detachFromRecipe() {
+        this.recipe = null;
+        this.status = ImageUploadStatus.DELETED;
+    }
+
+    private void assertNotAttached() {
+        if (recipe != null || folder != null)
+            throw new IllegalStateException("Image " + key + " is already attached.");
+    }
+
+    @Override
+    public boolean isAccessibleBy(UserEntity user) {
+        if (isDeleted())
+            return false;
+        if (recipe != null)
+            return recipe.isAccessibleBy(user);
+        if (folder != null)
+            return folder.isAccessibleBy(user);
+        return isUploader(user);
+    }
+
+    @Override
+    public boolean isEditableBy(UserEntity user) {
+        if (isDeleted())
+            return false;
+        if (recipe != null)
+            return recipe.isEditableBy(user);
+        if (folder != null)
+            return folder.isEditableBy(user);
+        return isUploader(user);
+    }
+
+    private boolean isDeleted() {
+        return status == ImageUploadStatus.DELETED;
+    }
+
+    private boolean isUploader(UserEntity user) {
+        return createdBy.getId().equals(user.getId());
+    }
+
+    @Override
+    public String getEntityName() {
+        return "Image";
+    }
+
     @Override
     public boolean equals(Object o) {
         if (this == o)
@@ -54,8 +154,8 @@ public class ImageEntity {
         if (!(o instanceof ImageEntity that))
             return false;
         return getId() != null && Objects.equals(getId(), that.getId()); // Id is null if the entity was not persisted
-                                                                         // yet. If so comparing it by id is not
-                                                                         // possible.
+        // yet. If so comparing it by id is not
+        // possible.
     }
 
     @Override

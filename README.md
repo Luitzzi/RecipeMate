@@ -83,6 +83,9 @@ mise run dev
 # and Api-Endpoints for *UiController backend classes.
 mise run ts-gen
 
+# Starts the docker containers and runs the backend tests
+mise run test
+
 # List the number and size of images in garage
 mise run s3:stats
 
@@ -93,6 +96,20 @@ mise run clean
 # DESTRUCTIVE: clean + install + ts-gen
 mise run reset
 ```
+
+### Claude Code
+
+The project uses the [ClaudeNine](https://github.com/Luitzzi/ClaudeNine) plugin `dev-workflows`
+(feature/bugfix workflows, reviewer, read-only DB access). Claude Code asks to install it when you trust the folder.
+
+Start Claude Code from the project root through mise, so `.env` (incl. `DB_MCP_DSN`) and the pinned tools (`gh`) are loaded:
+
+```sh
+mise exec -- claude
+```
+
+With mise activated in your shell, `claude` is sufficient.
+On first use, run `/dev-workflows:setup` to create the read-only DB role and log in to GitHub.
 
 ## Docs
 

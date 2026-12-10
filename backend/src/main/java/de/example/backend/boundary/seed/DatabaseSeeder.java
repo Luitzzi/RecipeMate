@@ -21,7 +21,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Create a test user and a recipe for him if he does not exist yet.
+ * Create the test users and public test recipes (without owner) if they do not exist yet.
  * Create the ingredient standing data if no data is in the ingredients table
  * yet.
  */
@@ -94,8 +94,8 @@ public class DatabaseSeeder implements ApplicationRunner {
     public void run(ApplicationArguments args) {
         log.info("Seeding the database...");
 
-        log.info("Try to create the test user...");
-        userService.createTestUserIfMissing();
+        log.info("Try to create the test users...");
+        userService.createTestUsersIfMissing();
 
         log.info("Try to create the ingredients standing data...");
         if (ingredientService.doesIngredientsExist()) {
@@ -108,16 +108,15 @@ public class DatabaseSeeder implements ApplicationRunner {
         }
 
         log.info("Try creating the test recipes...");
-        if (!recipeService.hasRecipes(UserService.TEST_USER)) {
+        if (!recipeService.hasPublicRecipes()) {
             List<RecipeUiDTO> testRecipes = getTestRecipes();
-            List<RecipeUiDTO> createdRecipes = recipeService.createAll(testRecipes, UserService.TEST_USER);
-            log.info("Seeded {} mock recipes with id from {} to {} for user {}",
+            List<RecipeUiDTO> createdRecipes = recipeService.createPublic(testRecipes);
+            log.info("Seeded {} public mock recipes with id from {} to {}",
                     NUM_TEST_RECIPES,
                     createdRecipes.getFirst().getId(),
-                    createdRecipes.getLast().getId(),
-                    UserService.TEST_USER.getId());
+                    createdRecipes.getLast().getId());
         } else {
-            log.info("The test user already has a recipe. Skip creating the test recipe.");
+            log.info("Public recipes already exist. Skip creating the test recipes.");
         }
     }
 

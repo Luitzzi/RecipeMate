@@ -34,17 +34,19 @@ public class FolderUiController {
 
     private final FolderService folderService;
 
+    private final UserService userService;
+
     @GetMapping("/")
     @Operation(summary = "Get all folders (paginated)")
     public PageUiDTO<FolderUiDTO> getAll(@ParameterObject @PageableDefault(size = 20) Pageable pageable) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return folderService.getPage(owner, pageable);
     }
 
     @PostMapping("/")
     @Operation(summary = "Create a folder")
     public ResponseEntity<FolderUiDTO> create(@RequestBody @Valid FolderUiDTO folder) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         folder.setId(null);
         FolderUiDTO createdFolder = folderService.create(folder, owner);
         URI location = ServletUriComponentsBuilder
@@ -58,7 +60,7 @@ public class FolderUiController {
     @GetMapping("/{id}")
     @Operation(summary = "Get a folder")
     public ResponseEntity<FolderUiDTO> get(@PathVariable Long id) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return folderService.get(id, owner)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -67,7 +69,7 @@ public class FolderUiController {
     @PutMapping("/{id}")
     @Operation(summary = "Update a folder")
     public ResponseEntity<FolderUiDTO> update(@PathVariable Long id, @RequestBody @Valid FolderUiDTO folder) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         folder.setId(id);
         return folderService.update(folder, owner)
                 .map(ResponseEntity::ok)
@@ -77,7 +79,7 @@ public class FolderUiController {
     @DeleteMapping("/{id}")
     @Operation(summary = "Delete a folder")
     public ResponseEntity<FolderUiDTO> delete(@PathVariable Long id) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return folderService.delete(id, owner)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.notFound().build());
@@ -86,7 +88,7 @@ public class FolderUiController {
     @PutMapping("/{id}/recipes/{recipeId}")
     @Operation(summary = "Add a recipe to a folder")
     public ResponseEntity<Void> addRecipe(@PathVariable Long id, @PathVariable Long recipeId) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         folderService.addRecipe(id, recipeId, owner);
         return ResponseEntity.noContent().build();
     }
@@ -94,7 +96,7 @@ public class FolderUiController {
     @DeleteMapping("/{id}/recipes/{recipeId}")
     @Operation(summary = "Remove a recipe from a folder")
     public ResponseEntity<Void> removeRecipe(@PathVariable Long id, @PathVariable Long recipeId) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         folderService.removeRecipe(id, recipeId, owner);
         return ResponseEntity.noContent().build();
     }

@@ -7,6 +7,7 @@ import java.util.Set;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -39,7 +40,7 @@ import lombok.Setter;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
-public class FolderEntity {
+public class FolderEntity implements OwnedEntity {
     public static final String tableName = "folders";
 
     @Id
@@ -79,9 +80,27 @@ public class FolderEntity {
         recipes.remove(recipe);
     }
 
+    /**
+     * Replaces the image. The old image is detached and thereby deleted, the new
+     * one follows the folder's access rules.
+     */
+    public void setImage(ImageEntity image) {
+        if (this.image == image)
+            return;
+        if (this.image != null)
+            this.image.detachFromFolder();
+        this.image = image;
+        if (image != null)
+            image.attachTo(this);
+    }
+
     public void activateImage() {
         if (image != null)
             image.setStatus(ImageEntity.ImageUploadStatus.ACTIVE);
     }
 
+    @Override
+    public String getEntityName() {
+        return "Folder";
+    }
 }

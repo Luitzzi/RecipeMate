@@ -1,6 +1,7 @@
 [tools]
 node = "24"
 java = "temurin-21"
+gh = "2"
 
 [env]
 _.file = ".env"
@@ -11,8 +12,8 @@ dir = "{{config_root}}/frontend"
 run = "npm install"
 
 [tasks."dev:db"]
-description = "Start all docker containers and wait until it is healthy. Contains postgres for the db, garage as the object storage and keycloak as the identity provider"
-run = "docker compose up -d --wait postgres garage keycloak && docker compose run --rm garage-init"
+description = "Start all docker containers and wait until it is healthy. Contains postgres for the db, garage as the object storage, keycloak as the identity provider and mailpit as the mail server"
+run = "docker compose up -d --wait postgres garage keycloak mailpit && docker compose run --rm garage-init"
 
 [tasks."dev:backend"]
 description = "Start the backend"
@@ -28,6 +29,12 @@ run = "npm run dev"
 [tasks.dev]
 description = "Start DB, backend and frontend"
 depends = ["dev:backend", "dev:frontend"]
+
+[tasks.test]
+description = "Run the backend tests (starts the docker containers first)"
+dir = "{{config_root}}/backend"
+run = "./mvnw test"
+depends = ["dev:db"]
 
 [tasks.ts-gen]
 description = "Generate TS interfaces from *UiDTO backend classes"
@@ -60,6 +67,22 @@ else
   echo "Key not found: $usage_key" >&2
   exit 1
 fi
+'''
+
+[tasks."mail:stats"]
+description = "Count mails by status (pending/sent/failed)"
+quiet = true
+run = '''
+docker exec pg-database psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
+  "SELECT status, count(*) FROM mails GROUP BY status ORDER BY status;"
+'''
+
+[tasks."mail:failed"]
+description = "List the most recent failed mails with their error message"
+quiet = true
+run = '''
+docker exec pg-database psql -U "$POSTGRES_USER" -d "$POSTGRES_DB" -c \
+  "SELECT id, recipient, subject, template, error, created_at FROM mails WHERE status = '\''FAILED'\'' ORDER BY created_at DESC LIMIT 20;"
 '''
 
 [tasks.docs]

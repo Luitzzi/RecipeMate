@@ -6,6 +6,7 @@ import {
 } from "@ant-design/icons";
 import { Button, Dropdown, Flex } from "antd";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useNavigate } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
@@ -21,6 +22,7 @@ import { FolderCard } from "#/page/folders/components/FolderCard.tsx";
 import { useFolderActions } from "##/src/page/folders/hooks/useFolderActions.tsx";
 
 export const FolderPage = () => {
+  const { t } = useTranslation("folders");
   const api = useApi();
   const notify = useNotification();
   const navigate = useNavigate();
@@ -37,7 +39,7 @@ export const FolderPage = () => {
   // --- Folder Loading ---
   const notifyLoadError = (error: Error) =>
     notify.error({
-      title: "Die Ordner konnten nicht geladen werden",
+      title: t("loadFailed"),
       description: error.message,
     });
 
@@ -64,7 +66,7 @@ export const FolderPage = () => {
   return (
     <Flex vertical style={{ position: "absolute", inset: 0 }}>
       <SectionHeader
-        title={"Meine Rezepte"}
+        title={t("title")}
         extra={
           <Dropdown
             placement={"bottomRight"}
@@ -74,20 +76,20 @@ export const FolderPage = () => {
                 {
                   key: "folder",
                   icon: <FolderAddOutlined />,
-                  label: "Neuer Ordner",
+                  label: t("newFolder"),
                   onClick: folderActions.openCreate,
                 },
                 {
                   key: "recipe",
                   icon: <BookOutlined />,
-                  label: "Neues Rezept",
+                  label: t("newRecipe"),
                   onClick: () => navigate("/recipe-creation"),
                 },
               ],
             }}
           >
             <Button type={"primary"} icon={<PlusOutlined />}>
-              Neu
+              {t("new")}
             </Button>
           </Dropdown>
         }
@@ -97,11 +99,11 @@ export const FolderPage = () => {
         loading={loading}
         hasMore={hasMore && !loadError} // TODO JPI: error handling, eg. retry button
         onLoadMore={loadMoreFolders}
-        emptyDescription={"Keine Ordner vorhanden"}
+        emptyDescription={t("empty")}
       >
         <MediaCard
-          title={"Alle deine Rezepte"}
-          meta={[{ text: "Alle Rezepte", icon: <FolderOutlined /> }]}
+          title={t("allRecipes.title")}
+          meta={[{ text: t("allRecipes.meta"), icon: <FolderOutlined /> }]}
           onClick={() => navigate("/recipe-search")}
         />
         {folders.map((folder) => (

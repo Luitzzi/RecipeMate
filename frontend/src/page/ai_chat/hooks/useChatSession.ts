@@ -1,29 +1,36 @@
+import { useTranslation } from "react-i18next";
+
 import { useSessionStorage } from "#/common/hooks/useSessionStorage.ts";
 
 export type ChatMessage = {
   role: "user" | "ai" | "user_error";
   content: string;
+  /** Thumbnails (data urls) of the images sent with the message. */
+  images?: string[];
 };
 
-const INITIAL_MESSAGES = [
-  {
-    content: "Hi, I'm mate. How can I help you today?",
-    role: "ai",
-  },
-] satisfies ChatMessage[];
-
 export const useChatSession = () => {
+  const { t } = useTranslation("aiChat");
+
+  const initialMessages = [
+    { content: t("greeting"), role: "ai" },
+  ] satisfies ChatMessage[];
+
   const [messages, setMessages] = useSessionStorage<ChatMessage[]>(
     "ai-chat-history",
-    INITIAL_MESSAGES,
+    initialMessages,
   );
   const [chatId, setChatId] = useSessionStorage<string | undefined>(
     "ai-chat-id",
     undefined,
   );
 
-  const addMessage = (role: ChatMessage["role"], content: string) => {
-    setMessages((prev) => [...prev, { role, content }]);
+  const addMessage = (
+    role: ChatMessage["role"],
+    content: string,
+    images?: string[],
+  ) => {
+    setMessages((prev) => [...prev, { role, content, images }]);
   };
 
   const setLastMessageError = () => {
@@ -35,7 +42,7 @@ export const useChatSession = () => {
   };
 
   const resetChat = () => {
-    setMessages(INITIAL_MESSAGES);
+    setMessages(initialMessages);
     setChatId(undefined);
   };
 
