@@ -1,13 +1,19 @@
-import { Flex, Result, Spin } from "antd";
-import { type ReactNode, useEffect } from "react";
+import { Button, Flex, Result, Spin } from "antd";
+import { type ReactNode, useEffect, useState } from "react";
 import { hasAuthParams, useAuth } from "react-oidc-context";
+
+import { markLoginWorking, restartLogin } from "#/auth/userManager.ts";
 
 /**
  * Renders the app only for logged-in users.
  * Not logged in: redirects to the Keycloak login page (also offers registration).
+ * Broken login (e.g. "Invalid refresh token" after a Keycloak reset):
+ * clears the tokens and redirects to the login page once.
  */
 export const AuthGate = ({ children }: { children: ReactNode }) => {
   const auth = useAuth();
+  // Only show the error if restarting the login did not help
+  const [showError, setShowError] = useState(false);
 
   const mustLogin =
     !auth.isAuthenticated &&
@@ -20,11 +26,32 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
     if (mustLogin) void auth.signinRedirect();
   }, [mustLogin, auth]);
 
-  if (auth.error) {
-    return <Result status="error" title={auth.error.message} />;
+  useEffect(() => {
+    if (!auth.error) return;
+    void restartLogin().then((restarted) => setShowError(!restarted));
+  }, [auth.error]);
+
+  if (auth.error && showError) {
+    return (
+      <Result
+        status="error"
+        title={auth.error.message}
+        extra={
+          <Button
+            type="primary"
+            onClick={() => {
+              markLoginWorking();
+              void restartLogin();
+            }}
+          >
+            Erneut anmelden
+          </Button>
+        }
+      />
+    );
   }
 
-  if (!auth.isAuthenticated) {
+  if (!auth.isAuthenticated || auth.error) {
     return (
       <Flex justify="center" align="center" style={{ minHeight: "100vh" }}>
         <Spin size="large" />

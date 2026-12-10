@@ -13,7 +13,8 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 
 /**
- * Creates the user in the "users" table on its first request after the Keycloak registration.
+ * Creates the user in the "users" table on its first request after the Keycloak registration
+ * and keeps its username and email in sync with the token.
  * Registered in SecurityConfig after the token check.
  */
 @RequiredArgsConstructor
@@ -27,7 +28,7 @@ public class UserProvisioningFilter extends OncePerRequestFilter {
             HttpServletResponse response,
             FilterChain filterChain) throws ServletException, IOException {
         if (SecurityContextHolder.getContext().getAuthentication() instanceof JwtAuthenticationToken) {
-            userService.createUserIfMissing(userService.getCurrentUserId());
+            userService.syncCurrentUser();
         }
         filterChain.doFilter(request, response);
     }
