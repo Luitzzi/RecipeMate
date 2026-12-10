@@ -1,7 +1,6 @@
 package de.example.backend.entity.shoppinglist;
 
 import de.example.backend.entity.ingredient.IngredientEntity;
-
 import de.example.backend.entity.recipe.Unit;
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
@@ -65,6 +64,22 @@ public class ShoppingListItemEntity {
         this.freeTextName = freeTextName;
         this.amount = amount;
         this.unit = unit;
+    }
+
+    /**
+     * Whether the other item can be added to this one instead of getting its own row.
+     */
+    boolean canMerge(ShoppingListItemEntity other) {
+        return !checked
+                && unit == other.unit
+                && (ingredient != null
+                        ? ingredient.equals(other.ingredient)
+                        : freeTextName.equalsIgnoreCase(other.freeTextName));
+    }
+
+    void addAmount(@Nullable BigDecimal added) {
+        if (added != null)
+            amount = amount == null ? added : amount.add(added);
     }
 
     @Override

@@ -7,6 +7,7 @@ import de.example.backend.service.exception.RateLimitExceededException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import de.example.backend.service.exception.ingredient.InvalidIngredientException;
 import de.example.backend.service.exception.mail.MailSendFailedException;
+import de.example.backend.service.exception.shoppinglist.InvalidShoppingListItemException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -119,6 +120,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Invalid ingredient request", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problem.setTitle("Invalid ingredient");
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidShoppingListItemException.class)
+    ProblemDetail handleInvalidShoppingListItem(InvalidShoppingListItemException ex) {
+        log.warn("Invalid shopping list item request", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Invalid shopping list item");
         return problem;
     }
 

@@ -1,87 +1,110 @@
 package de.example.backend.service;
 
-import de.example.backend.boundary.dto.chat.ShoppingListUiDTO;
-import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
+import de.example.backend.boundary.dto.shoppinglist.ShoppingListItemUiDTO;
+import de.example.backend.boundary.dto.shoppinglist.ShoppingListUiDTO;
 import de.example.backend.entity.Language;
-import de.example.backend.entity.recipe.Unit;
-import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.shoppinglist.ShoppingListEntity;
+import de.example.backend.entity.shoppinglist.ShoppingListItemEntity;
+import de.example.backend.entity.user.UserEntity;
+import de.example.backend.repository.IngredientRepository;
 import de.example.backend.repository.ShoppingListRepository;
-import de.example.backend.service.mapper.IngredientMapper;
+import de.example.backend.service.exception.NotFoundException;
+import de.example.backend.service.exception.shoppinglist.InvalidShoppingListItemException;
 import de.example.backend.service.mapper.ShoppingListMapper;
-import jakarta.annotation.Nullable;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.math.BigDecimal;
 import java.util.List;
 
+/**
+ * Every user has at most one shopping list. It is always loaded by its owner,
+ * so items of other users are never found.
+ */
 @Service
 @RequiredArgsConstructor
 public class ShoppingListService {
 
     private final ShoppingListMapper shoppingListMapper;
 
-    private final IngredientMapper ingredientMapper;
-
-    private final IngredientService ingredientService;
-
     private final ShoppingListRepository shoppingListRepository;
 
-    @Transactional
-    public ShoppingListUiDTO getOrCreate(UserEntity owner, Language language) {
-        return shoppingListMapper.toDTO(getOrCreateEntity(owner), language);
+    private final IngredientRepository ingredientRepository;
+
+    private final AccessGuard accessGuard;
+
+    /**
+     * Only reads: the list is empty until the first item is added.
+     */
+    @Transactional(readOnly = true)
+    public ShoppingListUiDTO get(UserEntity subject, Language language) {
+        return shoppingListRepository.findByOwner(subject)
+                .map(shoppingList -> shoppingListMapper.toDTO(shoppingList, language))
+                .orElseGet(ShoppingListUiDTO::new);
     }
 
+    /**
+     * Adds all items or, if one of them is invalid, none.
+     */
     @Transactional
-    public ShoppingListUiDTO addIngredientItem(
-            UserEntity owner,
-            IngredientUiDTO ingredientDto,
-            @Nullable BigDecimal amount,
-            @Nullable Unit unit,
-            Language language
-    ) {
-        ShoppingListEntity shoppingList = getOrCreateEntity(owner);
-        IngredientEntity ingredient = ingredientMapper.toEntity(ingredientDto, owner);
-        if (ingredient.getId() == null)
-            ingredientService.createAll(List.of(ingredient));
-        shoppingList.addIngredientItem(ingredient, amount, unit);
-        shoppingListRepository.flush();
+    public ShoppingListUiDTO addItems(List<ShoppingListItemUiDTO> items, UserEntity subject, Language language) {
+        ShoppingListEntity shoppingList = shoppingListRepository.findByOwner(subject)
+                .orElseGet(() -> shoppingListRepository.persist(new ShoppingListEntity(subject)));
+
+        items.forEach(item -> addItem(shoppingList, item, subject));
+
+        shoppingListRepository.flush(); // Assigns the IDs of the new items
         return shoppingListMapper.toDTO(shoppingList, language);
     }
 
     @Transactional
-    public ShoppingListUiDTO addFreeTextItem(
-            UserEntity owner,
-            String name,
-            @Nullable BigDecimal amount,
-            @Nullable Unit unit,
-            Language language
-    ) {
-        ShoppingListEntity shoppingList = getOrCreateEntity(owner);
-        shoppingList.addFreeTextItem(name, amount, unit);
-        shoppingListRepository.flush();
-        return shoppingListMapper.toDTO(shoppingList, language);
+    public void updateItem(Long itemId, ShoppingListItemUiDTO dto, UserEntity subject) {
+        ShoppingListItemEntity item = loadItem(itemId, subject);
+        item.setAmount(dto.getAmount());
+        item.setUnit(dto.getUnit());
+        item.setChecked(dto.isChecked());
     }
 
     @Transactional
-    public ShoppingListUiDTO removeItem(UserEntity owner, Long itemId, Language language) {
-        ShoppingListEntity shoppingList = getOrCreateEntity(owner);
-        shoppingList.removeItem(itemId);
-        return shoppingListMapper.toDTO(shoppingList, language);
+    public void removeItem(Long itemId, UserEntity subject) {
+        ShoppingListItemEntity item = loadItem(itemId, subject);
+        item.getShoppingList().removeItem(item);
     }
 
     @Transactional
-    public ShoppingListUiDTO setItemChecked(UserEntity owner, Long itemId, boolean checked, Language language) {
-        ShoppingListEntity shoppingList = getOrCreateEntity(owner);
-        shoppingList.setItemChecked(itemId, checked);
-        return shoppingListMapper.toDTO(shoppingList, language);
+    public void removeCheckedItems(UserEntity subject) {
+        shoppingListRepository.findByOwner(subject)
+                .ifPresent(ShoppingListEntity::removeCheckedItems);
     }
 
-    private ShoppingListEntity getOrCreateEntity(UserEntity owner) {
-        return shoppingListRepository.findByOwner(owner)
-                .orElseGet(() -> shoppingListRepository.persist(new ShoppingListEntity(owner)));
+    private void addItem(ShoppingListEntity shoppingList, ShoppingListItemUiDTO item, UserEntity subject) {
+        boolean hasIngredient = item.getIngredient() != null;
+        boolean hasName = item.getName() != null && !item.getName().isBlank();
+        if (hasIngredient == hasName)
+            throw new InvalidShoppingListItemException("Exactly one of ingredient or name must be set");
+
+        if (hasIngredient) {
+            IngredientEntity ingredient = loadIngredient(item.getIngredient().getId(), subject);
+            shoppingList.addIngredientItem(ingredient, item.getAmount(), item.getUnit());
+        } else {
+            shoppingList.addFreeTextItem(item.getName(), item.getAmount(), item.getUnit());
+        }
+    }
+
+    private IngredientEntity loadIngredient(Long ingredientId, UserEntity subject) {
+        if (ingredientId == null)
+            throw new InvalidShoppingListItemException("The ingredient must have an ID, use the name for free text");
+
+        IngredientEntity ingredient = ingredientRepository.findById(ingredientId)
+                .orElseThrow(() -> new NotFoundException("Ingredient with ID " + ingredientId));
+        accessGuard.assertCanView(ingredient, subject);
+        return ingredient;
+    }
+
+    private ShoppingListItemEntity loadItem(Long itemId, UserEntity subject) {
+        return shoppingListRepository.findByOwner(subject)
+                .flatMap(shoppingList -> shoppingList.findItem(itemId))
+                .orElseThrow(() -> new NotFoundException("Shopping list item with ID " + itemId));
     }
 }

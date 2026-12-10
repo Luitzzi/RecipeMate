@@ -4,7 +4,6 @@ import {
   Cuisine,
   Diet,
   type IngredientUiDTO,
-  Language,
   type UserUiDTO,
 } from "#/generated/interface-api.ts";
 
@@ -102,9 +101,6 @@ export const CUISINES = keysOf<Cuisine>({
   [Cuisine.WEST_AFRICAN]: true,
   [Cuisine.OTHER]: true,
 });
-
-export const toApiLanguage = (i18nLanguage?: string): Language =>
-  i18nLanguage?.startsWith("en") ? Language.EN : Language.DE;
 
 export const toFormValues = (dto: UserUiDTO): PreferencesFormValues => ({
   diet: dto.diet,

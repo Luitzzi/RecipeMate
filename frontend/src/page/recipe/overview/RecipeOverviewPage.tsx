@@ -8,6 +8,7 @@ import { TitleDivider } from "#/common/components/SectionHeader.tsx";
 import { useFetch } from "#/common/hooks/useFetch.ts";
 import { tokens } from "#/theme/tokens.ts";
 
+import { AddToShoppingListButton } from "./AddToShoppingListButton.tsx";
 import { IngredientList } from "./IngredientList.tsx";
 import { RecipeFacts } from "./RecipeFacts.tsx";
 import { RecipeImageCarousel } from "./RecipeImageCarousel.tsx";
@@ -71,7 +72,10 @@ export const RecipeOverviewPage = () => {
       <RecipeFacts recipe={recipe} />
 
       <Flex vertical gap={tokens.gap.medium}>
-        <TitleDivider title={t("sections.ingredients")} />
+        <TitleDivider
+          title={t("sections.ingredients")}
+          extra={<AddToShoppingListButton ingredients={recipe.ingredients} />}
+        />
         <IngredientList ingredients={recipe.ingredients} />
       </Flex>
 

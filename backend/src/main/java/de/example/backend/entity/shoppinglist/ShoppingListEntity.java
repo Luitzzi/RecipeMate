@@ -1,7 +1,7 @@
 package de.example.backend.entity.shoppinglist;
 
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
-
 import de.example.backend.entity.recipe.Unit;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.annotation.Nullable;
@@ -15,6 +15,7 @@ import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 import java.util.function.BiConsumer;
 
 @Entity
@@ -22,7 +23,7 @@ import java.util.function.BiConsumer;
 @Getter
 @Setter
 @NoArgsConstructor
-public class ShoppingListEntity {
+public class ShoppingListEntity implements OwnedEntity {
     public static final String tableName = "shopping_list";
 
     @Id
@@ -48,39 +49,52 @@ public class ShoppingListEntity {
         return Collections.unmodifiableList(items);
     }
 
+    /**
+     * Adds the ingredient, or increases the amount if it is already on the list
+     * unchecked and with the same unit.
+     */
     public void addIngredientItem(IngredientEntity ingredient, @Nullable BigDecimal amount, @Nullable Unit unit) {
-        if (containsIngredient(ingredient))
-            throw new IllegalArgumentException("Ingredient " + ingredient.getId() + " is already part of the shopping list");
-
-        items.add(new ShoppingListItemEntity(this, ingredient, null, amount, unit));
-        reindex(items, ShoppingListItemEntity::setPosition);
+        addOrMerge(new ShoppingListItemEntity(this, ingredient, null, amount, unit));
     }
 
+    /**
+     * Like {@link #addIngredientItem}, the name is compared case-insensitive.
+     */
     public void addFreeTextItem(String name, @Nullable BigDecimal amount, @Nullable Unit unit) {
-        items.add(new ShoppingListItemEntity(this, null, name, amount, unit));
-        reindex(items, ShoppingListItemEntity::setPosition);
+        addOrMerge(new ShoppingListItemEntity(this, null, name.trim(), amount, unit));
     }
 
-    public void removeItem(Long itemId) {
-        boolean removed = items.removeIf(item -> item.getId().equals(itemId));
-        if (removed)
+    private void addOrMerge(ShoppingListItemEntity newItem) {
+        items.stream()
+                .filter(item -> item.canMerge(newItem))
+                .findFirst()
+                .ifPresentOrElse(
+                        item -> item.addAmount(newItem.getAmount()),
+                        () -> {
+                            items.add(newItem);
+                            reindex(items, ShoppingListItemEntity::setPosition);
+                        });
+    }
+
+    public Optional<ShoppingListItemEntity> findItem(Long itemId) {
+        return items.stream()
+                .filter(item -> itemId.equals(item.getId()))
+                .findFirst();
+    }
+
+    public void removeItem(ShoppingListItemEntity item) {
+        if (items.remove(item))
             reindex(items, ShoppingListItemEntity::setPosition);
     }
 
-    public void setItemChecked(Long itemId, boolean checked) {
-        getItem(itemId).setChecked(checked);
+    public void removeCheckedItems() {
+        if (items.removeIf(ShoppingListItemEntity::isChecked))
+            reindex(items, ShoppingListItemEntity::setPosition);
     }
 
-    private ShoppingListItemEntity getItem(Long itemId) {
-        return items.stream()
-                .filter(item -> item.getId().equals(itemId))
-                .findFirst()
-                .orElseThrow(() -> new IllegalArgumentException("Shopping list item " + itemId + " not found"));
-    }
-
-    private boolean containsIngredient(IngredientEntity ingredient) {
-        return items.stream()
-                .anyMatch(item -> ingredient.equals(item.getIngredient()));
+    @Override
+    public String getEntityName() {
+        return "Shopping list";
     }
 
     private <T> void reindex(List<T> list, BiConsumer<T, Integer> setPosition) {
