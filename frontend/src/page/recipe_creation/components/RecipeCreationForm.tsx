@@ -5,7 +5,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Radio,
   Select,
   Upload,
   type UploadFile,
@@ -15,7 +14,6 @@ import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
 import {
   CUISINE_OPTIONS,
-  DIET_OPTIONS,
   RECIPE_PROPERTY_OPTIONS,
 } from "#/common/enumOptions.ts";
 import { useImageUpload } from "#/common/hooks/useImageUpload.ts";
@@ -24,6 +22,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_AMOUNT,
 } from "#/common/imageUploadUtils.ts";
+import { DietSelect } from "#/page/recipe_creation/components/DietSelect.tsx";
 import { IngredientSelectionList } from "#/page/recipe_creation/components/IngredientSelectionList.tsx";
 import { StepsList } from "#/page/recipe_creation/components/StepsList.tsx";
 import {
@@ -155,26 +154,26 @@ export const RecipeCreationForm = () => {
           rules={[{ required: true, message: "Select a diet" }]}
           style={{ marginBottom: 0 }}
         >
-          <Radio.Group options={DIET_OPTIONS} />
+          <DietSelect />
         </Form.Item>
 
         <Flex gap={tokens.gap.small}>
           <Form.Item
             name={RECIPE_CREATION_FORM_FIELDS.cookTimeInMinutes}
             rules={[{ required: true, message: "Insert a cook time" }]}
-            style={{ marginBottom: 0 }}
+            style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
           >
             <InputNumber
               placeholder={"Cook time"}
               min={0}
-              style={{ width: tokens.width.numberField }}
+              style={{ width: "100%" }}
             />
           </Form.Item>
 
           <Form.Item
             name={RECIPE_CREATION_FORM_FIELDS.difficulty}
             rules={[{ required: true, message: "Select a difficulty" }]}
-            style={{ marginBottom: 0 }}
+            style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
           >
             <Select placeholder={"Difficulty"} options={DIFFICULTY_OPTIONS} />
           </Form.Item>
