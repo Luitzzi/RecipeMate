@@ -33,10 +33,8 @@ export const ShoppingListItem = ({
       align="center"
       gap={tokens.gap.small}
       style={{
-        minHeight: tokens.controlHeight.large,
-        paddingInlineStart: tokens.padding.small,
-        border: `${tokens.borderWidth}px solid ${tokens.color.border.default}`,
-        borderRadius: tokens.radius.large,
+        paddingInlineEnd: tokens.padding.medium,
+        borderBottom: `${tokens.borderWidth}px solid ${tokens.color.border.default}`,
       }}
     >
       <Checkbox
@@ -44,7 +42,13 @@ export const ShoppingListItem = ({
         onChange={({ target }) =>
           onUpdate({ ...item, checked: target.checked })
         }
-        style={{ flex: 1, minWidth: 0 }}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          minHeight: tokens.controlHeight.large,
+          paddingInlineStart: tokens.padding.medium,
+          paddingBlock: tokens.padding.medium,
+        }}
       >
         <Typography.Text
           delete={item.checked}
@@ -63,7 +67,7 @@ export const ShoppingListItem = ({
         {amount}
       </Button>
       <Button
-        type="text"
+        type="dashed"
         icon={<DeleteOutlined />}
         aria-label={t("delete", { name })}
         onClick={() => onRemove(item)}

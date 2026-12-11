@@ -37,7 +37,11 @@ const router = createBrowserRouter(
       <Route path={"/recipe-search"} element={<RecipeSearchPage />} />
       <Route path={"/recipe-creation"} element={<RecipeCreationPage />} />
       <Route path={"/meal-prepping"} element={<MealPreppingPage />} />
-      <Route path={"/shopping-list"} element={<ShoppingListPage />} />
+      <Route
+        path={"/shopping-list"}
+        element={<ShoppingListPage />}
+        handle={AI_CHAT_HANDLE.generic}
+      />
       <Route path={"/profile"} element={<ProfilePage />} />
 
       <Route path={"/test"} element={<TestPage />} />

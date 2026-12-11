@@ -51,22 +51,15 @@ export const ShoppingListSection = ({
     ));
 
   return (
-    <Card size="small">
-      <Flex vertical gap={tokens.gap.small}>
-        <TitleDivider title={title} level={5} />
-        {extra}
-        {groupByCategory
-          ? categories.map((category) => (
-              <Flex key={category.type} vertical gap={tokens.gap.small}>
-                <Typography.Text type="secondary">
-                  {category.label}
-                </Typography.Text>
-                {renderItems(category.items)}
-              </Flex>
-            ))
-          : renderItems(uncheckedItems)}
-        {renderItems(checkedItems)}
-      </Flex>
-    </Card>
+    <Flex vertical gap={tokens.gap.small}>
+      <div
+        style={{
+          border: `${tokens.borderWidth}px solid ${tokens.color.border.default}`,
+          borderRadius: tokens.radius.large,
+        }}
+      >
+        {renderItems(items)}
+      </div>
+    </Flex>
   );
 };

@@ -4,7 +4,9 @@ import {
   Checkbox,
   Empty,
   Flex,
+  FloatButton,
   Input,
+  Listy,
   Popconfirm,
   Result,
   Spin,
@@ -71,17 +73,9 @@ export const ShoppingListPage = () => {
 
   return (
     <Flex vertical gap={tokens.gap.medium}>
-      {/* Search Bar */}
-      <Flex gap={tokens.gap.small}>
-        <Input.Search size="large" placeholder="Artikel suchen..." />
-        <Button
-          type="primary"
-          size="large"
-          shape="square"
-          style={{ aspectRatio: "1/1" }}
-          icon={<Plus size={tokens.iconSize.medium} />}
-        ></Button>
-      </Flex>
+      <div>
+        <h2 style={{ margin: 0 }}>Einkaufsliste</h2>
+      </div>
 
       <AddItemBar adding={adding} onAdd={addItem} />
 

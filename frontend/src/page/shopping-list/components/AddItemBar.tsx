@@ -84,6 +84,13 @@ export const AddItemBar = ({ adding, onAdd }: AddItemBarProps) => {
             aria-label={t("add.placeholder")}
             // Otherwise Enter would replace the typed text by the first option
             defaultActiveFirstOption={false}
+            // The virtual list scrolls via JS, on touch devices the page would
+            // scroll instead of the dropdown. Downsides of the native scrolling:
+            // - Swiping on at the end of the list scrolls the page
+            //   (avoidable with `overscroll-behavior: contain`).
+            // - All matches are rendered. If typing gets slow, limit their number.
+            virtual={false}
+            size="large"
             showSearch={{
               filterOption: (input, option) =>
                 input.trim() !== "" &&
@@ -105,6 +112,7 @@ export const AddItemBar = ({ adding, onAdd }: AddItemBarProps) => {
           <Form.Item name="amount" style={{ marginBottom: 0 }}>
             <InputNumber
               min={0}
+              size="large"
               placeholder={t("add.amount")}
               aria-label={t("add.amount")}
               style={{ width: tokens.width.numberField }}
@@ -115,6 +123,7 @@ export const AddItemBar = ({ adding, onAdd }: AddItemBarProps) => {
             style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
           >
             <Select
+              size="large"
               allowClear
               options={unitOptions}
               placeholder={t("add.unit")}
@@ -126,6 +135,7 @@ export const AddItemBar = ({ adding, onAdd }: AddItemBarProps) => {
             htmlType="submit"
             icon={<PlusOutlined />}
             loading={adding}
+            size="large"
           >
             {t("add.submit")}
           </Button>
