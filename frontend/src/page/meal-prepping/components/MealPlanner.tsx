@@ -4,25 +4,18 @@ import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useApi } from "#/api/apiContext.ts";
-import { useFetch } from "#/common/hooks/useFetch.ts";
 import { useImageUrls } from "#/common/hooks/useImageUrls.ts";
-import { useMutation } from "#/common/hooks/useMutation.ts";
-import { useNotification } from "#/common/hooks/useNotification.tsx";
-import type {
-  MealPlanDayUiDTO,
-  RecipeUiDTO,
-} from "#/generated/interface-api.ts";
+import type { RecipeUiDTO } from "#/generated/interface-api.ts";
 import { AgendaDay } from "#/page/meal-prepping/components/AgendaDay.tsx";
 import { WeekSummaryBar } from "#/page/meal-prepping/components/WeekSummaryBar.tsx";
 import { useActiveDay } from "#/page/meal-prepping/hooks/useActiveDay.ts";
+import { useMealPlanDays } from "#/page/meal-prepping/hooks/useMealPlanDays.ts";
 import MealDrawer, {
   type PlannedRecipe,
 } from "#/page/meal-prepping/MealDrawer.tsx";
 import {
   formatWeekRange,
   startOfWeek,
-  toDateKey,
   weekNumber,
 } from "#/page/meal-prepping/utils/mealPlanDates.ts";
 import { WeekStrip } from "#/page/meal-prepping/WeekStrip.tsx";
@@ -34,25 +27,17 @@ const DAYS_SHOWN = 14;
 const END_SPACE = "60vh";
 
 type MealPlannerProps = {
-  /** First day shown, a Monday. Remount the component to change it. */
   weekStart: Dayjs;
-  /** Day scrolled to first. */
   initialDate: Dayjs;
   recipes: RecipeUiDTO[];
-  /** Called for dates outside of the shown weeks. */
   onLeaveRange: (date: Dayjs) => void;
 };
 
 /** Agenda of two weeks with the week strip on top and the week summary below. */
-export const MealPlanner = ({
-  weekStart,
-  initialDate,
-  recipes,
-  onLeaveRange,
-}: MealPlannerProps) => {
+export const MealPlanner = (props: MealPlannerProps) => {
+  const { weekStart, initialDate, recipes, onLeaveRange } = props;
+
   const { t, i18n } = useTranslation("mealPrepping");
-  const { mealPrepping } = useApi();
-  const notification = useNotification();
   const getImageUrl = useImageUrls();
   const screens = Grid.useBreakpoint();
   const mobile = !screens.md;
@@ -66,6 +51,7 @@ export const MealPlanner = ({
     () => Array.from({ length: DAYS_SHOWN }, (_, i) => weekStart.add(i, "day")),
     [weekStart],
   );
+
   const indexOf = (date: Dayjs) =>
     dates.findIndex((shown) => shown.isSame(date, "day"));
 
@@ -79,22 +65,7 @@ export const MealPlanner = ({
     startOfWeek(date).isSame(activeMonday, "day"),
   );
 
-  // --- Plan ---
-  const [fetchedDays, , loadError] = useFetch(
-    () =>
-      mealPrepping.getRange({
-        from: toDateKey(dates[0]),
-        to: toDateKey(dates[DAYS_SHOWN - 1]),
-      }),
-    [dates],
-  );
-  const [editedDays, setEditedDays] = useState<Map<string, MealPlanDayUiDTO>>(
-    new Map(),
-  );
-  const [saveDay] = useMutation(mealPrepping.save.bind(mealPrepping));
-
-  // Saving replaces a whole day, so days must not be editable before they are loaded
-  const loaded = fetchedDays !== undefined;
+  const { loaded, loadError, getDay, changeDay } = useMealPlanDays(dates);
 
   const recipesById = useMemo(
     () =>
@@ -103,33 +74,6 @@ export const MealPlanner = ({
       ),
     [recipes],
   );
-
-  const daysByDate = useMemo(() => {
-    const days = new Map(fetchedDays?.map((day) => [day.date, day]));
-    editedDays.forEach((day, date) => days.set(date, day));
-    return days;
-  }, [fetchedDays, editedDays]);
-
-  const getDay = (date: Dayjs): MealPlanDayUiDTO => {
-    const key = toDateKey(date);
-    return daysByDate.get(key) ?? { date: key, recipeIds: [] };
-  };
-
-  const setEditedDay = (day: MealPlanDayUiDTO) =>
-    setEditedDays((prev) => new Map(prev).set(day.date, day));
-
-  const changeDay = async (
-    previous: MealPlanDayUiDTO,
-    next: MealPlanDayUiDTO,
-  ) => {
-    setEditedDay(next);
-    try {
-      await saveDay(next.date, next);
-    } catch {
-      setEditedDay(previous);
-      notification.error({ title: t("saveFailed") });
-    }
-  };
 
   // --- Navigation ---
   useLayoutEffect(() => {
@@ -207,7 +151,6 @@ export const MealPlanner = ({
   };
 
   return (
-    // Negative margins let the header, lines and bar run edge to edge
     <div
       style={{
         marginInline: -gutter,
