@@ -43,9 +43,12 @@ public class RecipeService {
 
     private final AccessGuard accessGuard;
 
-    public List<RecipeUiDTO> getAll(UserEntity user) {
-        return recipeRepository.findAllByOwner(user).stream()
-                .map(recipe -> recipeMapper.toUiDTO(recipe))
+    /**
+     * Returns all own and public recipes.
+     */
+    public List<RecipeUiDTO> getAll(UserEntity subject) {
+        return recipeQueries.findAllViewable(subject).stream()
+                .map(recipeMapper::toUiDTO)
                 .toList();
     }
 

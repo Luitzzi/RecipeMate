@@ -36,6 +36,16 @@ public class RecipeQueries {
     private final QRecipeEntity ENTITY = QRecipeEntity.recipeEntity;
 
     /**
+     * Ordered from newest to oldest.
+     */
+    public List<RecipeEntity> findAllViewable(UserEntity subject) {
+        return queryFactory.selectFrom(ENTITY)
+                .where(OwnedEntity.viewableBy(ENTITY.owner, subject))
+                .orderBy(ENTITY.id.desc())
+                .fetch();
+    }
+
+    /**
      * Ordered from newest to oldest. The sort of the pageable is not applied.
      */
     public Page<RecipeEntity> findPageViewableMatchingFilter(RecipeFilterUiDTO filter, UserEntity subject,

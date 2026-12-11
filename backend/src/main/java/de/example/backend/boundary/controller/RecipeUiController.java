@@ -31,7 +31,7 @@ public class RecipeUiController {
     private final UserService userService;
 
     @GetMapping
-    @Operation(summary = "Get all recipes created by an user in a given language")
+    @Operation(summary = "Get all own and public recipes")
     public List<RecipeUiDTO> getAll() {
         UserEntity owner = userService.getCurrentUser();
         return recipeService.getAll(owner);

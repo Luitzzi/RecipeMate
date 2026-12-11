@@ -17,7 +17,6 @@ import org.springframework.stereotype.Service;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
@@ -33,6 +32,8 @@ public class MealPlanService {
     private final MealPlanDayRepository mealPlanDayRepository;
 
     private final RecipeRepository recipeRepository;
+
+    private final AccessGuard accessGuard;
 
     /**
      * Returns all planned days in the inclusive range. Days without a plan are not included.
@@ -72,7 +73,7 @@ public class MealPlanService {
      */
     @Transactional
     public MealPlanDayUiDTO save(MealPlanDayUiDTO dto, UserEntity owner) {
-        List<RecipeEntity> recipes = loadOwnedRecipes(dto.getRecipeIds(), owner);
+        List<RecipeEntity> recipes = loadViewableRecipes(dto.getRecipeIds(), owner);
 
         MealPlanDayEntity day = mealPlanDayRepository.findByOwnerAndDate(owner, dto.getDate())
                 .orElseGet(() -> {
@@ -103,15 +104,16 @@ public class MealPlanService {
     /**
      * Resolves the recipes in the given order. Duplicates are allowed.
      */
-    private List<RecipeEntity> loadOwnedRecipes(List<Long> recipeIds, UserEntity owner) {
+    private List<RecipeEntity> loadViewableRecipes(List<Long> recipeIds, UserEntity subject) {
         Map<Long, RecipeEntity> recipesById = recipeRepository.findAllById(recipeIds).stream()
                 .collect(Collectors.toMap(RecipeEntity::getId, Function.identity()));
 
         return recipeIds.stream()
                 .map(recipeId -> {
                     RecipeEntity recipe = recipesById.get(recipeId);
-                    if (recipe == null || !Objects.equals(recipe.getOwner().getId(), owner.getId()))
+                    if (recipe == null)
                         throw new InvalidMealPlanException("Recipe " + recipeId + " does not exist");
+                    accessGuard.assertCanView(recipe, subject);
                     return recipe;
                 })
                 .toList();
