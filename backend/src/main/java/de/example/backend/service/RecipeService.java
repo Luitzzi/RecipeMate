@@ -4,7 +4,7 @@ import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
-import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.folder.FolderEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;

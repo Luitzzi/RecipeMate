@@ -6,7 +6,7 @@ Access control is decided per entity and enforced in the service layer. Controll
 ```mermaid
 flowchart LR
     A["xService"] -- "assertCanView / assertCanModify" --> B["AccessGuard"]
-    B -- "canView / canModify" --> C["AccessControlledEntity"]
+    B -- "isAccessibleBy / isEditableBy" --> C["AccessControlledEntity"]
     C -. "default impl." .-> D["OwnedEntity"]
     B -- "no access" --> E["NoAccessException"]
     E -- "GlobalExceptionHandler" --> F["404 Not Found"]
@@ -14,21 +14,21 @@ flowchart LR
 
 ## Building blocks
 
-| Type                     | Location  | Role                                                                                       |
-|--------------------------|-----------|--------------------------------------------------------------------------------------------|
-| `AccessControlledEntity` | `entity`  | Contract: `canView(user)`, `canModify(user)`, `getEntityName()`. Pure rules, no exception  |
-| `OwnedEntity`            | `entity`  | Default rules for entities with an owner (see below)                                       |
-| `AccessGuard`            | `service` | Turns a failed rule into a `NoAccessException`. The only place that throws it for entities |
+| Type                     | Location       | Role                                                                                                |
+|--------------------------|----------------|-----------------------------------------------------------------------------------------------------|
+| `AccessControlledEntity` | `entity/authz` | Contract: `isAccessibleBy(user)`, `isEditableBy(user)`, `getEntityName()`. Pure rules, no exception |
+| `OwnedEntity`            | `entity/authz` | Default rules for entities with an owner (see below)                                                |
+| `AccessGuard`            | `service`      | Turns a failed rule into a `NoAccessException`. The only place that throws it for entities          |
 
 ### OwnedEntity
 
 An entity with a nullable `owner` (`RecipeEntity`, `FolderEntity`). The rules are default methods:
 
-| Owner        | `canView`        | `canModify` |
-|--------------|------------------|-------------|
-| the user     | yes              | yes         |
-| another user | no               | no          |
-| `null`       | yes (**public**) | no          |
+| Owner        | `isAccessibleBy` | `isEditableBy` |
+|--------------|------------------|----------------|
+| the user     | yes              | yes            |
+| another user | no               | no             |
+| `null`       | yes (**public**) | no             |
 
 - `owner == null` means public, read-only data. This exists **only for seeded standing data** and is created exclusively
   via `RecipeService.createPublic()`. All other create methods require an owner, so a missing owner can never publish an
@@ -53,19 +53,19 @@ assertCanModify(folder, subject);
 ```
 
 - Call the guard in the **service**, directly after loading the entity and **before** reading or changing anything.
-- Use `canModify` for every write, including add/remove of relations. If a second entity is only referenced (e.g. a
-  recipe added to a folder), `canView` on it is enough.
-- Never call `canView` / `canModify` in a service to branch on the result. If the user should not see the entity, throw.
+- Use `isEditableBy` for every write, including add/remove of relations. If a second entity is only referenced (e.g. a
+  recipe added to a folder), `isAccessibleBy` on it is enough.
+- Never call `isAccessibleBy` / `isEditableBy` in a service to branch on the result. If the user should not see the entity, throw.
 
 ### Dependent entities
 
 An entity that only exists as part of another one (e.g. `ImageEntity` of a recipe or folder) has no access rules of its
 own. It implements `AccessControlledEntity` directly and **delegates to its parent**:
 
-| Parent                   | `canView` / `canModify`                           |
-|--------------------------|---------------------------------------------------|
-| recipe or folder set     | `parent.canView(user)` / `parent.canModify(user)` |
-| none (status `RESERVED`) | only the uploader                                 |
+| Parent                   | `isAccessibleBy` / `isEditableBy`                           |
+|--------------------------|-------------------------------------------------------------|
+| recipe or folder set     | `parent.isAccessibleBy(user)` / `parent.isEditableBy(user)` |
+| none (status `RESERVED`) | only the uploader                                           |
 
 - The parent sets the back reference when the child is attached (`RecipeEntity#activateImage`, `FolderEntity#setImage`).
   The back reference has no public setter.
@@ -73,7 +73,7 @@ own. It implements `AccessControlledEntity` directly and **delegates to its pare
   otherwise the foreign key blocks the delete.
 - Effect: whatever changes the parent's rules (public, sharing) applies to its images without further code. Never copy
   the parent's visibility into the child.
-- `ImageStorageService#loadImages` (attach new images) is a query on the uploader and therefore the query form of the
+- `ImageStorageService#loadReservedImages` (attach new images) is a query on the uploader and therefore the query form of the
   rule for **unattached** images.
 
 ## Lists and queries
@@ -87,24 +87,24 @@ in the query instead:
   list endpoint.
 
 !!! warning
-`OwnedEntity.canView` (one loaded entity) and `OwnedEntity.viewableBy` (query) express the same rule twice. They stand
+`OwnedEntity.isAccessibleBy` (one loaded entity) and `OwnedEntity.viewableBy` (query) express the same rule twice. They stand
 next to each other in the interface, change both together. `OwnedEntityVisibilityTest` fails if they differ: for several
-users it compares the recipes the query finds with the recipes `canView` allows. A new form of the rule (e.g. sharing)
+users it compares the recipes the query finds with the recipes `isAccessibleBy` allows. A new form of the rule (e.g. sharing)
 needs the same test.
 
 ## Sharing (outlook)
 
-Sharing recipes and folders with other users is not implemented. It fits the current structure, because `canView` /
-`canModify` are the only extension points and `AccessGuard` does not change:
+Sharing recipes and folders with other users is not implemented. It fits the current structure, because `isAccessibleBy` /
+`isEditableBy` are the only extension points and `AccessGuard` does not change:
 
 - Grants are stored in a table (resource, user, permission `VIEW` / `EDIT`), nothing is public. `owner` stays the
   creator.
 - The shareable entities hold their grants (`@OneToMany`) and extend the rule: `isOwner(user) || hasGrant(user, VIEW)`.
   A shared base type (e.g. `SharedEntity extends OwnedEntity`) keeps the rule in one place.
-- The predicate gets the same extension (`exists` subquery on the grants). Keep it next to `canView` like
+- The predicate gets the same extension (`exists` subquery on the grants). Keep it next to `isAccessibleBy` like
   `OwnedEntity.viewableBy` and extend `OwnedEntityVisibilityTest` with shared recipes.
 - Dependent entities (images) follow automatically.
-- Do not check grants inside `AccessGuard` through a repository. Then `entity.canView` alone is no longer the truth and
+- Do not check grants inside `AccessGuard` through a repository. Then `entity.isAccessibleBy` alone is no longer the truth and
   the predicate drift gets worse.
 
 ## Tests

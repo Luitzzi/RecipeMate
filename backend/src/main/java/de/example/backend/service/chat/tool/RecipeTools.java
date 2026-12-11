@@ -3,13 +3,10 @@ package de.example.backend.service.chat.tool;
 import java.util.Set;
 import java.util.stream.Collectors;
 
-import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.ai.chat.model.ChatResponse;
 import org.springframework.ai.converter.BeanOutputConverter;
 import org.springframework.ai.tool.annotation.*;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Component;
 
 import tools.jackson.databind.json.JsonMapper;
@@ -21,10 +18,12 @@ import de.example.backend.service.UserService;
 import de.example.backend.service.chat.ChatResponseUtils;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 @Component
+@RequiredArgsConstructor
 public class RecipeTools {
 
     static final BeanOutputConverter<RecipeValidationAiDTO> VALIDATION_CONVERTER = new BeanOutputConverter<>(
@@ -36,27 +35,6 @@ public class RecipeTools {
 
     private final RecipeService recipeService;
     private final UserService userService;
-
-    public RecipeTools(
-            ChatClient.Builder validatorBuilder,
-            @Value("classpath:prompts/recipe-validator.md") Resource validatorSystemPrompt,
-            Validator validator,
-            JsonMapper jsonMapper,
-            RecipeService recipeService,
-            UserService userService) {
-
-        this.validatorChatClient = validatorBuilder
-                .defaultSystem(validatorSystemPrompt)
-                // Native structured output, the response text is guaranteed to match the schema
-                .defaultOptions(AnthropicChatOptions.builder()
-                        .outputSchema(VALIDATION_CONVERTER.getJsonSchema()))
-                .build();
-
-        this.validator = validator;
-        this.jsonMapper = jsonMapper;
-        this.recipeService = recipeService;
-        this.userService = userService;
-    }
 
     @Tool(name = "create-recipe", description = "Creates a recipe based on the given input, and returns the ID of the created recipe.")
     public Long createRecipe(RecipeAiDTO recipe) {
@@ -86,8 +64,7 @@ public class RecipeTools {
         }
 
         // * Create the recipe in the database
-        Long recipeId = recipeService.createFromAi(recipe, userService.getCurrentUser());
-        return recipeId;
+        return recipeService.createFromAi(recipe, userService.getCurrentUser());
     }
 
     @Tool(name = "get-recipe", description = "Retrieves a recipe by its ID.")

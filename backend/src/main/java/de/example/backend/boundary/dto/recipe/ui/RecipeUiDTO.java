@@ -23,8 +23,5 @@ public class RecipeUiDTO extends RecipeDTO {
     // Note: The order of the list defines the position
     @NotNull
     private List<@Valid @NotNull RecipeIngredientUiDTO> ingredients = new ArrayList<>();
-
-    // Note: The order of the list defines the position
-    @NotNull
-    private List<@NotBlank String> imageKeys = new ArrayList<>();
+    
 }

@@ -30,6 +30,12 @@ run = "npm run dev"
 description = "Start DB, backend and frontend"
 depends = ["dev:backend", "dev:frontend"]
 
+[tasks.test]
+description = "Run the backend tests (starts the docker containers first)"
+dir = "{{config_root}}/backend"
+run = "./mvnw test"
+depends = ["dev:db"]
+
 [tasks.ts-gen]
 description = "Generate TS interfaces from *UiDTO backend classes"
 dir = "{{config_root}}/backend"
