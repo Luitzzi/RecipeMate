@@ -23,13 +23,14 @@ import java.util.List;
 public class MealPrepUiController {
 
     private final MealPlanService mealPlanService;
+    private final UserService userService;
 
     @GetMapping
     @Operation(summary = "Get all planned days of an user in an inclusive date range")
     public List<MealPlanDayUiDTO> getRange(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return mealPlanService.getRange(owner, from, to);
     }
 
@@ -38,7 +39,7 @@ public class MealPrepUiController {
     public List<MealPlanDayPreviewUiDTO> getPreview(
             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(defaultValue = "5") int days) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return mealPlanService.getPreview(owner, from, days);
     }
 
@@ -50,7 +51,7 @@ public class MealPrepUiController {
         if (!date.equals(mealPlanDayUiDTO.getDate()))
             throw new InvalidMealPlanException("Path date " + date + " does not match body date " + mealPlanDayUiDTO.getDate());
 
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return mealPlanService.save(mealPlanDayUiDTO, owner);
     }
 }
