@@ -1,6 +1,16 @@
 import { SearchOutlined, ThunderboltOutlined } from "@ant-design/icons";
-import { App, Button, Divider, Empty, Flex, Input, Menu, Popover } from "antd";
-import { type ReactNode, useState } from "react";
+import {
+  App,
+  Button,
+  Divider,
+  Empty,
+  Flex,
+  Input,
+  type InputRef,
+  Menu,
+  Popover,
+} from "antd";
+import { type ReactNode, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import type { RecipeUiDTO } from "#/generated/interface-api.ts";
@@ -27,6 +37,7 @@ export const RecipePickerPopover = ({
   const { message } = App.useApp();
   const [open, setOpen] = useState(false);
   const [search, setSearch] = useState("");
+  const searchRef = useRef<InputRef>(null);
 
   const normalizedSearch = search.trim().toLowerCase();
   const matches = recipes.filter((recipe) =>
@@ -53,7 +64,7 @@ export const RecipePickerPopover = ({
   const content = (
     <Flex vertical gap={tokens.gap.small} style={{ width: POPOVER_WIDTH }}>
       <Input
-        autoFocus
+        ref={searchRef}
         allowClear
         prefix={<SearchOutlined />}
         placeholder={t("searchPlaceholder")}
@@ -97,6 +108,10 @@ export const RecipePickerPopover = ({
       trigger="click"
       open={open}
       onOpenChange={setOpen}
+      // Not autoFocus: it scrolls the page to the not yet positioned popover
+      afterOpenChange={(opened) =>
+        opened && searchRef.current?.focus({ preventScroll: true })
+      }
       placement="bottom"
       arrow={false}
     >

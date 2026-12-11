@@ -2,7 +2,7 @@
 
 ## Goal
 Let the user plan which of their recipes they cook on which day of the week. This includes:
-- A week view with one card per day
+- A scrollable agenda of two weeks, grouped by day
 - Adding one or multiple existing recipes to a day, by search or randomly
 - Marking the days on which the user goes shopping
 
@@ -13,7 +13,7 @@ The plan is saved per user, so it is available on every device.
 ![](../../assets/images/ui-drafts/meal-prepping-ui.png){ width="150" }
 
 ## Features
-- [x] Week view (Monday – Sunday) with navigation to the previous / next week and back to today
+- [x] Agenda (two weeks, Monday – Sunday) with week strip and navigation to the previous / next week and back to today
 - [x] Highlighting today
 - [x] Summary of the week: planned meals and shopping trips
 - [x] Adding a recipe to a day via a searchable recipe list
