@@ -3,6 +3,7 @@ import { Carrot, Drumstick, Fish, type LucideIcon, Vegan } from "lucide-react";
 
 import { DIET_OPTIONS } from "#/common/enumOptions.ts";
 import { Diet } from "#/generated/interface-api.ts";
+import { isStricterDiet } from "#/page/recipe_creation/utils/dietUtils.ts";
 import { tokens } from "#/theme/tokens.ts";
 
 const DIET_ICONS: Record<Diet, LucideIcon> = {
@@ -24,21 +25,36 @@ export type DietSelectProps = {
   id?: string;
   value?: Diet;
   onChange?: (diet: Diet) => void;
+  requiredDiet?: Diet;
+  onChoose?: (diet: Diet) => void;
 };
 
-/** Single choice of a diet as equally wide boxes with an icon above the name. */
-export const DietSelect = ({ id, value, onChange }: DietSelectProps) => {
+export const DietSelect = ({
+  id,
+  value,
+  onChange,
+  requiredDiet,
+  onChoose,
+}: DietSelectProps) => {
   return (
     <Flex id={id} role={"group"} gap={tokens.gap.small}>
       {DIET_OPTIONS.map((option) => {
         const Icon = DIET_ICONS[option.value];
         const selected = option.value === value;
-        const dietColor = DIET_COLORS[option.value];
+        const disabled =
+          !!requiredDiet && isStricterDiet(option.value, requiredDiet);
+        const dietColor = disabled
+          ? tokens.color.text.disabled
+          : DIET_COLORS[option.value];
         return (
           <Button
             key={option.value}
             aria-pressed={selected}
-            onClick={() => onChange?.(option.value)}
+            disabled={disabled}
+            onClick={() => {
+              onChoose?.(option.value);
+              onChange?.(option.value);
+            }}
             style={{
               flex: 1,
               minWidth: 0,

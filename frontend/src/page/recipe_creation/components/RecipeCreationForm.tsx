@@ -25,6 +25,7 @@ import {
 import { DietSelect } from "#/page/recipe_creation/components/DietSelect.tsx";
 import { IngredientSelectionList } from "#/page/recipe_creation/components/IngredientSelectionList.tsx";
 import { StepsList } from "#/page/recipe_creation/components/StepsList.tsx";
+import { useDietSelection } from "#/page/recipe_creation/hooks/useDietSelection.ts";
 import {
   CATEGORY_VALUES_FIELDS,
   RECIPE_CREATION_FORM_FIELDS,
@@ -36,12 +37,14 @@ import {
 } from "#/page/recipe_creation/utils/recipeMapper.ts";
 import { tokens } from "#/theme/tokens.ts";
 import { useNavigate } from "react-router";
+import { Diet } from "#/generated/interface-api.ts";
 
 export const RecipeCreationForm = () => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
   const { ingredient, recipe } = useApi();
   const notify = useNotification();
   const navigate = useNavigate();
+  const { requiredDiet, chooseDiet } = useDietSelection(form);
 
   const images: UploadFile[] =
     Form.useWatch(RECIPE_CREATION_FORM_FIELDS.images, form) ?? [];
@@ -70,7 +73,7 @@ export const RecipeCreationForm = () => {
           images: [],
           ingredients: [],
           steps: [],
-          categories: { cuisine: [], properties: [] },
+          categories: { diet: Diet.VEGAN, cuisine: [], properties: [] },
         } satisfies RecipeCreationFormValues
       }
       onFinish={saveRecipe}
@@ -154,7 +157,7 @@ export const RecipeCreationForm = () => {
           rules={[{ required: true, message: "Select a diet" }]}
           style={{ marginBottom: 0 }}
         >
-          <DietSelect />
+          <DietSelect requiredDiet={requiredDiet} onChoose={chooseDiet} />
         </Form.Item>
 
         <Flex gap={tokens.gap.small}>
