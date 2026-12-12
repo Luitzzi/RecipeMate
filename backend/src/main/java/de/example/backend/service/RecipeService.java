@@ -82,11 +82,7 @@ public class RecipeService {
                     return recipeMapper.toAiDTO(recipe);
                 });
     }
-
-    /**
-     * Random public recipe (owner = null), empty if there is none.
-     */
-    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    
     public Optional<RecipeUiDTO> getRandomPublic() {
         return recipeQueries.findRandomPublic().map(recipeMapper::toUiDTO);
     }
