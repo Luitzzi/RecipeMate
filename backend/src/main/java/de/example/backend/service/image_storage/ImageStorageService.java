@@ -9,9 +9,9 @@ import de.example.backend.service.InlineImage;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.ListUtils;
 import org.apache.commons.collections4.SetUtils;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -33,6 +33,7 @@ import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignReques
 import java.net.URL;
 import java.time.Duration;
 import java.time.Instant;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
@@ -164,7 +165,32 @@ public class ImageStorageService {
         ImageEntity image = imageRepository.findByKey(key)
                 .orElseThrow(() -> new NotFoundException("Image " + key));
         accessGuard.assertCanView(image, user);
+        return new ImageUrlUiDTO(key, presignDownloadUrl(key));
+    }
 
+    /**
+     * Creates the download urls of many images with one query.
+     * Presigning itself runs locally without a request to the storage.
+     *
+     * @return Presigned download urls by key
+     * @throws NotFoundException If an image does not exist
+     * @throws de.example.backend.service.exception.NoAccessException If the user cannot view an image
+     */
+    public Map<String, String> createDownloadUrls(Collection<String> keys, UserEntity user) {
+        if (keys.isEmpty())
+            return Map.of();
+
+        Set<ImageEntity> images = imageRepository.findAllByKeyIn(keys);
+        if (images.size() != new HashSet<>(keys).size())
+            throw new NotFoundException("Images " + keys);
+        images.forEach(image -> accessGuard.assertCanView(image, user));
+
+        return images.stream()
+                .map(ImageEntity::getKey)
+                .collect(Collectors.toMap(Function.identity(), this::presignDownloadUrl));
+    }
+
+    private String presignDownloadUrl(String key) {
         GetObjectPresignRequest getRequest = GetObjectPresignRequest.builder()
                 .signatureDuration(DOWNLOAD_TTL)
                 .getObjectRequest(request -> request
@@ -172,7 +198,7 @@ public class ImageStorageService {
                         .key(key))
                 .build();
         URL presignedDownloadURL = presigner.presignGetObject(getRequest).url();
-        return new ImageUrlUiDTO(key, presignedDownloadURL.toString());
+        return presignedDownloadURL.toString();
     }
 
     /**

@@ -1,0 +1,34 @@
+{
+  "sections": {
+    "recent": "Zuletzt hinzugefügt"
+  },
+  "recipeCount_one": "{{count}} Rezept",
+  "recipeCount_other": "{{count}} Rezepte",
+  "empty": "Noch keine Rezepte",
+  "loadError": {
+    "title": "Rezepte konnten nicht geladen werden",
+    "subTitle": "Bitte versuche es später erneut."
+  },
+  "loadMoreError": "Weitere Rezepte konnten nicht geladen werden",
+  "retry": "Erneut versuchen",
+  "hero": {
+    "greeting": {
+      "morning": "Guten Morgen",
+      "day": "Guten Tag",
+      "evening": "Guten Abend"
+    },
+    "title": "Was kochst du heute?",
+    "searchPlaceholder": "Rezepte, Zutaten oder Küchen suchen …"
+  },
+  "filters": {
+    "quick": "Unter 30 Min",
+    "vegetarian": "Vegetarisch",
+    "mealPrep": "Meal-Prep-tauglich",
+    "lowCarb": "Low Carb"
+  },
+  "assistant": {
+    "title": "Koch-Assistent",
+    "description": "Sag mir, was im Kühlschrank ist – ich schlage passende Rezepte vor und plane sie direkt in deine Woche ein.",
+    "action": "Assistent fragen"
+  }
+}

@@ -15,6 +15,10 @@ import java.util.Set;
 public interface ImageRepository extends JpaRepository<ImageEntity, Long>, PersistFragment<ImageEntity> {
     Optional<ImageEntity> findByKey(String key);
 
+    Set<ImageEntity> findAllByKeyIn(Collection<String> keys);
+
+    Set<ImageEntity> findAllByKeyInAndCreatedBy(Collection<String> keys, UserEntity createdBy);
+
     Set<ImageEntity> findAllByKeyInAndCreatedByAndStatus(
             Collection<String> keys, UserEntity createdBy,
             ImageEntity.ImageUploadStatus status);
