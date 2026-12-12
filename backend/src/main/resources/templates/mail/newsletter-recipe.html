@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+    <body style="font-family: Arial, sans-serif;">
+        <h1>Dein Rezept der Woche</h1>
+        <h2 th:text="${title}">Titel</h2>
+        <p th:text="${description}">Beschreibung</p>
+        <p>
+            Kochzeit: <span th:text="${cookTimeInMinutes}">30</span> Minuten ·
+            Schwierigkeit: <span th:text="${difficulty}">2</span> von 4
+        </p>
+    </body>
+</html>

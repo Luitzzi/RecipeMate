@@ -66,6 +66,12 @@ public class UserEntity {
     @Enumerated(EnumType.STRING)
     private CookingSkill cookingSkill;
 
+    /**
+     * If true, the user receives the weekly newsletter with a random recipe.
+     */
+    @Column(nullable = false)
+    private boolean newsletterEnabled = false;
+
     @Setter(AccessLevel.NONE)
     @ElementCollection
     @CollectionTable(

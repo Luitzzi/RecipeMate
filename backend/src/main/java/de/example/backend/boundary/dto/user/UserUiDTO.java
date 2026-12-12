@@ -31,6 +31,9 @@ public class UserUiDTO {
     private CookingSkill cookingSkill;
 
     @NotNull
+    private Boolean newsletterEnabled;
+
+    @NotNull
     private List<Cuisine> preferredCuisines = new ArrayList<>();
 
     @NotNull
