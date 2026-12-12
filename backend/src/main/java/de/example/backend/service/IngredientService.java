@@ -3,7 +3,9 @@ package de.example.backend.service;
 import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
 import de.example.backend.entity.ingredient.IngredientType;
 import de.example.backend.entity.Language;
+import de.example.backend.entity.ingredient.Allergen;
 import de.example.backend.entity.ingredient.IngredientEntity;
+import de.example.backend.entity.recipe.Diet;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.IngredientRepository;
 import de.example.backend.repository.query.IngredientQueries;
@@ -14,9 +16,12 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.Comparator;
+import java.util.EnumSet;
 import java.util.List;
+import java.util.Set;
 
 @Slf4j
 @Service
@@ -60,7 +65,7 @@ public class IngredientService {
     }
 
     public int importStandingDataIngredients(Resource ingredientsCsv) {
-        List<IngredientEntity> ingredients = StandingDataCsvReader.readRows(ingredientsCsv, 3).stream()
+        List<IngredientEntity> ingredients = StandingDataCsvReader.readRows(ingredientsCsv, 5).stream()
                 .map(this::toStandingDataIngredient)
                 .toList();
         createAll(ingredients);
@@ -72,6 +77,18 @@ public class IngredientService {
         ingredient.putTranslation(Language.EN, columns[0]);
         ingredient.putTranslation(Language.DE, columns[1]);
         ingredient.setType(IngredientType.valueOf(columns[2]));
+        ingredient.setDietInfo(Diet.valueOf(columns[3]));
+        ingredient.setAllergens(toAllergens(columns[4]));
         return ingredient;
+    }
+
+    /**
+     * @param allergens Allergen names separated by semicolons, blank if there are none
+     */
+    private Set<Allergen> toAllergens(String allergens) {
+        Set<Allergen> result = EnumSet.noneOf(Allergen.class);
+        if (!allergens.isBlank())
+            Arrays.stream(allergens.split(";")).map(Allergen::valueOf).forEach(result::add);
+        return result;
     }
 }

@@ -77,11 +77,22 @@ export const IngredientSelectionList = ({
         {(fields, { add, remove }) => (
           <Flex vertical gap={tokens.gap.small}>
             {fields.map(({ key, name }) => (
-              <Flex key={key} gap={tokens.gap.small} align={"start"}>
+              // Wraps on narrow screens, so the ingredient gets the full width
+              <Flex
+                key={key}
+                wrap
+                gap={tokens.gap.small}
+                align={"start"}
+                style={{ border: tokens.border, padding: tokens.padding.small }}
+              >
                 <Form.Item
                   name={[name, INGREDIENT_VALUES_FIELDS.ingredient]}
                   rules={[{ required: true, message: "Select an ingredient" }]}
-                  style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
+                  style={{
+                    flex: `999 1 ${tokens.width.selectField * 2}px`,
+                    minWidth: 0,
+                    marginBottom: 0,
+                  }}
                   getValueProps={(ingredient?: IngredientUiDTO) => ({
                     value:
                       ingredient !== undefined && ingredient.name
@@ -104,33 +115,38 @@ export const IngredientSelectionList = ({
                     loading={ingredientsLoading}
                   />
                 </Form.Item>
-                <Form.Item
-                  name={[name, INGREDIENT_VALUES_FIELDS.amount]}
-                  style={{ marginBottom: 0 }}
-                >
-                  <InputNumber
-                    placeholder={"Amount"}
-                    min={0}
-                    style={{ width: tokens.width.numberField }}
-                  />
-                </Form.Item>
-                <Form.Item
-                  name={[name, INGREDIENT_VALUES_FIELDS.unit]}
-                  rules={[{ required: true, message: "Select a unit" }]}
-                  style={{ marginBottom: 0 }}
-                >
-                  <Select
-                    placeholder={"Unit"}
-                    options={UNIT_OPTIONS}
-                    style={{ width: tokens.width.selectField }}
-                  />
-                </Form.Item>
+                <Flex flex={"1 0 auto"} gap={tokens.gap.small} align={"start"}>
+                  <Form.Item
+                    name={[name, INGREDIENT_VALUES_FIELDS.amount]}
+                    style={{ marginBottom: 0 }}
+                  >
+                    <InputNumber
+                      placeholder={"Amount"}
+                      min={0}
+                      style={{ width: tokens.width.numberField }}
+                    />
+                  </Form.Item>
+                  <Form.Item
+                    name={[name, INGREDIENT_VALUES_FIELDS.unit]}
+                    rules={[{ required: true, message: "Select a unit" }]}
+                    style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
+                  >
+                    <Select
+                      placeholder={"Unit"}
+                      options={UNIT_OPTIONS}
+                      style={{
+                        width: "100%",
+                        minWidth: tokens.width.selectField,
+                      }}
+                    />
+                  </Form.Item>
 
-                <Button
-                  type="text"
-                  icon={<DeleteOutlined />}
-                  onClick={() => remove(name)}
-                />
+                  <Button
+                    type="text"
+                    icon={<DeleteOutlined />}
+                    onClick={() => remove(name)}
+                  />
+                </Flex>
               </Flex>
             ))}
             <Button
