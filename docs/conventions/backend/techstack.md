@@ -9,7 +9,7 @@ Java 21 · Spring Boot 4 (Web MVC, Data JPA, Validation, Security) · Maven · P
 | **Spring Security**             | OAuth2 resource server, validates the Keycloak JWT                                  |
 | **Spring AI (Anthropic)**       | Chat assistant "Mate", prompts in `resources/prompts`                               |
 | **AWS SDK S3**                  | Images in Garage via presigned URLs                                                 |
-| **springdoc**                   | [Swagger UI](http://localhost:8080/swagger-ui.html)                                 |
+| **springdoc**                   | [Swagger UI](http://localhost:8080/swagger-ui.html), "Authorize" logs in at Keycloak (client `recipemate-swagger`) |
 | **Lombok, MapStruct**           | Boilerplate reduction, see [conventions](bce-pattern-and-data-flow.md)              |
 | **typescript-generator**        | Generates `frontend/src/generated/interface-api.ts` from `*UiDTO` / `*UiController` |
 
