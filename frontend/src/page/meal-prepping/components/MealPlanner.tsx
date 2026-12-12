@@ -5,11 +5,11 @@ import { useLayoutEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useImageUrls } from "#/common/hooks/useImageUrls.ts";
-import type { RecipeUiDTO } from "#/generated/interface-api.ts";
 import { AgendaDay } from "#/page/meal-prepping/components/AgendaDay.tsx";
 import { WeekSummaryBar } from "#/page/meal-prepping/components/WeekSummaryBar.tsx";
 import { useActiveDay } from "#/page/meal-prepping/hooks/useActiveDay.ts";
 import { useMealPlanDays } from "#/page/meal-prepping/hooks/useMealPlanDays.ts";
+import { usePlannedRecipes } from "#/page/meal-prepping/hooks/usePlannedRecipes.ts";
 import MealDrawer, {
   type PlannedRecipe,
 } from "#/page/meal-prepping/MealDrawer.tsx";
@@ -29,13 +29,12 @@ const END_SPACE = "60vh";
 type MealPlannerProps = {
   weekStart: Dayjs;
   initialDate: Dayjs;
-  recipes: RecipeUiDTO[];
   onLeaveRange: (date: Dayjs) => void;
 };
 
 /** Agenda of two weeks with the week strip on top and the week summary below. */
 export const MealPlanner = (props: MealPlannerProps) => {
-  const { weekStart, initialDate, recipes, onLeaveRange } = props;
+  const { weekStart, initialDate, onLeaveRange } = props;
 
   const { t, i18n } = useTranslation("mealPrepping");
   const getImageUrl = useImageUrls();
@@ -67,12 +66,8 @@ export const MealPlanner = (props: MealPlannerProps) => {
 
   const { loaded, loadError, getDay, changeDay } = useMealPlanDays(dates);
 
-  const recipesById = useMemo(
-    () =>
-      new Map<number, RecipeUiDTO>(
-        recipes.map((recipe) => [recipe.id as number, recipe]),
-      ),
-    [recipes],
+  const { recipesById, addRecipe } = usePlannedRecipes(
+    dates.flatMap((date) => getDay(date).recipeIds),
   );
 
   // --- Navigation ---
@@ -131,7 +126,7 @@ export const MealPlanner = (props: MealPlannerProps) => {
               ref={dayRef(index)}
               date={date}
               day={day}
-              recipes={recipes}
+              onPickRecipe={addRecipe}
               recipesById={recipesById}
               getImageUrl={getImageUrl}
               gutter={gutter}

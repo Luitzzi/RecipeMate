@@ -12,6 +12,7 @@ public/
 
 # Environment
 .env
+.env.prod
 compose.override.yaml
 
 # Tooling

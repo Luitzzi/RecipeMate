@@ -20,7 +20,6 @@ type AgendaDayProps = {
   ref: Ref<HTMLElement>;
   date: Dayjs;
   day: MealPlanDayUiDTO;
-  recipes: RecipeUiDTO[];
   recipesById: Map<number, RecipeUiDTO>;
   getImageUrl: (imageKey?: string) => string | undefined;
   /** Page inner padding, to let backgrounds and lines run edge to edge. */
@@ -28,6 +27,7 @@ type AgendaDayProps = {
   /** Height of the sticky page header, the date sticks below it. */
   headerHeight: number;
   onChange: (day: MealPlanDayUiDTO) => void;
+  onPickRecipe: (recipe: RecipeUiDTO) => void;
 };
 
 /** One day of the agenda: date on the left, planned recipes on the right. */
@@ -35,12 +35,12 @@ export const AgendaDay = ({
   ref,
   date,
   day,
-  recipes,
   recipesById,
   getImageUrl,
   gutter,
   headerHeight,
   onChange,
+  onPickRecipe,
 }: AgendaDayProps) => {
   const { t, i18n } = useTranslation("mealPrepping");
 
@@ -48,11 +48,13 @@ export const AgendaDay = ({
   const isEmpty = day.recipeIds.length === 0;
   const border = tokens.border;
 
-  const addRecipe = (recipe: RecipeUiDTO) =>
+  const addRecipe = (recipe: RecipeUiDTO) => {
+    onPickRecipe(recipe);
     onChange({
       ...day,
       recipeIds: [...day.recipeIds, recipe.id as number],
     });
+  };
 
   const removeRecipe = (index: number) =>
     onChange({
@@ -146,7 +148,7 @@ export const AgendaDay = ({
             );
           })}
 
-          <RecipePickerPopover recipes={recipes} onPick={addRecipe}>
+          <RecipePickerPopover onPick={addRecipe}>
             {isEmpty ? (
               <Button
                 type="dashed"
