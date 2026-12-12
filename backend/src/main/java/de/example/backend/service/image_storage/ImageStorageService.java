@@ -5,6 +5,7 @@ import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.ImageRepository;
 import de.example.backend.service.AccessGuard;
+import de.example.backend.service.InlineImage;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import lombok.RequiredArgsConstructor;
@@ -15,9 +16,12 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import software.amazon.awssdk.core.ResponseBytes;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectsResponse;
+import software.amazon.awssdk.services.s3.model.GetObjectResponse;
 import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 import software.amazon.awssdk.services.s3.model.ObjectIdentifier;
 import software.amazon.awssdk.services.s3.model.S3Error;
@@ -195,6 +199,23 @@ public class ImageStorageService {
                 .build();
         URL presignedDownloadURL = presigner.presignGetObject(getRequest).url();
         return presignedDownloadURL.toString();
+    }
+
+    /**
+     * Loads the image of a public recipe, e.g. to embed it in the newsletter mail.
+     * There is no logged-in user, so images of other recipes are treated as not existing.
+     */
+    @Transactional(readOnly = true)
+    public InlineImage loadPublicImage(String key) {
+        ImageEntity image = imageRepository.findByKey(key)
+                .orElseThrow(() -> new NotFoundException("Image " + key));
+        if (image.getRecipe() == null || !image.getRecipe().isPublic())
+            throw new NotFoundException("Public image " + key);
+
+        ResponseBytes<GetObjectResponse> object = s3Client.getObjectAsBytes(request -> request
+                .bucket(bucketName)
+                .key(key));
+        return new InlineImage(object.asByteArray(), object.response().contentType());
     }
 
     private static String createKey(UserEntity user) {

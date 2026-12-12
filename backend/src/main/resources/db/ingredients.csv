@@ -1,654 +1,654 @@
-Name English,Name German,TYPE
-Beef,Rindfleisch,MEAT
-Beef Fillet,Rinderfilet,MEAT
-Beef Sirloin,Rinderlende,MEAT
-Ribeye Steak,Ribeye-Steak,MEAT
-Rump Steak,Rumpsteak,MEAT
-Ground Beef,Rinderhackfleisch,MEAT
-Mixed Ground Meat,Gemischtes Hackfleisch,MEAT
-Beef Brisket,Rinderbrust,MEAT
-Beef Shank,Rinderbeinscheibe,MEAT
-Beef Cheeks,Rinderbacken,MEAT
-Beef Goulash Meat,Rindergulasch,MEAT
-Oxtail,Ochsenschwanz,MEAT
-Beef Tongue,Rinderzunge,MEAT
-Beef Liver,Rinderleber,MEAT
-Veal,Kalbfleisch,MEAT
-Veal Cutlet,Kalbsschnitzel,MEAT
-Veal Shank,Kalbshaxe,MEAT
-Veal Liver,Kalbsleber,MEAT
-Pork,Schweinefleisch,MEAT
-Pork Tenderloin,Schweinefilet,MEAT
-Pork Loin,Schweinerücken,MEAT
-Pork Chop,Schweinekotelett,MEAT
-Pork Cutlet,Schweineschnitzel,MEAT
-Pork Belly,Schweinebauch,MEAT
-Pork Shoulder,Schweineschulter,MEAT
-Pork Neck,Schweinenacken,MEAT
-Pork Knuckle,Schweinshaxe,MEAT
-Pork Ribs,Schweinerippchen,MEAT
-Ground Pork,Schweinehackfleisch,MEAT
-Pork Liver,Schweineleber,MEAT
-Lamb,Lammfleisch,MEAT
-Lamb Leg,Lammkeule,MEAT
-Lamb Chops,Lammkoteletts,MEAT
-Lamb Shoulder,Lammschulter,MEAT
-Lamb Rack,Lammkarree,MEAT
-Lamb Shank,Lammhaxe,MEAT
-Ground Lamb,Lammhackfleisch,MEAT
-Goat Meat,Ziegenfleisch,MEAT
-Venison,Hirschfleisch,MEAT
-Roe Deer,Rehfleisch,MEAT
-Wild Boar,Wildschweinfleisch,MEAT
-Rabbit,Kaninchen,MEAT
-Hare,Hase,MEAT
-Bacon,Frühstücksspeck,MEAT
-Smoked Bacon,Räucherspeck,MEAT
-Diced Bacon,Speckwürfel,MEAT
-Pancetta,Pancetta,MEAT
-Prosciutto,Prosciutto,MEAT
-Parma Ham,Parmaschinken,MEAT
-Serrano Ham,Serranoschinken,MEAT
-Black Forest Ham,Schwarzwälder Schinken,MEAT
-Cooked Ham,Kochschinken,MEAT
-Cured Ham,Rohschinken,MEAT
-Salami,Salami,MEAT
-Chorizo,Chorizo,MEAT
-Pepperoni,Peperoni-Salami,MEAT
-Mortadella,Mortadella,MEAT
-Bratwurst,Bratwurst,MEAT
-Wiener Sausage,Wiener Würstchen,MEAT
-Frankfurter Sausage,Frankfurter Würstchen,MEAT
-Sausage Meat,Brät,MEAT
-Black Pudding,Blutwurst,MEAT
-Liver Sausage,Leberwurst,MEAT
-Chicken,Hähnchen,POULTRY
-Chicken Breast,Hähnchenbrust,POULTRY
-Chicken Thigh,Hähnchenoberschenkel,POULTRY
-Chicken Drumstick,Hähnchenunterschenkel,POULTRY
-Chicken Leg,Hähnchenschenkel,POULTRY
-Chicken Wings,Hähnchenflügel,POULTRY
-Ground Chicken,Hähnchenhackfleisch,POULTRY
-Chicken Liver,Hühnerleber,POULTRY
-Chicken Hearts,Hühnerherzen,POULTRY
-Turkey,Pute,POULTRY
-Turkey Breast,Putenbrust,POULTRY
-Turkey Leg,Putenkeule,POULTRY
-Ground Turkey,Putenhackfleisch,POULTRY
-Duck,Ente,POULTRY
-Duck Breast,Entenbrust,POULTRY
-Duck Leg,Entenkeule,POULTRY
-Goose,Gans,POULTRY
-Goose Leg,Gänsekeule,POULTRY
-Goose Breast,Gänsebrust,POULTRY
-Quail,Wachtel,POULTRY
-Guinea Fowl,Perlhuhn,POULTRY
-Pheasant,Fasan,POULTRY
-Salmon,Lachs,FISH
-Smoked Salmon,Räucherlachs,FISH
-Trout,Forelle,FISH
-Smoked Trout,Räucherforelle,FISH
-Arctic Char,Saibling,FISH
-Cod,Kabeljau,FISH
-Haddock,Schellfisch,FISH
-Saithe,Seelachs,FISH
-Alaska Pollock,Alaska-Seelachs,FISH
-Hake,Seehecht,FISH
-Tuna,Thunfisch,FISH
-Canned Tuna,Thunfisch aus der Dose,FISH
-Mackerel,Makrele,FISH
-Smoked Mackerel,Räuchermakrele,FISH
-Herring,Hering,FISH
-Pickled Herring,Matjes,FISH
-Sardines,Sardinen,FISH
-Anchovies,Sardellen,FISH
-Sea Bass,Wolfsbarsch,FISH
-Sea Bream,Dorade,FISH
-Halibut,Heilbutt,FISH
-Plaice,Scholle,FISH
-Sole,Seezunge,FISH
-Turbot,Steinbutt,FISH
-Monkfish,Seeteufel,FISH
-Redfish,Rotbarsch,FISH
-Red Snapper,Roter Schnapper,FISH
-Swordfish,Schwertfisch,FISH
-Pikeperch,Zander,FISH
-Pike,Hecht,FISH
-Perch,Flussbarsch,FISH
-Carp,Karpfen,FISH
-Catfish,Wels,FISH
-Tilapia,Tilapia,FISH
-Pangasius,Pangasius,FISH
-Eel,Aal,FISH
-Salt Cod,Klippfisch,FISH
-Salmon Roe,Lachskaviar,FISH
-Caviar,Kaviar,FISH
-Shrimp,Garnelen,SEAFOOD
-King Prawns,Riesengarnelen,SEAFOOD
-North Sea Shrimp,Nordseekrabben,SEAFOOD
-Lobster,Hummer,SEAFOOD
-Spiny Lobster,Languste,SEAFOOD
-Langoustine,Kaisergranat,SEAFOOD
-Crayfish,Flusskrebse,SEAFOOD
-Crab,Taschenkrebs,SEAFOOD
-Crab Meat,Krebsfleisch,SEAFOOD
-Mussels,Miesmuscheln,SEAFOOD
-Clams,Venusmuscheln,SEAFOOD
-Scallops,Jakobsmuscheln,SEAFOOD
-Oysters,Austern,SEAFOOD
-Squid,Kalmar,SEAFOOD
-Octopus,Oktopus,SEAFOOD
-Cuttlefish,Sepia,SEAFOOD
-Potato,Kartoffel,VEGETABLE
-Waxy Potatoes,Festkochende Kartoffeln,VEGETABLE
-Floury Potatoes,Mehligkochende Kartoffeln,VEGETABLE
-New Potatoes,Frühkartoffeln,VEGETABLE
-Sweet Potato,Süßkartoffel,VEGETABLE
-Carrot,Karotte,VEGETABLE
-Onion,Zwiebel,VEGETABLE
-Red Onion,Rote Zwiebel,VEGETABLE
-White Onion,Weiße Zwiebel,VEGETABLE
-Spring Onion,Frühlingszwiebel,VEGETABLE
-Shallot,Schalotte,VEGETABLE
-Leek,Lauch,VEGETABLE
-Garlic,Knoblauch,VEGETABLE
-Celery,Staudensellerie,VEGETABLE
-Celeriac,Knollensellerie,VEGETABLE
-Parsnip,Pastinake,VEGETABLE
-Parsley Root,Petersilienwurzel,VEGETABLE
-Turnip,Mairübe,VEGETABLE
-Rutabaga,Steckrübe,VEGETABLE
-Kohlrabi,Kohlrabi,VEGETABLE
-Beetroot,Rote Bete,VEGETABLE
-Radish,Radieschen,VEGETABLE
-Daikon Radish,Rettich,VEGETABLE
-Horseradish,Meerrettich,VEGETABLE
-Jerusalem Artichoke,Topinambur,VEGETABLE
-Black Salsify,Schwarzwurzel,VEGETABLE
-Cassava,Maniok,VEGETABLE
-Tomato,Tomate,VEGETABLE
-Cherry Tomatoes,Kirschtomaten,VEGETABLE
-Plum Tomatoes,Romatomaten,VEGETABLE
-Beefsteak Tomato,Fleischtomate,VEGETABLE
-Vine Tomatoes,Strauchtomaten,VEGETABLE
-Canned Tomatoes,Dosentomaten,VEGETABLE
-Passata,Passierte Tomaten,VEGETABLE
-Tomato Paste,Tomatenmark,VEGETABLE
-Sun-dried Tomatoes,Getrocknete Tomaten,VEGETABLE
-Bell Pepper,Paprika,VEGETABLE
-Red Bell Pepper,Rote Paprika,VEGETABLE
-Yellow Bell Pepper,Gelbe Paprika,VEGETABLE
-Green Bell Pepper,Grüne Paprika,VEGETABLE
-Pointed Pepper,Spitzpaprika,VEGETABLE
-Chili Pepper,Chilischote,VEGETABLE
-Jalapeño,Jalapeño,VEGETABLE
-Pepperoncini,Peperoni,VEGETABLE
-Cucumber,Salatgurke,VEGETABLE
-Zucchini,Zucchini,VEGETABLE
-Eggplant,Aubergine,VEGETABLE
-Pumpkin,Kürbis,VEGETABLE
-Butternut Squash,Butternusskürbis,VEGETABLE
-Hokkaido Pumpkin,Hokkaido-Kürbis,VEGETABLE
-Okra,Okra,VEGETABLE
-Sweet Corn,Zuckermais,VEGETABLE
-Corn on the Cob,Maiskolben,VEGETABLE
-White Cabbage,Weißkohl,VEGETABLE
-Red Cabbage,Rotkohl,VEGETABLE
-Savoy Cabbage,Wirsing,VEGETABLE
-Pointed Cabbage,Spitzkohl,VEGETABLE
-Chinese Cabbage,Chinakohl,VEGETABLE
-Pak Choi,Pak Choi,VEGETABLE
-Kale,Grünkohl,VEGETABLE
-Cavolo Nero,Schwarzkohl,VEGETABLE
-Broccoli,Brokkoli,VEGETABLE
-Cauliflower,Blumenkohl,VEGETABLE
-Romanesco,Romanesco,VEGETABLE
-Brussels Sprouts,Rosenkohl,VEGETABLE
-Sauerkraut,Sauerkraut,VEGETABLE
-Spinach,Spinat,VEGETABLE
-Baby Spinach,Babyspinat,VEGETABLE
-Swiss Chard,Mangold,VEGETABLE
-Lettuce,Kopfsalat,VEGETABLE
-Iceberg Lettuce,Eisbergsalat,VEGETABLE
-Romaine Lettuce,Römersalat,VEGETABLE
-Lamb's Lettuce,Feldsalat,VEGETABLE
-Arugula,Rucola,VEGETABLE
-Endive,Endiviensalat,VEGETABLE
-Chicory,Chicorée,VEGETABLE
-Radicchio,Radicchio,VEGETABLE
-Frisée,Friséesalat,VEGETABLE
-Oak Leaf Lettuce,Eichblattsalat,VEGETABLE
-Lollo Rosso,Lollo Rosso,VEGETABLE
-Watercress,Brunnenkresse,VEGETABLE
-Green Asparagus,Grüner Spargel,VEGETABLE
-White Asparagus,Weißer Spargel,VEGETABLE
-Artichoke,Artischocke,VEGETABLE
-Fennel,Fenchel,VEGETABLE
-Green Beans,Grüne Bohnen,VEGETABLE
-Runner Beans,Stangenbohnen,VEGETABLE
-Snow Peas,Zuckerschoten,VEGETABLE
-Peas,Erbsen,VEGETABLE
-Edamame,Edamame,VEGETABLE
-Bean Sprouts,Sojasprossen,VEGETABLE
-Bamboo Shoots,Bambussprossen,VEGETABLE
-Water Chestnuts,Wasserkastanien,VEGETABLE
-Black Olives,Schwarze Oliven,VEGETABLE
-Green Olives,Grüne Oliven,VEGETABLE
-Pickles,Gewürzgurken,VEGETABLE
-Button Mushrooms,Champignons,MUSHROOM
-Brown Mushrooms,Braune Champignons,MUSHROOM
-Chanterelles,Pfifferlinge,MUSHROOM
-Porcini,Steinpilze,MUSHROOM
-Dried Porcini,Getrocknete Steinpilze,MUSHROOM
-Oyster Mushrooms,Austernpilze,MUSHROOM
-King Oyster Mushrooms,Kräuterseitlinge,MUSHROOM
-Shiitake,Shiitake,MUSHROOM
-Enoki,Enoki,MUSHROOM
-Morels,Morcheln,MUSHROOM
-Truffle,Trüffel,MUSHROOM
-Mixed Wild Mushrooms,Waldpilze,MUSHROOM
-Apple,Apfel,FRUIT
-Pear,Birne,FRUIT
-Quince,Quitte,FRUIT
-Banana,Banane,FRUIT
-Plantain,Kochbanane,FRUIT
-Orange,Orange,FRUIT
-Blood Orange,Blutorange,FRUIT
-Lemon,Zitrone,FRUIT
-Lime,Limette,FRUIT
-Grapefruit,Grapefruit,FRUIT
-Mandarin,Mandarine,FRUIT
-Clementine,Clementine,FRUIT
-Kumquat,Kumquat,FRUIT
-Pomelo,Pomelo,FRUIT
-Strawberries,Erdbeeren,FRUIT
-Raspberries,Himbeeren,FRUIT
-Blueberries,Heidelbeeren,FRUIT
-Blackberries,Brombeeren,FRUIT
-Red Currants,Rote Johannisbeeren,FRUIT
-Blackcurrants,Schwarze Johannisbeeren,FRUIT
-Gooseberries,Stachelbeeren,FRUIT
-Cranberries,Cranberrys,FRUIT
-Lingonberries,Preiselbeeren,FRUIT
-Elderberries,Holunderbeeren,FRUIT
-Sea Buckthorn,Sanddorn,FRUIT
-Cherries,Kirschen,FRUIT
-Sour Cherries,Sauerkirschen,FRUIT
-Plums,Pflaumen,FRUIT
-Damson Plums,Zwetschgen,FRUIT
-Mirabelle Plums,Mirabellen,FRUIT
-Apricot,Aprikose,FRUIT
-Peach,Pfirsich,FRUIT
-Nectarine,Nektarine,FRUIT
-Grapes,Weintrauben,FRUIT
-Watermelon,Wassermelone,FRUIT
-Honeydew Melon,Honigmelone,FRUIT
-Cantaloupe,Cantaloupe-Melone,FRUIT
-Pineapple,Ananas,FRUIT
-Mango,Mango,FRUIT
-Papaya,Papaya,FRUIT
-Kiwi,Kiwi,FRUIT
-Passion Fruit,Maracuja,FRUIT
-Pomegranate,Granatapfel,FRUIT
-Fig,Feige,FRUIT
-Dates,Datteln,FRUIT
-Lychee,Litschi,FRUIT
-Coconut,Kokosnuss,FRUIT
-Avocado,Avocado,FRUIT
-Rhubarb,Rhabarber,FRUIT
-Persimmon,Kaki,FRUIT
-Physalis,Physalis,FRUIT
-Star Fruit,Sternfrucht,FRUIT
-Guava,Guave,FRUIT
-Dragon Fruit,Drachenfrucht,FRUIT
-Raisins,Rosinen,FRUIT
-Dried Apricots,Getrocknete Aprikosen,FRUIT
-Prunes,Backpflaumen,FRUIT
-Dried Cranberries,Getrocknete Cranberrys,FRUIT
-Dried Figs,Getrocknete Feigen,FRUIT
-Candied Lemon Peel,Zitronat,FRUIT
-Candied Orange Peel,Orangeat,FRUIT
-Parsley,Petersilie,HERB
-Flat-leaf Parsley,Glatte Petersilie,HERB
-Basil,Basilikum,HERB
-Thai Basil,Thai-Basilikum,HERB
-Chives,Schnittlauch,HERB
-Dill,Dill,HERB
-Cilantro,Koriandergrün,HERB
-Mint,Minze,HERB
-Rosemary,Rosmarin,HERB
-Thyme,Thymian,HERB
-Oregano,Oregano,HERB
-Marjoram,Majoran,HERB
-Sage,Salbei,HERB
-Tarragon,Estragon,HERB
-Bay Leaf,Lorbeerblatt,HERB
-Lemongrass,Zitronengras,HERB
-Lovage,Liebstöckel,HERB
-Chervil,Kerbel,HERB
-Savory,Bohnenkraut,HERB
-Lemon Balm,Zitronenmelisse,HERB
-Kaffir Lime Leaves,Kaffirlimettenblätter,HERB
-Curry Leaves,Curryblätter,HERB
-Borage,Borretsch,HERB
-Sorrel,Sauerampfer,HERB
-Wild Garlic,Bärlauch,HERB
-Garden Cress,Gartenkresse,HERB
-Herbes de Provence,Kräuter der Provence,HERB
-Italian Herbs,Italienische Kräuter,HERB
-Salt,Salz,SPICE
-Sea Salt,Meersalz,SPICE
-Black Pepper,Schwarzer Pfeffer,SPICE
-White Pepper,Weißer Pfeffer,SPICE
-Pink Peppercorns,Rosa Beeren,SPICE
-Sichuan Pepper,Szechuanpfeffer,SPICE
-Sweet Paprika,Paprikapulver edelsüß,SPICE
-Hot Paprika,Paprikapulver rosenscharf,SPICE
-Smoked Paprika,Geräuchertes Paprikapulver,SPICE
-Cayenne Pepper,Cayennepfeffer,SPICE
-Chili Flakes,Chiliflocken,SPICE
-Chili Powder,Chilipulver,SPICE
-Cumin,Kreuzkümmel,SPICE
-Caraway,Kümmel,SPICE
-Coriander Seeds,Koriandersamen,SPICE
-Turmeric,Kurkuma,SPICE
-Ginger,Ingwer,SPICE
-Ground Ginger,Ingwerpulver,SPICE
-Cinnamon,Zimt,SPICE
-Cinnamon Stick,Zimtstange,SPICE
-Nutmeg,Muskatnuss,SPICE
-Mace,Muskatblüte,SPICE
-Cloves,Gewürznelken,SPICE
-Allspice,Piment,SPICE
-Star Anise,Sternanis,SPICE
-Anise,Anis,SPICE
-Fennel Seeds,Fenchelsamen,SPICE
-Cardamom,Kardamom,SPICE
-Saffron,Safran,SPICE
-Vanilla Bean,Vanilleschote,SPICE
-Tonka Bean,Tonkabohne,SPICE
-Juniper Berries,Wacholderbeeren,SPICE
-Mustard Seeds,Senfkörner,SPICE
-Fenugreek,Bockshornklee,SPICE
-Asafoetida,Asant,SPICE
-Sumac,Sumach,SPICE
-Garam Masala,Garam Masala,SPICE
-Curry Powder,Currypulver,SPICE
-Five Spice Powder,Fünf-Gewürze-Pulver,SPICE
-Ras el Hanout,Ras el Hanout,SPICE
-Za'atar,Za'atar,SPICE
-Garlic Powder,Knoblauchpulver,SPICE
-Onion Powder,Zwiebelpulver,SPICE
-Gingerbread Spice,Lebkuchengewürz,SPICE
-Rice,Reis,GRAIN
-Long Grain Rice,Langkornreis,GRAIN
-Basmati Rice,Basmatireis,GRAIN
-Jasmine Rice,Jasminreis,GRAIN
-Risotto Rice,Risottoreis,GRAIN
-Brown Rice,Vollkornreis,GRAIN
-Wild Rice,Wildreis,GRAIN
-Sushi Rice,Sushireis,GRAIN
-Pudding Rice,Milchreis,GRAIN
-Wheat Flour,Weizenmehl,GRAIN
-Whole Wheat Flour,Weizenvollkornmehl,GRAIN
-Spelt Flour,Dinkelmehl,GRAIN
-Rye Flour,Roggenmehl,GRAIN
-Buckwheat Flour,Buchweizenmehl,GRAIN
-Rice Flour,Reismehl,GRAIN
-Corn Starch,Speisestärke,GRAIN
-Potato Starch,Kartoffelstärke,GRAIN
-Semolina,Weichweizengrieß,GRAIN
-Durum Wheat Semolina,Hartweizengrieß,GRAIN
-Polenta,Polenta,GRAIN
-Couscous,Couscous,GRAIN
-Bulgur,Bulgur,GRAIN
-Quinoa,Quinoa,GRAIN
-Millet,Hirse,GRAIN
-Buckwheat,Buchweizen,GRAIN
-Pearl Barley,Graupen,GRAIN
-Rolled Oats,Haferflocken,GRAIN
-Spelt,Dinkel,GRAIN
-Green Spelt,Grünkern,GRAIN
-Amaranth,Amaranth,GRAIN
-Spaghetti,Spaghetti,PASTA
-Penne,Penne,PASTA
-Fusilli,Fusilli,PASTA
-Farfalle,Farfalle,PASTA
-Rigatoni,Rigatoni,PASTA
-Macaroni,Makkaroni,PASTA
-Tagliatelle,Tagliatelle,PASTA
-Pappardelle,Pappardelle,PASTA
-Linguine,Linguine,PASTA
-Orecchiette,Orecchiette,PASTA
-Orzo,Kritharaki,PASTA
-Lasagna Sheets,Lasagneplatten,PASTA
-Cannelloni,Cannelloni,PASTA
-Tortellini,Tortellini,PASTA
-Ravioli,Ravioli,PASTA
-Gnocchi,Gnocchi,PASTA
-Egg Noodles,Eiernudeln,PASTA
-Spätzle,Spätzle,PASTA
-Rice Noodles,Reisnudeln,PASTA
-Glass Noodles,Glasnudeln,PASTA
-Udon Noodles,Udon-Nudeln,PASTA
-Soba Noodles,Soba-Nudeln,PASTA
-Ramen Noodles,Ramen-Nudeln,PASTA
-Bread,Brot,BREAD
-Toast Bread,Toastbrot,BREAD
-Baguette,Baguette,BREAD
-Ciabatta,Ciabatta,BREAD
-Bread Rolls,Brötchen,BREAD
-Pita Bread,Pitabrot,BREAD
-Flatbread,Fladenbrot,BREAD
-Naan,Naan,BREAD
-Wheat Tortillas,Weizentortillas,BREAD
-Corn Tortillas,Maistortillas,BREAD
-Breadcrumbs,Paniermehl,BREAD
-Panko,Panko,BREAD
-Puff Pastry,Blätterteig,BREAD
-Shortcrust Pastry,Mürbeteig,BREAD
-Filo Pastry,Filoteig,BREAD
-Pizza Dough,Pizzateig,BREAD
-Rice Paper,Reispapier,BREAD
-Lentils,Linsen,LEGUME
-Red Lentils,Rote Linsen,LEGUME
-Beluga Lentils,Belugalinsen,LEGUME
-Brown Lentils,Tellerlinsen,LEGUME
-Chickpeas,Kichererbsen,LEGUME
-Kidney Beans,Kidneybohnen,LEGUME
-White Beans,Weiße Bohnen,LEGUME
-Black Beans,Schwarze Bohnen,LEGUME
-Borlotti Beans,Borlottibohnen,LEGUME
-Lima Beans,Limabohnen,LEGUME
-Broad Beans,Dicke Bohnen,LEGUME
-Mung Beans,Mungbohnen,LEGUME
-Split Peas,Schälerbsen,LEGUME
-Soybeans,Sojabohnen,LEGUME
-Chickpea Flour,Kichererbsenmehl,LEGUME
-Tofu,Tofu,PLANT_PROTEIN
-Smoked Tofu,Räuchertofu,PLANT_PROTEIN
-Silken Tofu,Seidentofu,PLANT_PROTEIN
-Tempeh,Tempeh,PLANT_PROTEIN
-Seitan,Seitan,PLANT_PROTEIN
-Textured Soy Protein,Sojagranulat,PLANT_PROTEIN
-Almonds,Mandeln,NUT_SEED
-Ground Almonds,Gemahlene Mandeln,NUT_SEED
-Flaked Almonds,Mandelblättchen,NUT_SEED
-Hazelnuts,Haselnüsse,NUT_SEED
-Ground Hazelnuts,Gemahlene Haselnüsse,NUT_SEED
-Walnuts,Walnüsse,NUT_SEED
-Pecans,Pekannüsse,NUT_SEED
-Cashews,Cashewkerne,NUT_SEED
-Pistachios,Pistazien,NUT_SEED
-Peanuts,Erdnüsse,NUT_SEED
-Macadamia Nuts,Macadamianüsse,NUT_SEED
-Brazil Nuts,Paranüsse,NUT_SEED
-Pine Nuts,Pinienkerne,NUT_SEED
-Chestnuts,Maronen,NUT_SEED
-Desiccated Coconut,Kokosraspeln,NUT_SEED
-Sesame Seeds,Sesam,NUT_SEED
-Sunflower Seeds,Sonnenblumenkerne,NUT_SEED
-Pumpkin Seeds,Kürbiskerne,NUT_SEED
-Flaxseed,Leinsamen,NUT_SEED
-Chia Seeds,Chiasamen,NUT_SEED
-Poppy Seeds,Mohn,NUT_SEED
-Hemp Seeds,Hanfsamen,NUT_SEED
-Peanut Butter,Erdnussbutter,NUT_SEED
-Tahini,Tahin,NUT_SEED
-Almond Butter,Mandelmus,NUT_SEED
-Milk,Milch,DAIRY
-Whole Milk,Vollmilch,DAIRY
-Low-fat Milk,Fettarme Milch,DAIRY
-Buttermilk,Buttermilch,DAIRY
-Kefir,Kefir,DAIRY
-Cream,Sahne,DAIRY
-Whipping Cream,Schlagsahne,DAIRY
-Cooking Cream,Kochsahne,DAIRY
-Sour Cream,Saure Sahne,DAIRY
-Schmand,Schmand,DAIRY
-Crème Fraîche,Crème fraîche,DAIRY
-Butter,Butter,DAIRY
-Clarified Butter,Butterschmalz,DAIRY
-Ghee,Ghee,DAIRY
-Yogurt,Joghurt,DAIRY
-Greek Yogurt,Griechischer Joghurt,DAIRY
-Quark,Quark,DAIRY
-Cottage Cheese,Hüttenkäse,DAIRY
-Cream Cheese,Frischkäse,DAIRY
-Mascarpone,Mascarpone,DAIRY
-Ricotta,Ricotta,DAIRY
-Mozzarella,Mozzarella,DAIRY
-Buffalo Mozzarella,Büffelmozzarella,DAIRY
-Burrata,Burrata,DAIRY
-Parmesan,Parmesan,DAIRY
-Grana Padano,Grana Padano,DAIRY
-Pecorino,Pecorino,DAIRY
-Gouda,Gouda,DAIRY
-Edam,Edamer,DAIRY
-Emmental,Emmentaler,DAIRY
-Gruyère,Greyerzer,DAIRY
-Appenzeller,Appenzeller,DAIRY
-Mountain Cheese,Bergkäse,DAIRY
-Tilsit,Tilsiter,DAIRY
-Cheddar,Cheddar,DAIRY
-Manchego,Manchego,DAIRY
-Raclette Cheese,Raclettekäse,DAIRY
-Feta,Feta,DAIRY
-Halloumi,Halloumi,DAIRY
-Goat Cheese,Ziegenkäse,DAIRY
-Camembert,Camembert,DAIRY
-Brie,Brie,DAIRY
-Gorgonzola,Gorgonzola,DAIRY
-Roquefort,Roquefort,DAIRY
-Condensed Milk,Kondensmilch,DAIRY
-Sweetened Condensed Milk,Gezuckerte Kondensmilch,DAIRY
-Milk Powder,Milchpulver,DAIRY
-Oat Milk,Haferdrink,DAIRY_ALTERNATIVE
-Soy Milk,Sojadrink,DAIRY_ALTERNATIVE
-Almond Milk,Mandeldrink,DAIRY_ALTERNATIVE
-Rice Milk,Reisdrink,DAIRY_ALTERNATIVE
-Coconut Milk,Kokosmilch,DAIRY_ALTERNATIVE
-Coconut Cream,Kokoscreme,DAIRY_ALTERNATIVE
-Soy Yogurt,Sojajoghurt,DAIRY_ALTERNATIVE
-Plant-based Cooking Cream,Pflanzliche Kochcreme,DAIRY_ALTERNATIVE
-Egg,Ei,EGG
-Egg Yolk,Eigelb,EGG
-Egg White,Eiweiß,EGG
-Quail Eggs,Wachteleier,EGG
-Olive Oil,Olivenöl,OIL_FAT
-Extra Virgin Olive Oil,Natives Olivenöl extra,OIL_FAT
-Sunflower Oil,Sonnenblumenöl,OIL_FAT
-Rapeseed Oil,Rapsöl,OIL_FAT
-Vegetable Oil,Pflanzenöl,OIL_FAT
-Sesame Oil,Sesamöl,OIL_FAT
-Coconut Oil,Kokosöl,OIL_FAT
-Peanut Oil,Erdnussöl,OIL_FAT
-Walnut Oil,Walnussöl,OIL_FAT
-Pumpkin Seed Oil,Kürbiskernöl,OIL_FAT
-Linseed Oil,Leinöl,OIL_FAT
-Truffle Oil,Trüffelöl,OIL_FAT
-Lard,Schweineschmalz,OIL_FAT
-Goose Fat,Gänseschmalz,OIL_FAT
-Margarine,Margarine,OIL_FAT
-Sugar,Zucker,SWEETENER
-Brown Sugar,Brauner Zucker,SWEETENER
-Cane Sugar,Rohrzucker,SWEETENER
-Powdered Sugar,Puderzucker,SWEETENER
-Vanilla Sugar,Vanillezucker,SWEETENER
-Gelling Sugar,Gelierzucker,SWEETENER
-Coconut Sugar,Kokosblütenzucker,SWEETENER
-Honey,Honig,SWEETENER
-Maple Syrup,Ahornsirup,SWEETENER
-Agave Syrup,Agavendicksaft,SWEETENER
-Sugar Beet Syrup,Zuckerrübensirup,SWEETENER
-Molasses,Melasse,SWEETENER
-Erythritol,Erythrit,SWEETENER
-Baking Powder,Backpulver,BAKING
-Baking Soda,Natron,BAKING
-Baker's Ammonia,Hirschhornsalz,BAKING
-Dry Yeast,Trockenhefe,BAKING
-Fresh Yeast,Frischhefe,BAKING
-Gelatin,Gelatine,BAKING
-Agar Agar,Agar-Agar,BAKING
-Pectin,Pektin,BAKING
-Cream Stabilizer,Sahnesteif,BAKING
-Custard Powder,Puddingpulver,BAKING
-Cocoa Powder,Kakaopulver,BAKING
-Dark Chocolate,Zartbitterschokolade,BAKING
-Milk Chocolate,Vollmilchschokolade,BAKING
-White Chocolate,Weiße Schokolade,BAKING
-Couverture,Kuvertüre,BAKING
-Chocolate Chips,Schokotropfen,BAKING
-Vanilla Extract,Vanilleextrakt,BAKING
-Bitter Almond Flavoring,Bittermandelaroma,BAKING
-Marzipan,Marzipan,BAKING
-Ladyfingers,Löffelbiskuits,BAKING
-Mustard,Senf,CONDIMENT
-Dijon Mustard,Dijonsenf,CONDIMENT
-Wholegrain Mustard,Körniger Senf,CONDIMENT
-Ketchup,Ketchup,CONDIMENT
-Mayonnaise,Mayonnaise,CONDIMENT
-Soy Sauce,Sojasauce,CONDIMENT
-Fish Sauce,Fischsauce,CONDIMENT
-Oyster Sauce,Austernsauce,CONDIMENT
-Hoisin Sauce,Hoisinsauce,CONDIMENT
-Worcestershire Sauce,Worcestersauce,CONDIMENT
-Sriracha,Sriracha,CONDIMENT
-Sambal Oelek,Sambal Oelek,CONDIMENT
-Harissa,Harissa,CONDIMENT
-Gochujang,Gochujang,CONDIMENT
-Miso Paste,Misopaste,CONDIMENT
-Red Curry Paste,Rote Currypaste,CONDIMENT
-Green Curry Paste,Grüne Currypaste,CONDIMENT
-Tamarind Paste,Tamarindenpaste,CONDIMENT
-Wasabi,Wasabi,CONDIMENT
-Capers,Kapern,CONDIMENT
-Mirin,Mirin,CONDIMENT
-Vinegar,Essig,CONDIMENT
-White Wine Vinegar,Weißweinessig,CONDIMENT
-Red Wine Vinegar,Rotweinessig,CONDIMENT
-Balsamic Vinegar,Balsamicoessig,CONDIMENT
-Apple Cider Vinegar,Apfelessig,CONDIMENT
-Rice Vinegar,Reisessig,CONDIMENT
-Vegetable Stock,Gemüsebrühe,CONDIMENT
-Chicken Stock,Hühnerbrühe,CONDIMENT
-Beef Stock,Rinderbrühe,CONDIMENT
-Fish Stock,Fischfond,CONDIMENT
-Water,Wasser,BEVERAGE
-Sparkling Water,Mineralwasser,BEVERAGE
-White Wine,Weißwein,BEVERAGE
-Red Wine,Rotwein,BEVERAGE
-Beer,Bier,BEVERAGE
-Port Wine,Portwein,BEVERAGE
-Sherry,Sherry,BEVERAGE
-Rum,Rum,BEVERAGE
-Brandy,Weinbrand,BEVERAGE
-Amaretto,Amaretto,BEVERAGE
-Coffee,Kaffee,BEVERAGE
-Espresso,Espresso,BEVERAGE
-Orange Juice,Orangensaft,BEVERAGE
-Apple Juice,Apfelsaft,BEVERAGE
-Lemon Juice,Zitronensaft,BEVERAGE
-Nori,Nori-Algen,OTHER
-Wakame,Wakame-Algen,OTHER
-Kombu,Kombu-Algen,OTHER
+Name English,Name German,TYPE,diet_info,allergens
+Beef,Rindfleisch,MEAT,OMNIVORE,
+Beef Fillet,Rinderfilet,MEAT,OMNIVORE,
+Beef Sirloin,Rinderlende,MEAT,OMNIVORE,
+Ribeye Steak,Ribeye-Steak,MEAT,OMNIVORE,
+Rump Steak,Rumpsteak,MEAT,OMNIVORE,
+Ground Beef,Rinderhackfleisch,MEAT,OMNIVORE,
+Mixed Ground Meat,Gemischtes Hackfleisch,MEAT,OMNIVORE,
+Beef Brisket,Rinderbrust,MEAT,OMNIVORE,
+Beef Shank,Rinderbeinscheibe,MEAT,OMNIVORE,
+Beef Cheeks,Rinderbacken,MEAT,OMNIVORE,
+Beef Goulash Meat,Rindergulasch,MEAT,OMNIVORE,
+Oxtail,Ochsenschwanz,MEAT,OMNIVORE,
+Beef Tongue,Rinderzunge,MEAT,OMNIVORE,
+Beef Liver,Rinderleber,MEAT,OMNIVORE,
+Veal,Kalbfleisch,MEAT,OMNIVORE,
+Veal Cutlet,Kalbsschnitzel,MEAT,OMNIVORE,
+Veal Shank,Kalbshaxe,MEAT,OMNIVORE,
+Veal Liver,Kalbsleber,MEAT,OMNIVORE,
+Pork,Schweinefleisch,MEAT,OMNIVORE,
+Pork Tenderloin,Schweinefilet,MEAT,OMNIVORE,
+Pork Loin,Schweinerücken,MEAT,OMNIVORE,
+Pork Chop,Schweinekotelett,MEAT,OMNIVORE,
+Pork Cutlet,Schweineschnitzel,MEAT,OMNIVORE,
+Pork Belly,Schweinebauch,MEAT,OMNIVORE,
+Pork Shoulder,Schweineschulter,MEAT,OMNIVORE,
+Pork Neck,Schweinenacken,MEAT,OMNIVORE,
+Pork Knuckle,Schweinshaxe,MEAT,OMNIVORE,
+Pork Ribs,Schweinerippchen,MEAT,OMNIVORE,
+Ground Pork,Schweinehackfleisch,MEAT,OMNIVORE,
+Pork Liver,Schweineleber,MEAT,OMNIVORE,
+Lamb,Lammfleisch,MEAT,OMNIVORE,
+Lamb Leg,Lammkeule,MEAT,OMNIVORE,
+Lamb Chops,Lammkoteletts,MEAT,OMNIVORE,
+Lamb Shoulder,Lammschulter,MEAT,OMNIVORE,
+Lamb Rack,Lammkarree,MEAT,OMNIVORE,
+Lamb Shank,Lammhaxe,MEAT,OMNIVORE,
+Ground Lamb,Lammhackfleisch,MEAT,OMNIVORE,
+Goat Meat,Ziegenfleisch,MEAT,OMNIVORE,
+Venison,Hirschfleisch,MEAT,OMNIVORE,
+Roe Deer,Rehfleisch,MEAT,OMNIVORE,
+Wild Boar,Wildschweinfleisch,MEAT,OMNIVORE,
+Rabbit,Kaninchen,MEAT,OMNIVORE,
+Hare,Hase,MEAT,OMNIVORE,
+Bacon,Frühstücksspeck,MEAT,OMNIVORE,
+Smoked Bacon,Räucherspeck,MEAT,OMNIVORE,
+Diced Bacon,Speckwürfel,MEAT,OMNIVORE,
+Pancetta,Pancetta,MEAT,OMNIVORE,
+Prosciutto,Prosciutto,MEAT,OMNIVORE,
+Parma Ham,Parmaschinken,MEAT,OMNIVORE,
+Serrano Ham,Serranoschinken,MEAT,OMNIVORE,
+Black Forest Ham,Schwarzwälder Schinken,MEAT,OMNIVORE,
+Cooked Ham,Kochschinken,MEAT,OMNIVORE,
+Cured Ham,Rohschinken,MEAT,OMNIVORE,
+Salami,Salami,MEAT,OMNIVORE,
+Chorizo,Chorizo,MEAT,OMNIVORE,
+Pepperoni,Peperoni-Salami,MEAT,OMNIVORE,
+Mortadella,Mortadella,MEAT,OMNIVORE,
+Bratwurst,Bratwurst,MEAT,OMNIVORE,
+Wiener Sausage,Wiener Würstchen,MEAT,OMNIVORE,
+Frankfurter Sausage,Frankfurter Würstchen,MEAT,OMNIVORE,
+Sausage Meat,Brät,MEAT,OMNIVORE,
+Black Pudding,Blutwurst,MEAT,OMNIVORE,
+Liver Sausage,Leberwurst,MEAT,OMNIVORE,
+Chicken,Hähnchen,POULTRY,OMNIVORE,
+Chicken Breast,Hähnchenbrust,POULTRY,OMNIVORE,
+Chicken Thigh,Hähnchenoberschenkel,POULTRY,OMNIVORE,
+Chicken Drumstick,Hähnchenunterschenkel,POULTRY,OMNIVORE,
+Chicken Leg,Hähnchenschenkel,POULTRY,OMNIVORE,
+Chicken Wings,Hähnchenflügel,POULTRY,OMNIVORE,
+Ground Chicken,Hähnchenhackfleisch,POULTRY,OMNIVORE,
+Chicken Liver,Hühnerleber,POULTRY,OMNIVORE,
+Chicken Hearts,Hühnerherzen,POULTRY,OMNIVORE,
+Turkey,Pute,POULTRY,OMNIVORE,
+Turkey Breast,Putenbrust,POULTRY,OMNIVORE,
+Turkey Leg,Putenkeule,POULTRY,OMNIVORE,
+Ground Turkey,Putenhackfleisch,POULTRY,OMNIVORE,
+Duck,Ente,POULTRY,OMNIVORE,
+Duck Breast,Entenbrust,POULTRY,OMNIVORE,
+Duck Leg,Entenkeule,POULTRY,OMNIVORE,
+Goose,Gans,POULTRY,OMNIVORE,
+Goose Leg,Gänsekeule,POULTRY,OMNIVORE,
+Goose Breast,Gänsebrust,POULTRY,OMNIVORE,
+Quail,Wachtel,POULTRY,OMNIVORE,
+Guinea Fowl,Perlhuhn,POULTRY,OMNIVORE,
+Pheasant,Fasan,POULTRY,OMNIVORE,
+Salmon,Lachs,FISH,PESCATARIAN,FISH
+Smoked Salmon,Räucherlachs,FISH,PESCATARIAN,FISH
+Trout,Forelle,FISH,PESCATARIAN,FISH
+Smoked Trout,Räucherforelle,FISH,PESCATARIAN,FISH
+Arctic Char,Saibling,FISH,PESCATARIAN,FISH
+Cod,Kabeljau,FISH,PESCATARIAN,FISH
+Haddock,Schellfisch,FISH,PESCATARIAN,FISH
+Saithe,Seelachs,FISH,PESCATARIAN,FISH
+Alaska Pollock,Alaska-Seelachs,FISH,PESCATARIAN,FISH
+Hake,Seehecht,FISH,PESCATARIAN,FISH
+Tuna,Thunfisch,FISH,PESCATARIAN,FISH
+Canned Tuna,Thunfisch aus der Dose,FISH,PESCATARIAN,FISH
+Mackerel,Makrele,FISH,PESCATARIAN,FISH
+Smoked Mackerel,Räuchermakrele,FISH,PESCATARIAN,FISH
+Herring,Hering,FISH,PESCATARIAN,FISH
+Pickled Herring,Matjes,FISH,PESCATARIAN,FISH
+Sardines,Sardinen,FISH,PESCATARIAN,FISH
+Anchovies,Sardellen,FISH,PESCATARIAN,FISH
+Sea Bass,Wolfsbarsch,FISH,PESCATARIAN,FISH
+Sea Bream,Dorade,FISH,PESCATARIAN,FISH
+Halibut,Heilbutt,FISH,PESCATARIAN,FISH
+Plaice,Scholle,FISH,PESCATARIAN,FISH
+Sole,Seezunge,FISH,PESCATARIAN,FISH
+Turbot,Steinbutt,FISH,PESCATARIAN,FISH
+Monkfish,Seeteufel,FISH,PESCATARIAN,FISH
+Redfish,Rotbarsch,FISH,PESCATARIAN,FISH
+Red Snapper,Roter Schnapper,FISH,PESCATARIAN,FISH
+Swordfish,Schwertfisch,FISH,PESCATARIAN,FISH
+Pikeperch,Zander,FISH,PESCATARIAN,FISH
+Pike,Hecht,FISH,PESCATARIAN,FISH
+Perch,Flussbarsch,FISH,PESCATARIAN,FISH
+Carp,Karpfen,FISH,PESCATARIAN,FISH
+Catfish,Wels,FISH,PESCATARIAN,FISH
+Tilapia,Tilapia,FISH,PESCATARIAN,FISH
+Pangasius,Pangasius,FISH,PESCATARIAN,FISH
+Eel,Aal,FISH,PESCATARIAN,FISH
+Salt Cod,Klippfisch,FISH,PESCATARIAN,FISH
+Salmon Roe,Lachskaviar,FISH,PESCATARIAN,FISH
+Caviar,Kaviar,FISH,PESCATARIAN,FISH
+Shrimp,Garnelen,SEAFOOD,PESCATARIAN,CRUSTACEANS
+King Prawns,Riesengarnelen,SEAFOOD,PESCATARIAN,CRUSTACEANS
+North Sea Shrimp,Nordseekrabben,SEAFOOD,PESCATARIAN,CRUSTACEANS
+Lobster,Hummer,SEAFOOD,PESCATARIAN,CRUSTACEANS
+Spiny Lobster,Languste,SEAFOOD,PESCATARIAN,CRUSTACEANS
+Langoustine,Kaisergranat,SEAFOOD,PESCATARIAN,CRUSTACEANS
+Crayfish,Flusskrebse,SEAFOOD,PESCATARIAN,CRUSTACEANS
+Crab,Taschenkrebs,SEAFOOD,PESCATARIAN,CRUSTACEANS
+Crab Meat,Krebsfleisch,SEAFOOD,PESCATARIAN,CRUSTACEANS
+Mussels,Miesmuscheln,SEAFOOD,PESCATARIAN,MOLLUSCS
+Clams,Venusmuscheln,SEAFOOD,PESCATARIAN,MOLLUSCS
+Scallops,Jakobsmuscheln,SEAFOOD,PESCATARIAN,MOLLUSCS
+Oysters,Austern,SEAFOOD,PESCATARIAN,MOLLUSCS
+Squid,Kalmar,SEAFOOD,PESCATARIAN,MOLLUSCS
+Octopus,Oktopus,SEAFOOD,PESCATARIAN,MOLLUSCS
+Cuttlefish,Sepia,SEAFOOD,PESCATARIAN,MOLLUSCS
+Potato,Kartoffel,VEGETABLE,VEGAN,
+Waxy Potatoes,Festkochende Kartoffeln,VEGETABLE,VEGAN,
+Floury Potatoes,Mehligkochende Kartoffeln,VEGETABLE,VEGAN,
+New Potatoes,Frühkartoffeln,VEGETABLE,VEGAN,
+Sweet Potato,Süßkartoffel,VEGETABLE,VEGAN,
+Carrot,Karotte,VEGETABLE,VEGAN,
+Onion,Zwiebel,VEGETABLE,VEGAN,
+Red Onion,Rote Zwiebel,VEGETABLE,VEGAN,
+White Onion,Weiße Zwiebel,VEGETABLE,VEGAN,
+Spring Onion,Frühlingszwiebel,VEGETABLE,VEGAN,
+Shallot,Schalotte,VEGETABLE,VEGAN,
+Leek,Lauch,VEGETABLE,VEGAN,
+Garlic,Knoblauch,VEGETABLE,VEGAN,
+Celery,Staudensellerie,VEGETABLE,VEGAN,CELERY
+Celeriac,Knollensellerie,VEGETABLE,VEGAN,CELERY
+Parsnip,Pastinake,VEGETABLE,VEGAN,
+Parsley Root,Petersilienwurzel,VEGETABLE,VEGAN,
+Turnip,Mairübe,VEGETABLE,VEGAN,
+Rutabaga,Steckrübe,VEGETABLE,VEGAN,
+Kohlrabi,Kohlrabi,VEGETABLE,VEGAN,
+Beetroot,Rote Bete,VEGETABLE,VEGAN,
+Radish,Radieschen,VEGETABLE,VEGAN,
+Daikon Radish,Rettich,VEGETABLE,VEGAN,
+Horseradish,Meerrettich,VEGETABLE,VEGAN,
+Jerusalem Artichoke,Topinambur,VEGETABLE,VEGAN,
+Black Salsify,Schwarzwurzel,VEGETABLE,VEGAN,
+Cassava,Maniok,VEGETABLE,VEGAN,
+Tomato,Tomate,VEGETABLE,VEGAN,
+Cherry Tomatoes,Kirschtomaten,VEGETABLE,VEGAN,
+Plum Tomatoes,Romatomaten,VEGETABLE,VEGAN,
+Beefsteak Tomato,Fleischtomate,VEGETABLE,VEGAN,
+Vine Tomatoes,Strauchtomaten,VEGETABLE,VEGAN,
+Canned Tomatoes,Dosentomaten,VEGETABLE,VEGAN,
+Passata,Passierte Tomaten,VEGETABLE,VEGAN,
+Tomato Paste,Tomatenmark,VEGETABLE,VEGAN,
+Sun-dried Tomatoes,Getrocknete Tomaten,VEGETABLE,VEGAN,SULPHITES
+Bell Pepper,Paprika,VEGETABLE,VEGAN,
+Red Bell Pepper,Rote Paprika,VEGETABLE,VEGAN,
+Yellow Bell Pepper,Gelbe Paprika,VEGETABLE,VEGAN,
+Green Bell Pepper,Grüne Paprika,VEGETABLE,VEGAN,
+Pointed Pepper,Spitzpaprika,VEGETABLE,VEGAN,
+Chili Pepper,Chilischote,VEGETABLE,VEGAN,
+Jalapeño,Jalapeño,VEGETABLE,VEGAN,
+Pepperoncini,Peperoni,VEGETABLE,VEGAN,
+Cucumber,Salatgurke,VEGETABLE,VEGAN,
+Zucchini,Zucchini,VEGETABLE,VEGAN,
+Eggplant,Aubergine,VEGETABLE,VEGAN,
+Pumpkin,Kürbis,VEGETABLE,VEGAN,
+Butternut Squash,Butternusskürbis,VEGETABLE,VEGAN,
+Hokkaido Pumpkin,Hokkaido-Kürbis,VEGETABLE,VEGAN,
+Okra,Okra,VEGETABLE,VEGAN,
+Sweet Corn,Zuckermais,VEGETABLE,VEGAN,
+Corn on the Cob,Maiskolben,VEGETABLE,VEGAN,
+White Cabbage,Weißkohl,VEGETABLE,VEGAN,
+Red Cabbage,Rotkohl,VEGETABLE,VEGAN,
+Savoy Cabbage,Wirsing,VEGETABLE,VEGAN,
+Pointed Cabbage,Spitzkohl,VEGETABLE,VEGAN,
+Chinese Cabbage,Chinakohl,VEGETABLE,VEGAN,
+Pak Choi,Pak Choi,VEGETABLE,VEGAN,
+Kale,Grünkohl,VEGETABLE,VEGAN,
+Cavolo Nero,Schwarzkohl,VEGETABLE,VEGAN,
+Broccoli,Brokkoli,VEGETABLE,VEGAN,
+Cauliflower,Blumenkohl,VEGETABLE,VEGAN,
+Romanesco,Romanesco,VEGETABLE,VEGAN,
+Brussels Sprouts,Rosenkohl,VEGETABLE,VEGAN,
+Sauerkraut,Sauerkraut,VEGETABLE,VEGAN,
+Spinach,Spinat,VEGETABLE,VEGAN,
+Baby Spinach,Babyspinat,VEGETABLE,VEGAN,
+Swiss Chard,Mangold,VEGETABLE,VEGAN,
+Lettuce,Kopfsalat,VEGETABLE,VEGAN,
+Iceberg Lettuce,Eisbergsalat,VEGETABLE,VEGAN,
+Romaine Lettuce,Römersalat,VEGETABLE,VEGAN,
+Lamb's Lettuce,Feldsalat,VEGETABLE,VEGAN,
+Arugula,Rucola,VEGETABLE,VEGAN,
+Endive,Endiviensalat,VEGETABLE,VEGAN,
+Chicory,Chicorée,VEGETABLE,VEGAN,
+Radicchio,Radicchio,VEGETABLE,VEGAN,
+Frisée,Friséesalat,VEGETABLE,VEGAN,
+Oak Leaf Lettuce,Eichblattsalat,VEGETABLE,VEGAN,
+Lollo Rosso,Lollo Rosso,VEGETABLE,VEGAN,
+Watercress,Brunnenkresse,VEGETABLE,VEGAN,
+Green Asparagus,Grüner Spargel,VEGETABLE,VEGAN,
+White Asparagus,Weißer Spargel,VEGETABLE,VEGAN,
+Artichoke,Artischocke,VEGETABLE,VEGAN,
+Fennel,Fenchel,VEGETABLE,VEGAN,
+Green Beans,Grüne Bohnen,VEGETABLE,VEGAN,
+Runner Beans,Stangenbohnen,VEGETABLE,VEGAN,
+Snow Peas,Zuckerschoten,VEGETABLE,VEGAN,
+Peas,Erbsen,VEGETABLE,VEGAN,
+Edamame,Edamame,VEGETABLE,VEGAN,SOY
+Bean Sprouts,Sojasprossen,VEGETABLE,VEGAN,
+Bamboo Shoots,Bambussprossen,VEGETABLE,VEGAN,
+Water Chestnuts,Wasserkastanien,VEGETABLE,VEGAN,
+Black Olives,Schwarze Oliven,VEGETABLE,VEGAN,
+Green Olives,Grüne Oliven,VEGETABLE,VEGAN,
+Pickles,Gewürzgurken,VEGETABLE,VEGAN,
+Button Mushrooms,Champignons,MUSHROOM,VEGAN,
+Brown Mushrooms,Braune Champignons,MUSHROOM,VEGAN,
+Chanterelles,Pfifferlinge,MUSHROOM,VEGAN,
+Porcini,Steinpilze,MUSHROOM,VEGAN,
+Dried Porcini,Getrocknete Steinpilze,MUSHROOM,VEGAN,
+Oyster Mushrooms,Austernpilze,MUSHROOM,VEGAN,
+King Oyster Mushrooms,Kräuterseitlinge,MUSHROOM,VEGAN,
+Shiitake,Shiitake,MUSHROOM,VEGAN,
+Enoki,Enoki,MUSHROOM,VEGAN,
+Morels,Morcheln,MUSHROOM,VEGAN,
+Truffle,Trüffel,MUSHROOM,VEGAN,
+Mixed Wild Mushrooms,Waldpilze,MUSHROOM,VEGAN,
+Apple,Apfel,FRUIT,VEGAN,
+Pear,Birne,FRUIT,VEGAN,
+Quince,Quitte,FRUIT,VEGAN,
+Banana,Banane,FRUIT,VEGAN,
+Plantain,Kochbanane,FRUIT,VEGAN,
+Orange,Orange,FRUIT,VEGAN,
+Blood Orange,Blutorange,FRUIT,VEGAN,
+Lemon,Zitrone,FRUIT,VEGAN,
+Lime,Limette,FRUIT,VEGAN,
+Grapefruit,Grapefruit,FRUIT,VEGAN,
+Mandarin,Mandarine,FRUIT,VEGAN,
+Clementine,Clementine,FRUIT,VEGAN,
+Kumquat,Kumquat,FRUIT,VEGAN,
+Pomelo,Pomelo,FRUIT,VEGAN,
+Strawberries,Erdbeeren,FRUIT,VEGAN,
+Raspberries,Himbeeren,FRUIT,VEGAN,
+Blueberries,Heidelbeeren,FRUIT,VEGAN,
+Blackberries,Brombeeren,FRUIT,VEGAN,
+Red Currants,Rote Johannisbeeren,FRUIT,VEGAN,
+Blackcurrants,Schwarze Johannisbeeren,FRUIT,VEGAN,
+Gooseberries,Stachelbeeren,FRUIT,VEGAN,
+Cranberries,Cranberrys,FRUIT,VEGAN,
+Lingonberries,Preiselbeeren,FRUIT,VEGAN,
+Elderberries,Holunderbeeren,FRUIT,VEGAN,
+Sea Buckthorn,Sanddorn,FRUIT,VEGAN,
+Cherries,Kirschen,FRUIT,VEGAN,
+Sour Cherries,Sauerkirschen,FRUIT,VEGAN,
+Plums,Pflaumen,FRUIT,VEGAN,
+Damson Plums,Zwetschgen,FRUIT,VEGAN,
+Mirabelle Plums,Mirabellen,FRUIT,VEGAN,
+Apricot,Aprikose,FRUIT,VEGAN,
+Peach,Pfirsich,FRUIT,VEGAN,
+Nectarine,Nektarine,FRUIT,VEGAN,
+Grapes,Weintrauben,FRUIT,VEGAN,
+Watermelon,Wassermelone,FRUIT,VEGAN,
+Honeydew Melon,Honigmelone,FRUIT,VEGAN,
+Cantaloupe,Cantaloupe-Melone,FRUIT,VEGAN,
+Pineapple,Ananas,FRUIT,VEGAN,
+Mango,Mango,FRUIT,VEGAN,
+Papaya,Papaya,FRUIT,VEGAN,
+Kiwi,Kiwi,FRUIT,VEGAN,
+Passion Fruit,Maracuja,FRUIT,VEGAN,
+Pomegranate,Granatapfel,FRUIT,VEGAN,
+Fig,Feige,FRUIT,VEGAN,
+Dates,Datteln,FRUIT,VEGAN,
+Lychee,Litschi,FRUIT,VEGAN,
+Coconut,Kokosnuss,FRUIT,VEGAN,
+Avocado,Avocado,FRUIT,VEGAN,
+Rhubarb,Rhabarber,FRUIT,VEGAN,
+Persimmon,Kaki,FRUIT,VEGAN,
+Physalis,Physalis,FRUIT,VEGAN,
+Star Fruit,Sternfrucht,FRUIT,VEGAN,
+Guava,Guave,FRUIT,VEGAN,
+Dragon Fruit,Drachenfrucht,FRUIT,VEGAN,
+Raisins,Rosinen,FRUIT,VEGAN,SULPHITES
+Dried Apricots,Getrocknete Aprikosen,FRUIT,VEGAN,SULPHITES
+Prunes,Backpflaumen,FRUIT,VEGAN,
+Dried Cranberries,Getrocknete Cranberrys,FRUIT,VEGAN,SULPHITES
+Dried Figs,Getrocknete Feigen,FRUIT,VEGAN,SULPHITES
+Candied Lemon Peel,Zitronat,FRUIT,VEGAN,SULPHITES
+Candied Orange Peel,Orangeat,FRUIT,VEGAN,SULPHITES
+Parsley,Petersilie,HERB,VEGAN,
+Flat-leaf Parsley,Glatte Petersilie,HERB,VEGAN,
+Basil,Basilikum,HERB,VEGAN,
+Thai Basil,Thai-Basilikum,HERB,VEGAN,
+Chives,Schnittlauch,HERB,VEGAN,
+Dill,Dill,HERB,VEGAN,
+Cilantro,Koriandergrün,HERB,VEGAN,
+Mint,Minze,HERB,VEGAN,
+Rosemary,Rosmarin,HERB,VEGAN,
+Thyme,Thymian,HERB,VEGAN,
+Oregano,Oregano,HERB,VEGAN,
+Marjoram,Majoran,HERB,VEGAN,
+Sage,Salbei,HERB,VEGAN,
+Tarragon,Estragon,HERB,VEGAN,
+Bay Leaf,Lorbeerblatt,HERB,VEGAN,
+Lemongrass,Zitronengras,HERB,VEGAN,
+Lovage,Liebstöckel,HERB,VEGAN,
+Chervil,Kerbel,HERB,VEGAN,
+Savory,Bohnenkraut,HERB,VEGAN,
+Lemon Balm,Zitronenmelisse,HERB,VEGAN,
+Kaffir Lime Leaves,Kaffirlimettenblätter,HERB,VEGAN,
+Curry Leaves,Curryblätter,HERB,VEGAN,
+Borage,Borretsch,HERB,VEGAN,
+Sorrel,Sauerampfer,HERB,VEGAN,
+Wild Garlic,Bärlauch,HERB,VEGAN,
+Garden Cress,Gartenkresse,HERB,VEGAN,
+Herbes de Provence,Kräuter der Provence,HERB,VEGAN,
+Italian Herbs,Italienische Kräuter,HERB,VEGAN,
+Salt,Salz,SPICE,VEGAN,
+Sea Salt,Meersalz,SPICE,VEGAN,
+Black Pepper,Schwarzer Pfeffer,SPICE,VEGAN,
+White Pepper,Weißer Pfeffer,SPICE,VEGAN,
+Pink Peppercorns,Rosa Beeren,SPICE,VEGAN,
+Sichuan Pepper,Szechuanpfeffer,SPICE,VEGAN,
+Sweet Paprika,Paprikapulver edelsüß,SPICE,VEGAN,
+Hot Paprika,Paprikapulver rosenscharf,SPICE,VEGAN,
+Smoked Paprika,Geräuchertes Paprikapulver,SPICE,VEGAN,
+Cayenne Pepper,Cayennepfeffer,SPICE,VEGAN,
+Chili Flakes,Chiliflocken,SPICE,VEGAN,
+Chili Powder,Chilipulver,SPICE,VEGAN,
+Cumin,Kreuzkümmel,SPICE,VEGAN,
+Caraway,Kümmel,SPICE,VEGAN,
+Coriander Seeds,Koriandersamen,SPICE,VEGAN,
+Turmeric,Kurkuma,SPICE,VEGAN,
+Ginger,Ingwer,SPICE,VEGAN,
+Ground Ginger,Ingwerpulver,SPICE,VEGAN,
+Cinnamon,Zimt,SPICE,VEGAN,
+Cinnamon Stick,Zimtstange,SPICE,VEGAN,
+Nutmeg,Muskatnuss,SPICE,VEGAN,
+Mace,Muskatblüte,SPICE,VEGAN,
+Cloves,Gewürznelken,SPICE,VEGAN,
+Allspice,Piment,SPICE,VEGAN,
+Star Anise,Sternanis,SPICE,VEGAN,
+Anise,Anis,SPICE,VEGAN,
+Fennel Seeds,Fenchelsamen,SPICE,VEGAN,
+Cardamom,Kardamom,SPICE,VEGAN,
+Saffron,Safran,SPICE,VEGAN,
+Vanilla Bean,Vanilleschote,SPICE,VEGAN,
+Tonka Bean,Tonkabohne,SPICE,VEGAN,
+Juniper Berries,Wacholderbeeren,SPICE,VEGAN,
+Mustard Seeds,Senfkörner,SPICE,VEGAN,MUSTARD
+Fenugreek,Bockshornklee,SPICE,VEGAN,
+Asafoetida,Asant,SPICE,VEGAN,
+Sumac,Sumach,SPICE,VEGAN,
+Garam Masala,Garam Masala,SPICE,VEGAN,
+Curry Powder,Currypulver,SPICE,VEGAN,
+Five Spice Powder,Fünf-Gewürze-Pulver,SPICE,VEGAN,
+Ras el Hanout,Ras el Hanout,SPICE,VEGAN,
+Za'atar,Za'atar,SPICE,VEGAN,
+Garlic Powder,Knoblauchpulver,SPICE,VEGAN,
+Onion Powder,Zwiebelpulver,SPICE,VEGAN,
+Gingerbread Spice,Lebkuchengewürz,SPICE,VEGAN,
+Rice,Reis,GRAIN,VEGAN,
+Long Grain Rice,Langkornreis,GRAIN,VEGAN,
+Basmati Rice,Basmatireis,GRAIN,VEGAN,
+Jasmine Rice,Jasminreis,GRAIN,VEGAN,
+Risotto Rice,Risottoreis,GRAIN,VEGAN,
+Brown Rice,Vollkornreis,GRAIN,VEGAN,
+Wild Rice,Wildreis,GRAIN,VEGAN,
+Sushi Rice,Sushireis,GRAIN,VEGAN,
+Pudding Rice,Milchreis,GRAIN,VEGAN,
+Wheat Flour,Weizenmehl,GRAIN,VEGAN,GLUTEN
+Whole Wheat Flour,Weizenvollkornmehl,GRAIN,VEGAN,GLUTEN
+Spelt Flour,Dinkelmehl,GRAIN,VEGAN,GLUTEN
+Rye Flour,Roggenmehl,GRAIN,VEGAN,GLUTEN
+Buckwheat Flour,Buchweizenmehl,GRAIN,VEGAN,
+Rice Flour,Reismehl,GRAIN,VEGAN,
+Corn Starch,Speisestärke,GRAIN,VEGAN,
+Potato Starch,Kartoffelstärke,GRAIN,VEGAN,
+Semolina,Weichweizengrieß,GRAIN,VEGAN,GLUTEN
+Durum Wheat Semolina,Hartweizengrieß,GRAIN,VEGAN,GLUTEN
+Polenta,Polenta,GRAIN,VEGAN,
+Couscous,Couscous,GRAIN,VEGAN,GLUTEN
+Bulgur,Bulgur,GRAIN,VEGAN,GLUTEN
+Quinoa,Quinoa,GRAIN,VEGAN,
+Millet,Hirse,GRAIN,VEGAN,
+Buckwheat,Buchweizen,GRAIN,VEGAN,
+Pearl Barley,Graupen,GRAIN,VEGAN,GLUTEN
+Rolled Oats,Haferflocken,GRAIN,VEGAN,GLUTEN
+Spelt,Dinkel,GRAIN,VEGAN,GLUTEN
+Green Spelt,Grünkern,GRAIN,VEGAN,GLUTEN
+Amaranth,Amaranth,GRAIN,VEGAN,
+Spaghetti,Spaghetti,PASTA,VEGAN,GLUTEN
+Penne,Penne,PASTA,VEGAN,GLUTEN
+Fusilli,Fusilli,PASTA,VEGAN,GLUTEN
+Farfalle,Farfalle,PASTA,VEGAN,GLUTEN
+Rigatoni,Rigatoni,PASTA,VEGAN,GLUTEN
+Macaroni,Makkaroni,PASTA,VEGAN,GLUTEN
+Tagliatelle,Tagliatelle,PASTA,VEGAN,GLUTEN
+Pappardelle,Pappardelle,PASTA,VEGAN,GLUTEN
+Linguine,Linguine,PASTA,VEGAN,GLUTEN
+Orecchiette,Orecchiette,PASTA,VEGAN,GLUTEN
+Orzo,Kritharaki,PASTA,VEGAN,GLUTEN
+Lasagna Sheets,Lasagneplatten,PASTA,VEGAN,GLUTEN
+Cannelloni,Cannelloni,PASTA,VEGAN,GLUTEN
+Tortellini,Tortellini,PASTA,VEGETARIAN,GLUTEN;EGGS;MILK
+Ravioli,Ravioli,PASTA,VEGETARIAN,GLUTEN;EGGS;MILK
+Gnocchi,Gnocchi,PASTA,VEGAN,GLUTEN
+Egg Noodles,Eiernudeln,PASTA,VEGETARIAN,GLUTEN;EGGS
+Spätzle,Spätzle,PASTA,VEGETARIAN,GLUTEN;EGGS
+Rice Noodles,Reisnudeln,PASTA,VEGAN,
+Glass Noodles,Glasnudeln,PASTA,VEGAN,
+Udon Noodles,Udon-Nudeln,PASTA,VEGAN,GLUTEN
+Soba Noodles,Soba-Nudeln,PASTA,VEGAN,GLUTEN
+Ramen Noodles,Ramen-Nudeln,PASTA,VEGAN,GLUTEN
+Bread,Brot,BREAD,VEGAN,GLUTEN
+Toast Bread,Toastbrot,BREAD,VEGAN,GLUTEN
+Baguette,Baguette,BREAD,VEGAN,GLUTEN
+Ciabatta,Ciabatta,BREAD,VEGAN,GLUTEN
+Bread Rolls,Brötchen,BREAD,VEGAN,GLUTEN
+Pita Bread,Pitabrot,BREAD,VEGAN,GLUTEN
+Flatbread,Fladenbrot,BREAD,VEGAN,GLUTEN
+Naan,Naan,BREAD,VEGETARIAN,GLUTEN;MILK
+Wheat Tortillas,Weizentortillas,BREAD,VEGAN,GLUTEN
+Corn Tortillas,Maistortillas,BREAD,VEGAN,
+Breadcrumbs,Paniermehl,BREAD,VEGAN,GLUTEN
+Panko,Panko,BREAD,VEGAN,GLUTEN
+Puff Pastry,Blätterteig,BREAD,VEGAN,GLUTEN
+Shortcrust Pastry,Mürbeteig,BREAD,VEGETARIAN,GLUTEN;MILK
+Filo Pastry,Filoteig,BREAD,VEGAN,GLUTEN
+Pizza Dough,Pizzateig,BREAD,VEGAN,GLUTEN
+Rice Paper,Reispapier,BREAD,VEGAN,
+Lentils,Linsen,LEGUME,VEGAN,
+Red Lentils,Rote Linsen,LEGUME,VEGAN,
+Beluga Lentils,Belugalinsen,LEGUME,VEGAN,
+Brown Lentils,Tellerlinsen,LEGUME,VEGAN,
+Chickpeas,Kichererbsen,LEGUME,VEGAN,
+Kidney Beans,Kidneybohnen,LEGUME,VEGAN,
+White Beans,Weiße Bohnen,LEGUME,VEGAN,
+Black Beans,Schwarze Bohnen,LEGUME,VEGAN,
+Borlotti Beans,Borlottibohnen,LEGUME,VEGAN,
+Lima Beans,Limabohnen,LEGUME,VEGAN,
+Broad Beans,Dicke Bohnen,LEGUME,VEGAN,
+Mung Beans,Mungbohnen,LEGUME,VEGAN,
+Split Peas,Schälerbsen,LEGUME,VEGAN,
+Soybeans,Sojabohnen,LEGUME,VEGAN,SOY
+Chickpea Flour,Kichererbsenmehl,LEGUME,VEGAN,
+Tofu,Tofu,PLANT_PROTEIN,VEGAN,SOY
+Smoked Tofu,Räuchertofu,PLANT_PROTEIN,VEGAN,SOY
+Silken Tofu,Seidentofu,PLANT_PROTEIN,VEGAN,SOY
+Tempeh,Tempeh,PLANT_PROTEIN,VEGAN,SOY
+Seitan,Seitan,PLANT_PROTEIN,VEGAN,GLUTEN
+Textured Soy Protein,Sojagranulat,PLANT_PROTEIN,VEGAN,SOY
+Almonds,Mandeln,NUT_SEED,VEGAN,TREE_NUTS
+Ground Almonds,Gemahlene Mandeln,NUT_SEED,VEGAN,TREE_NUTS
+Flaked Almonds,Mandelblättchen,NUT_SEED,VEGAN,TREE_NUTS
+Hazelnuts,Haselnüsse,NUT_SEED,VEGAN,TREE_NUTS
+Ground Hazelnuts,Gemahlene Haselnüsse,NUT_SEED,VEGAN,TREE_NUTS
+Walnuts,Walnüsse,NUT_SEED,VEGAN,TREE_NUTS
+Pecans,Pekannüsse,NUT_SEED,VEGAN,TREE_NUTS
+Cashews,Cashewkerne,NUT_SEED,VEGAN,TREE_NUTS
+Pistachios,Pistazien,NUT_SEED,VEGAN,TREE_NUTS
+Peanuts,Erdnüsse,NUT_SEED,VEGAN,PEANUTS
+Macadamia Nuts,Macadamianüsse,NUT_SEED,VEGAN,TREE_NUTS
+Brazil Nuts,Paranüsse,NUT_SEED,VEGAN,TREE_NUTS
+Pine Nuts,Pinienkerne,NUT_SEED,VEGAN,
+Chestnuts,Maronen,NUT_SEED,VEGAN,
+Desiccated Coconut,Kokosraspeln,NUT_SEED,VEGAN,
+Sesame Seeds,Sesam,NUT_SEED,VEGAN,SESAME
+Sunflower Seeds,Sonnenblumenkerne,NUT_SEED,VEGAN,
+Pumpkin Seeds,Kürbiskerne,NUT_SEED,VEGAN,
+Flaxseed,Leinsamen,NUT_SEED,VEGAN,
+Chia Seeds,Chiasamen,NUT_SEED,VEGAN,
+Poppy Seeds,Mohn,NUT_SEED,VEGAN,
+Hemp Seeds,Hanfsamen,NUT_SEED,VEGAN,
+Peanut Butter,Erdnussbutter,NUT_SEED,VEGAN,PEANUTS
+Tahini,Tahin,NUT_SEED,VEGAN,SESAME
+Almond Butter,Mandelmus,NUT_SEED,VEGAN,TREE_NUTS
+Milk,Milch,DAIRY,VEGETARIAN,MILK
+Whole Milk,Vollmilch,DAIRY,VEGETARIAN,MILK
+Low-fat Milk,Fettarme Milch,DAIRY,VEGETARIAN,MILK
+Buttermilk,Buttermilch,DAIRY,VEGETARIAN,MILK
+Kefir,Kefir,DAIRY,VEGETARIAN,MILK
+Cream,Sahne,DAIRY,VEGETARIAN,MILK
+Whipping Cream,Schlagsahne,DAIRY,VEGETARIAN,MILK
+Cooking Cream,Kochsahne,DAIRY,VEGETARIAN,MILK
+Sour Cream,Saure Sahne,DAIRY,VEGETARIAN,MILK
+Schmand,Schmand,DAIRY,VEGETARIAN,MILK
+Crème Fraîche,Crème fraîche,DAIRY,VEGETARIAN,MILK
+Butter,Butter,DAIRY,VEGETARIAN,MILK
+Clarified Butter,Butterschmalz,DAIRY,VEGETARIAN,MILK
+Ghee,Ghee,DAIRY,VEGETARIAN,MILK
+Yogurt,Joghurt,DAIRY,VEGETARIAN,MILK
+Greek Yogurt,Griechischer Joghurt,DAIRY,VEGETARIAN,MILK
+Quark,Quark,DAIRY,VEGETARIAN,MILK
+Cottage Cheese,Hüttenkäse,DAIRY,VEGETARIAN,MILK
+Cream Cheese,Frischkäse,DAIRY,VEGETARIAN,MILK
+Mascarpone,Mascarpone,DAIRY,VEGETARIAN,MILK
+Ricotta,Ricotta,DAIRY,VEGETARIAN,MILK
+Mozzarella,Mozzarella,DAIRY,VEGETARIAN,MILK
+Buffalo Mozzarella,Büffelmozzarella,DAIRY,VEGETARIAN,MILK
+Burrata,Burrata,DAIRY,VEGETARIAN,MILK
+Parmesan,Parmesan,DAIRY,VEGETARIAN,MILK
+Grana Padano,Grana Padano,DAIRY,VEGETARIAN,MILK
+Pecorino,Pecorino,DAIRY,VEGETARIAN,MILK
+Gouda,Gouda,DAIRY,VEGETARIAN,MILK
+Edam,Edamer,DAIRY,VEGETARIAN,MILK
+Emmental,Emmentaler,DAIRY,VEGETARIAN,MILK
+Gruyère,Greyerzer,DAIRY,VEGETARIAN,MILK
+Appenzeller,Appenzeller,DAIRY,VEGETARIAN,MILK
+Mountain Cheese,Bergkäse,DAIRY,VEGETARIAN,MILK
+Tilsit,Tilsiter,DAIRY,VEGETARIAN,MILK
+Cheddar,Cheddar,DAIRY,VEGETARIAN,MILK
+Manchego,Manchego,DAIRY,VEGETARIAN,MILK
+Raclette Cheese,Raclettekäse,DAIRY,VEGETARIAN,MILK
+Feta,Feta,DAIRY,VEGETARIAN,MILK
+Halloumi,Halloumi,DAIRY,VEGETARIAN,MILK
+Goat Cheese,Ziegenkäse,DAIRY,VEGETARIAN,MILK
+Camembert,Camembert,DAIRY,VEGETARIAN,MILK
+Brie,Brie,DAIRY,VEGETARIAN,MILK
+Gorgonzola,Gorgonzola,DAIRY,VEGETARIAN,MILK
+Roquefort,Roquefort,DAIRY,VEGETARIAN,MILK
+Condensed Milk,Kondensmilch,DAIRY,VEGETARIAN,MILK
+Sweetened Condensed Milk,Gezuckerte Kondensmilch,DAIRY,VEGETARIAN,MILK
+Milk Powder,Milchpulver,DAIRY,VEGETARIAN,MILK
+Oat Milk,Haferdrink,DAIRY_ALTERNATIVE,VEGAN,GLUTEN
+Soy Milk,Sojadrink,DAIRY_ALTERNATIVE,VEGAN,SOY
+Almond Milk,Mandeldrink,DAIRY_ALTERNATIVE,VEGAN,TREE_NUTS
+Rice Milk,Reisdrink,DAIRY_ALTERNATIVE,VEGAN,
+Coconut Milk,Kokosmilch,DAIRY_ALTERNATIVE,VEGAN,
+Coconut Cream,Kokoscreme,DAIRY_ALTERNATIVE,VEGAN,
+Soy Yogurt,Sojajoghurt,DAIRY_ALTERNATIVE,VEGAN,SOY
+Plant-based Cooking Cream,Pflanzliche Kochcreme,DAIRY_ALTERNATIVE,VEGAN,
+Egg,Ei,EGG,VEGETARIAN,EGGS
+Egg Yolk,Eigelb,EGG,VEGETARIAN,EGGS
+Egg White,Eiweiß,EGG,VEGETARIAN,EGGS
+Quail Eggs,Wachteleier,EGG,VEGETARIAN,EGGS
+Olive Oil,Olivenöl,OIL_FAT,VEGAN,
+Extra Virgin Olive Oil,Natives Olivenöl extra,OIL_FAT,VEGAN,
+Sunflower Oil,Sonnenblumenöl,OIL_FAT,VEGAN,
+Rapeseed Oil,Rapsöl,OIL_FAT,VEGAN,
+Vegetable Oil,Pflanzenöl,OIL_FAT,VEGAN,
+Sesame Oil,Sesamöl,OIL_FAT,VEGAN,SESAME
+Coconut Oil,Kokosöl,OIL_FAT,VEGAN,
+Peanut Oil,Erdnussöl,OIL_FAT,VEGAN,PEANUTS
+Walnut Oil,Walnussöl,OIL_FAT,VEGAN,TREE_NUTS
+Pumpkin Seed Oil,Kürbiskernöl,OIL_FAT,VEGAN,
+Linseed Oil,Leinöl,OIL_FAT,VEGAN,
+Truffle Oil,Trüffelöl,OIL_FAT,VEGAN,
+Lard,Schweineschmalz,OIL_FAT,OMNIVORE,
+Goose Fat,Gänseschmalz,OIL_FAT,OMNIVORE,
+Margarine,Margarine,OIL_FAT,VEGAN,
+Sugar,Zucker,SWEETENER,VEGAN,
+Brown Sugar,Brauner Zucker,SWEETENER,VEGAN,
+Cane Sugar,Rohrzucker,SWEETENER,VEGAN,
+Powdered Sugar,Puderzucker,SWEETENER,VEGAN,
+Vanilla Sugar,Vanillezucker,SWEETENER,VEGAN,
+Gelling Sugar,Gelierzucker,SWEETENER,VEGAN,
+Coconut Sugar,Kokosblütenzucker,SWEETENER,VEGAN,
+Honey,Honig,SWEETENER,VEGETARIAN,
+Maple Syrup,Ahornsirup,SWEETENER,VEGAN,
+Agave Syrup,Agavendicksaft,SWEETENER,VEGAN,
+Sugar Beet Syrup,Zuckerrübensirup,SWEETENER,VEGAN,
+Molasses,Melasse,SWEETENER,VEGAN,
+Erythritol,Erythrit,SWEETENER,VEGAN,
+Baking Powder,Backpulver,BAKING,VEGAN,
+Baking Soda,Natron,BAKING,VEGAN,
+Baker's Ammonia,Hirschhornsalz,BAKING,VEGAN,
+Dry Yeast,Trockenhefe,BAKING,VEGAN,
+Fresh Yeast,Frischhefe,BAKING,VEGAN,
+Gelatin,Gelatine,BAKING,OMNIVORE,
+Agar Agar,Agar-Agar,BAKING,VEGAN,
+Pectin,Pektin,BAKING,VEGAN,
+Cream Stabilizer,Sahnesteif,BAKING,VEGAN,
+Custard Powder,Puddingpulver,BAKING,VEGAN,
+Cocoa Powder,Kakaopulver,BAKING,VEGAN,
+Dark Chocolate,Zartbitterschokolade,BAKING,VEGAN,SOY
+Milk Chocolate,Vollmilchschokolade,BAKING,VEGETARIAN,MILK;SOY
+White Chocolate,Weiße Schokolade,BAKING,VEGETARIAN,MILK;SOY
+Couverture,Kuvertüre,BAKING,VEGETARIAN,MILK;SOY
+Chocolate Chips,Schokotropfen,BAKING,VEGETARIAN,MILK;SOY
+Vanilla Extract,Vanilleextrakt,BAKING,VEGAN,
+Bitter Almond Flavoring,Bittermandelaroma,BAKING,VEGAN,TREE_NUTS
+Marzipan,Marzipan,BAKING,VEGAN,TREE_NUTS
+Ladyfingers,Löffelbiskuits,BAKING,VEGETARIAN,GLUTEN;EGGS
+Mustard,Senf,CONDIMENT,VEGAN,MUSTARD
+Dijon Mustard,Dijonsenf,CONDIMENT,VEGAN,MUSTARD
+Wholegrain Mustard,Körniger Senf,CONDIMENT,VEGAN,MUSTARD
+Ketchup,Ketchup,CONDIMENT,VEGAN,
+Mayonnaise,Mayonnaise,CONDIMENT,VEGETARIAN,EGGS;MUSTARD
+Soy Sauce,Sojasauce,CONDIMENT,VEGAN,SOY;GLUTEN
+Fish Sauce,Fischsauce,CONDIMENT,PESCATARIAN,FISH
+Oyster Sauce,Austernsauce,CONDIMENT,PESCATARIAN,MOLLUSCS;SOY;GLUTEN
+Hoisin Sauce,Hoisinsauce,CONDIMENT,VEGAN,SOY;GLUTEN
+Worcestershire Sauce,Worcestersauce,CONDIMENT,PESCATARIAN,FISH
+Sriracha,Sriracha,CONDIMENT,VEGAN,
+Sambal Oelek,Sambal Oelek,CONDIMENT,VEGAN,
+Harissa,Harissa,CONDIMENT,VEGAN,
+Gochujang,Gochujang,CONDIMENT,VEGAN,SOY;GLUTEN
+Miso Paste,Misopaste,CONDIMENT,VEGAN,SOY
+Red Curry Paste,Rote Currypaste,CONDIMENT,VEGAN,
+Green Curry Paste,Grüne Currypaste,CONDIMENT,VEGAN,
+Tamarind Paste,Tamarindenpaste,CONDIMENT,VEGAN,
+Wasabi,Wasabi,CONDIMENT,VEGAN,
+Capers,Kapern,CONDIMENT,VEGAN,
+Mirin,Mirin,CONDIMENT,VEGAN,
+Vinegar,Essig,CONDIMENT,VEGAN,
+White Wine Vinegar,Weißweinessig,CONDIMENT,VEGAN,SULPHITES
+Red Wine Vinegar,Rotweinessig,CONDIMENT,VEGAN,SULPHITES
+Balsamic Vinegar,Balsamicoessig,CONDIMENT,VEGAN,SULPHITES
+Apple Cider Vinegar,Apfelessig,CONDIMENT,VEGAN,
+Rice Vinegar,Reisessig,CONDIMENT,VEGAN,
+Vegetable Stock,Gemüsebrühe,CONDIMENT,VEGAN,CELERY
+Chicken Stock,Hühnerbrühe,CONDIMENT,OMNIVORE,CELERY
+Beef Stock,Rinderbrühe,CONDIMENT,OMNIVORE,CELERY
+Fish Stock,Fischfond,CONDIMENT,PESCATARIAN,FISH;CELERY
+Water,Wasser,BEVERAGE,VEGAN,
+Sparkling Water,Mineralwasser,BEVERAGE,VEGAN,
+White Wine,Weißwein,BEVERAGE,VEGAN,SULPHITES
+Red Wine,Rotwein,BEVERAGE,VEGAN,SULPHITES
+Beer,Bier,BEVERAGE,VEGAN,GLUTEN
+Port Wine,Portwein,BEVERAGE,VEGAN,SULPHITES
+Sherry,Sherry,BEVERAGE,VEGAN,SULPHITES
+Rum,Rum,BEVERAGE,VEGAN,
+Brandy,Weinbrand,BEVERAGE,VEGAN,
+Amaretto,Amaretto,BEVERAGE,VEGAN,TREE_NUTS
+Coffee,Kaffee,BEVERAGE,VEGAN,
+Espresso,Espresso,BEVERAGE,VEGAN,
+Orange Juice,Orangensaft,BEVERAGE,VEGAN,
+Apple Juice,Apfelsaft,BEVERAGE,VEGAN,
+Lemon Juice,Zitronensaft,BEVERAGE,VEGAN,
+Nori,Nori-Algen,OTHER,VEGAN,
+Wakame,Wakame-Algen,OTHER,VEGAN,
+Kombu,Kombu-Algen,OTHER,VEGAN,

@@ -31,12 +31,14 @@ public class UserUiDTO {
     private CookingSkill cookingSkill;
 
     @NotNull
+    private Boolean newsletterEnabled;
+
+    @NotNull
     private List<Cuisine> preferredCuisines = new ArrayList<>();
 
     @NotNull
     private List<Allergen> allergens = new ArrayList<>();
 
-    @Valid
     @NotNull
-    private List<IngredientUiDTO> dislikedIngredients = new ArrayList<>();
+    private List<@Valid IngredientUiDTO> dislikedIngredients = new ArrayList<>();
 }
