@@ -22,7 +22,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
-import java.util.Collection;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -88,6 +88,10 @@ public class RecipeService {
                     return recipeMapper.toAiDTO(recipe);
                 });
     }
+    
+    public Optional<RecipeUiDTO> getRandomPublic() {
+        return recipeQueries.findRandomPublic().map(recipeMapper::toUiDTO);
+    }
 
     public boolean hasPublicRecipes() {
         return recipeRepository.existsByOwnerIsNull();
@@ -111,23 +115,27 @@ public class RecipeService {
      * so a missing owner can never publish a recipe by accident.
      */
     public List<RecipeUiDTO> createPublic(List<RecipeUiDTO> recipes) {
-        return createAll(recipes, null);
+        return createAll(recipes, null, null);
     }
 
-    private List<RecipeUiDTO> createAll(List<RecipeUiDTO> recipes, @Nullable UserEntity owner) {
-        List<RecipeEntity> recipeEntities = recipes.stream()
-                .map(recipe -> recipeMapper.toEntity(recipe, owner, recipe.getSourceUrl()))
-                .toList();
-        List<RecipeIngredientEntity> recipeIngredients = recipeEntities.stream()
-                .flatMap(recipe -> recipe.getIngredients().stream())
-                .toList();
-        List<IngredientEntity> customIngredients = filterForCustomIngredients(recipeIngredients);
-        ingredientService.createAll(customIngredients);
+    /**
+     * Like {@link #createPublic(List)}, the images of the recipes are the reserved images of the uploader.
+     */
+    public List<RecipeUiDTO> createPublic(List<RecipeUiDTO> recipes, UserEntity imageUploader) {
+        return createAll(recipes, null, imageUploader);
+    }
 
-        Collection<RecipeEntity> createdRecipes = recipeRepository.persistAll(recipeEntities);
-        return createdRecipes.stream()
-                .map(recipeMapper::toUiDTO)
-                .toList();
+    private List<RecipeUiDTO> createAll(List<RecipeUiDTO> recipes, @Nullable UserEntity owner,
+                                        @Nullable UserEntity imageUploader) {
+        // Map and persist one recipe after the other: mapping attaches the loaded images to the new recipe,
+        // so it must be persisted before the next mapping loads images again (the query flushes the images).
+        List<RecipeUiDTO> created = new ArrayList<>();
+        for (RecipeUiDTO recipe : recipes) {
+            RecipeEntity recipeEntity = recipeMapper.toEntity(recipe, owner, recipe.getSourceUrl(), imageUploader);
+            ingredientService.createAll(filterForCustomIngredients(recipeEntity.getIngredients()));
+            created.add(recipeMapper.toUiDTO(recipeRepository.persist(recipeEntity)));
+        }
+        return created;
     }
 
     @Transactional

@@ -53,12 +53,21 @@ public abstract class RecipeMapper {
      * - SourceUrl should only be managed by the backend.
      */
     public RecipeEntity toEntity(RecipeUiDTO dto, @Nullable UserEntity owner, @Nullable String existingSourceUrl) {
+        return toEntity(dto, owner, existingSourceUrl, owner);
+    }
+
+    /**
+     * @param imageUploader User that uploaded the images of the DTO. Differs from the owner for public recipes
+     *                      (owner = null), whose images are uploaded by a user.
+     */
+    public RecipeEntity toEntity(RecipeUiDTO dto, @Nullable UserEntity owner, @Nullable String existingSourceUrl,
+                                 @Nullable UserEntity imageUploader) {
         RecipeEntity recipeEntity = toCommonEntity(dto, owner);
         recipeEntity.setId(dto.getId());
         addIngredients(recipeEntity, dto.getIngredients(),
                 ingredient -> ingredientMapper.toEntity(ingredient.getIngredient(), owner));
         recipeEntity.setSourceUrl(existingSourceUrl);
-        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), owner);
+        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), imageUploader);
         recipeEntity.setImages(images);
         return recipeEntity;
     }
