@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   createBrowserRouter,
   createRoutesFromElements,
@@ -20,35 +21,40 @@ import { DocsPage } from "./page/docs/DocsPage.tsx";
 import { FolderPage } from "./page/folders/FolderPage.tsx";
 import { RootLayout } from "./page/layout/RootLayout.tsx";
 
-const router = createBrowserRouter(
-  createRoutesFromElements(
-    <Route element={<RootLayout />}>
-      <Route
-        path={"/"}
-        element={<FeedPage />}
-        handle={AI_CHAT_HANDLE.generic}
-      />
-      <Route path={"/my-recipes"} element={<FolderPage />} />
-      <Route
-        path={"/recipe/:id"}
-        element={<RecipeOverviewPage />}
-        handle={AI_CHAT_HANDLE.recipe}
-      />
-      <Route path={"/recipe-search"} element={<RecipeSearchPage />} />
-      <Route path={"/recipe-creation"} element={<RecipeCreationPage />} />
-      <Route path={"/meal-prepping"} element={<MealPreppingPage />} />
-      <Route
-        path={"/shopping-list"}
-        element={<ShoppingListPage />}
-        handle={AI_CHAT_HANDLE.generic}
-      />
-      <Route path={"/profile"} element={<ProfilePage />} />
+const createRouter = () =>
+  createBrowserRouter(
+    createRoutesFromElements(
+      <Route element={<RootLayout />}>
+        <Route
+          path={"/"}
+          element={<FeedPage />}
+          handle={AI_CHAT_HANDLE.generic}
+        />
+        <Route path={"/my-recipes"} element={<FolderPage />} />
+        <Route
+          path={"/recipe/:id"}
+          element={<RecipeOverviewPage />}
+          handle={AI_CHAT_HANDLE.recipe}
+        />
+        <Route path={"/recipe-search"} element={<RecipeSearchPage />} />
+        <Route path={"/recipe-creation"} element={<RecipeCreationPage />} />
+        <Route path={"/meal-prepping"} element={<MealPreppingPage />} />
+        <Route path={"/shopping-list"} element={<ShoppingListPage />} />
+        <Route path={"/profile"} element={<ProfilePage />} />
 
-      <Route path={"/test"} element={<TestPage />} />
-      <Route path={"/docs"} element={<DocsPage />} />
-      <Route path={"/docs/components"} element={<ComponentsDocsPage />} />
-    </Route>,
-  ),
-);
+        <Route path={"/test"} element={<TestPage />} />
+        <Route path={"/docs"} element={<DocsPage />} />
+        <Route path={"/docs/components"} element={<ComponentsDocsPage />} />
+      </Route>,
+    ),
+  );
 
-export const AllRoutes = () => <RouterProvider router={router} />;
+/**
+ * The router is created when the component is first rendered, not when the module is loaded.
+ * The app is only rendered after the login, so the router reads the URL the login callback restored
+ * (see onSigninCallback) and not the "?code=...&state=..." URL of the Keycloak redirect.
+ */
+export const AllRoutes = () => {
+  const [router] = useState(createRouter);
+  return <RouterProvider router={router} />;
+};

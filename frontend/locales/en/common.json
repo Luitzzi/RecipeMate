@@ -18,7 +18,9 @@
       "saved": "Preferences saved",
       "saveFailed": "Saving failed",
       "loadFailed": "Loading the preferences failed",
-      "dislikedIngredients": "Disliked ingredients"
+      "dislikedIngredients": "Disliked ingredients",
+      "newsletterEnabled": "Weekly newsletter",
+      "newsletterEnabledHelp": "Every Monday you receive an email with a random recipe."
     },
     "info": {
       "title": "Personal details",

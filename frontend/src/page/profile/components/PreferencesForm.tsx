@@ -1,4 +1,4 @@
-import { Button, Form, Select, Skeleton } from "antd";
+import { Button, Form, Select, Skeleton, Switch } from "antd";
 import { useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -76,6 +76,7 @@ export const PreferencesForm = () => {
       form={form}
       layout={"vertical"}
       onFinish={onFinish}
+      initialValues={{ [PREFERENCES_FORM_FIELDS.newsletterEnabled]: false }}
       disabled={!preferences || !ingredients}
     >
       <SectionHeader title={t("profile.preferences.title")} />
@@ -133,6 +134,14 @@ export const PreferencesForm = () => {
             label: ingredient.name,
           }))}
         />
+      </Form.Item>
+      <Form.Item
+        name={PREFERENCES_FORM_FIELDS.newsletterEnabled}
+        label={t("profile.preferences.newsletterEnabled")}
+        extra={t("profile.preferences.newsletterEnabledHelp")}
+        valuePropName={"checked"}
+      >
+        <Switch />
       </Form.Item>
       <Button type={"primary"} htmlType={"submit"} loading={saving}>
         {t("buttons.save")}

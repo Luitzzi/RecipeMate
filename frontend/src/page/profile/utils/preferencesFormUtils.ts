@@ -9,7 +9,11 @@ import {
 
 export type PreferencesFormValues = Pick<
   UserUiDTO,
-  "diet" | "cookingSkill" | "preferredCuisines" | "allergens"
+  | "diet"
+  | "cookingSkill"
+  | "preferredCuisines"
+  | "allergens"
+  | "newsletterEnabled"
 > & {
   // The select works with ids, the DTO with whole ingredients
   dislikedIngredientIds: number[];
@@ -21,6 +25,7 @@ export const PREFERENCES_FORM_FIELDS = {
   preferredCuisines: "preferredCuisines",
   allergens: "allergens",
   dislikedIngredientIds: "dislikedIngredientIds",
+  newsletterEnabled: "newsletterEnabled",
 } as const satisfies Record<
   keyof PreferencesFormValues,
   keyof PreferencesFormValues
@@ -107,6 +112,7 @@ export const toFormValues = (dto: UserUiDTO): PreferencesFormValues => ({
   cookingSkill: dto.cookingSkill,
   preferredCuisines: dto.preferredCuisines,
   allergens: dto.allergens,
+  newsletterEnabled: dto.newsletterEnabled,
   dislikedIngredientIds: dto.dislikedIngredients.flatMap((i) =>
     i.id === undefined ? [] : [i.id],
   ),
