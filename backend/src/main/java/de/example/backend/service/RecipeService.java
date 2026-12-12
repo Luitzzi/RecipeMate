@@ -83,6 +83,14 @@ public class RecipeService {
                 });
     }
 
+    /**
+     * Random public recipe (owner = null), empty if there is none.
+     */
+    @org.springframework.transaction.annotation.Transactional(readOnly = true)
+    public Optional<RecipeUiDTO> getRandomPublic() {
+        return recipeQueries.findRandomPublic().map(recipeMapper::toUiDTO);
+    }
+
     public boolean hasPublicRecipes() {
         return recipeRepository.existsByOwnerIsNull();
     }
