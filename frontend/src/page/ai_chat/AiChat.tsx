@@ -34,6 +34,10 @@ export const AiChat = () => {
   const gutter = screens.md
     ? tokens.layout.gutter.desktop
     : tokens.layout.gutter.mobile;
+  // Distance of the button to the viewport bottom: clears the tab bar on phones
+  const bottomOffset = screens.md
+    ? gutter
+    : tokens.layout.mobileTabBarHeight + gutter;
 
   // --- Render ---
   if (!currentView) return null;
@@ -57,7 +61,7 @@ export const AiChat = () => {
         container: {
           display: "flex",
           flexDirection: "column",
-          maxHeight: `calc(100dvh - ${FLOAT_BUTTON_SIZE + POPOVER_ARROW_GAP + 2 * gutter}px)`,
+          maxHeight: `calc(100dvh - ${FLOAT_BUTTON_SIZE + POPOVER_ARROW_GAP + gutter + bottomOffset}px)`,
           boxShadow: tokens.shadow.popup,
           padding: 0,
           overflow: "hidden",
@@ -115,7 +119,7 @@ export const AiChat = () => {
         onClick={() => setOpen(!open)}
         style={{
           insetInlineEnd: gutter,
-          insetBlockEnd: gutter,
+          insetBlockEnd: bottomOffset,
           width: FLOAT_BUTTON_SIZE,
           height: "auto",
           aspectRatio: 1,

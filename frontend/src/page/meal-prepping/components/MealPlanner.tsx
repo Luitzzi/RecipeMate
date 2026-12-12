@@ -1,0 +1,248 @@
+import { Button, Flex, Grid, Space, Spin, Tooltip, Typography } from "antd";
+import dayjs, { type Dayjs } from "dayjs";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLayoutEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
+
+import { useImageUrls } from "#/common/hooks/useImageUrls.ts";
+import { AgendaDay } from "#/page/meal-prepping/components/AgendaDay.tsx";
+import { WeekSummaryBar } from "#/page/meal-prepping/components/WeekSummaryBar.tsx";
+import { useActiveDay } from "#/page/meal-prepping/hooks/useActiveDay.ts";
+import { useMealPlanDays } from "#/page/meal-prepping/hooks/useMealPlanDays.ts";
+import { usePlannedRecipes } from "#/page/meal-prepping/hooks/usePlannedRecipes.ts";
+import MealDrawer, {
+  type PlannedRecipe,
+} from "#/page/meal-prepping/MealDrawer.tsx";
+import {
+  formatWeekRange,
+  startOfWeek,
+  weekNumber,
+} from "#/page/meal-prepping/utils/mealPlanDates.ts";
+import { WeekStrip } from "#/page/meal-prepping/WeekStrip.tsx";
+import { tokens } from "#/theme/tokens.ts";
+
+const DAYS_SHOWN = 14;
+
+/** Space below the last day, so it can be scrolled up to the header as well. */
+const END_SPACE = "60vh";
+
+type MealPlannerProps = {
+  weekStart: Dayjs;
+  initialDate: Dayjs;
+  onLeaveRange: (date: Dayjs) => void;
+};
+
+/** Agenda of two weeks with the week strip on top and the week summary below. */
+export const MealPlanner = (props: MealPlannerProps) => {
+  const { weekStart, initialDate, onLeaveRange } = props;
+
+  const { t, i18n } = useTranslation("mealPrepping");
+  const getImageUrl = useImageUrls();
+  const screens = Grid.useBreakpoint();
+  const mobile = !screens.md;
+  const gutter = mobile
+    ? tokens.layout.gutter.mobile
+    : tokens.layout.gutter.desktop;
+
+  const [shoppingOpen, setShoppingOpen] = useState(false);
+
+  const dates = useMemo(
+    () => Array.from({ length: DAYS_SHOWN }, (_, i) => weekStart.add(i, "day")),
+    [weekStart],
+  );
+
+  const indexOf = (date: Dayjs) =>
+    dates.findIndex((shown) => shown.isSame(date, "day"));
+
+  const initialIndex = Math.max(0, indexOf(initialDate));
+  const { headerRef, dayRef, headerHeight, activeIndex, scrollToDay } =
+    useActiveDay(initialIndex);
+
+  const activeDate = dates[activeIndex];
+  const activeMonday = startOfWeek(activeDate);
+  const weekDates = dates.filter((date) =>
+    startOfWeek(date).isSame(activeMonday, "day"),
+  );
+
+  const { loaded, loadError, getDay, changeDay } = useMealPlanDays(dates);
+
+  const { recipesById, addRecipe } = usePlannedRecipes(
+    dates.flatMap((date) => getDay(date).recipeIds),
+  );
+
+  // --- Navigation ---
+  useLayoutEffect(() => {
+    if (loaded) scrollToDay(initialIndex, "auto");
+  }, [loaded, initialIndex, scrollToDay]);
+
+  // The window keeps its scroll position across routes
+  useLayoutEffect(() => () => window.scrollTo(0, 0), []);
+
+  const goTo = (date: Dayjs) => {
+    const index = indexOf(date);
+    if (index === -1) onLeaveRange(date);
+    else scrollToDay(index);
+  };
+
+  // --- Summary of the active week ---
+  const weekRecipeIds = weekDates.flatMap((date) => getDay(date).recipeIds);
+  const weekIngredients = new Set(
+    weekRecipeIds
+      .flatMap((id) => recipesById.get(id)?.ingredients ?? [])
+      .map(({ ingredient }) => ingredient.id ?? ingredient.name),
+  );
+  const shoppingEntries: PlannedRecipe[] = weekDates.flatMap((date) =>
+    getDay(date)
+      .recipeIds.map((id) => recipesById.get(id))
+      .filter((recipe) => recipe !== undefined)
+      .map((recipe) => ({ date, recipe })),
+  );
+
+  const renderAgenda = () => {
+    if (loadError)
+      return (
+        <Typography.Text
+          type="danger"
+          style={{ display: "block", padding: gutter }}
+        >
+          {t("loadFailed")}
+        </Typography.Text>
+      );
+
+    if (!loaded)
+      return (
+        <Flex align="center" justify="center" style={{ minHeight: END_SPACE }}>
+          <Spin />
+        </Flex>
+      );
+
+    return (
+      <>
+        {dates.map((date, index) => {
+          const day = getDay(date);
+          return (
+            <AgendaDay
+              key={day.date}
+              ref={dayRef(index)}
+              date={date}
+              day={day}
+              onPickRecipe={addRecipe}
+              recipesById={recipesById}
+              getImageUrl={getImageUrl}
+              gutter={gutter}
+              headerHeight={headerHeight}
+              onChange={(next) => changeDay(day, next)}
+            />
+          );
+        })}
+        <Flex
+          justify="center"
+          style={{ minHeight: END_SPACE, paddingTop: tokens.padding.large }}
+        >
+          <Typography.Text type="secondary">{t("endOfPlan")}</Typography.Text>
+        </Flex>
+      </>
+    );
+  };
+
+  return (
+    <div
+      style={{
+        marginInline: -gutter,
+        marginTop: -gutter,
+        marginBottom: mobile ? -gutter : 0,
+      }}
+    >
+      <Flex
+        ref={headerRef}
+        vertical
+        gap={tokens.gap.small}
+        style={{
+          position: "sticky",
+          top: 0,
+          zIndex: 2,
+          padding: `${tokens.padding.medium}px ${gutter}px ${tokens.padding.small}px`,
+          background: tokens.color.background.container,
+          borderBottom: tokens.border,
+        }}
+      >
+        <Flex justify="space-between" align="center" gap={tokens.gap.small}>
+          <Flex vertical style={{ minWidth: 0 }}>
+            <Typography.Title level={4} style={{ margin: 0 }}>
+              {t("title")}
+            </Typography.Title>
+            <Typography.Text
+              type="secondary"
+              style={{ fontSize: tokens.fontSize.small }}
+            >
+              {t("weekLabel", {
+                week: weekNumber(activeDate),
+                range: formatWeekRange(
+                  activeDate,
+                  i18n.resolvedLanguage,
+                  "short",
+                ),
+              })}
+            </Typography.Text>
+          </Flex>
+
+          <Space.Compact>
+            <Tooltip title={t("previousWeek")}>
+              <Button
+                icon={<ChevronLeft size={tokens.iconSize.medium} />}
+                aria-label={t("previousWeek")}
+                onClick={() => goTo(activeMonday.subtract(7, "day"))}
+              />
+            </Tooltip>
+            <Button onClick={() => goTo(dayjs())}>{t("today")}</Button>
+            <Tooltip title={t("nextWeek")}>
+              <Button
+                icon={<ChevronRight size={tokens.iconSize.medium} />}
+                aria-label={t("nextWeek")}
+                onClick={() => goTo(activeMonday.add(7, "day"))}
+              />
+            </Tooltip>
+          </Space.Compact>
+        </Flex>
+
+        <WeekStrip
+          days={weekDates}
+          selected={activeDate}
+          isPlanned={(date) => getDay(date).recipeIds.length > 0}
+          onSelect={goTo}
+        />
+      </Flex>
+
+      {renderAgenda()}
+
+      {loaded && (
+        <div
+          style={{
+            position: "sticky",
+            // Above the sticky tab bar and its top border
+            bottom: mobile
+              ? tokens.layout.mobileTabBarHeight + tokens.borderWidth
+              : 0,
+            zIndex: 1,
+            padding: `${tokens.padding.small}px ${gutter}px`,
+            background: tokens.color.background.container,
+            borderTop: tokens.border,
+          }}
+        >
+          <WeekSummaryBar
+            week={weekNumber(activeDate)}
+            recipeCount={weekRecipeIds.length}
+            ingredientCount={weekIngredients.size}
+            onShop={() => setShoppingOpen(true)}
+          />
+        </div>
+      )}
+
+      <MealDrawer
+        open={shoppingOpen}
+        onClose={() => setShoppingOpen(false)}
+        entries={shoppingEntries}
+      />
+    </div>
+  );
+};

@@ -7,7 +7,6 @@ import {
 } from "react-router";
 
 import FeedPage from "#/page/feed/FeedPage.tsx";
-import MealPreppingPage from "#/page/meal-prepping/ShoppingListPage.tsx";
 import { RecipeOverviewPage } from "#/page/recipe/overview/RecipeOverviewPage.tsx";
 import { RecipeCreationPage } from "#/page/recipe_creation/RecipeCreationPage.tsx";
 import { RecipeSearchPage } from "#/page/recipe_search/RecipeSearchPage.tsx";
@@ -20,6 +19,7 @@ import { ComponentsDocsPage } from "./page/docs/ComponentsDocsPage.tsx";
 import { DocsPage } from "./page/docs/DocsPage.tsx";
 import { FolderPage } from "./page/folders/FolderPage.tsx";
 import { RootLayout } from "./page/layout/RootLayout.tsx";
+import { MealPreppingPage } from "#/page/meal-prepping/MealPreppingPage.tsx";
 
 const createRouter = () =>
   createBrowserRouter(

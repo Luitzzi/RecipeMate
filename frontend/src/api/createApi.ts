@@ -3,6 +3,7 @@ import {
   FolderUiControllerClient,
   ImageUiControllerClient,
   IngredientUiControllerClient,
+  MealPrepUiControllerClient,
   RecipeUiControllerClient,
   UserUiControllerClient,
   type HttpClient,
@@ -13,6 +14,7 @@ export const createApi = (httpClient: HttpClient) => ({
   folder: new FolderUiControllerClient(httpClient),
   image: new ImageUiControllerClient(httpClient),
   ingredient: new IngredientUiControllerClient(httpClient),
+  mealPrepping: new MealPrepUiControllerClient(httpClient),
   recipe: new RecipeUiControllerClient(httpClient),
   user: new UserUiControllerClient(httpClient),
 });

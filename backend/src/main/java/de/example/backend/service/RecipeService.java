@@ -43,9 +43,9 @@ public class RecipeService {
 
     private final AccessGuard accessGuard;
 
-    public List<RecipeUiDTO> getAll(UserEntity user) {
-        return recipeRepository.findAllByOwner(user).stream()
-                .map(recipe -> recipeMapper.toUiDTO(recipe))
+    public List<RecipeUiDTO> getAll(UserEntity subject) {
+        return recipeRepository.findAllByOwner(subject).stream()
+                .map(recipeMapper::toUiDTO)
                 .toList();
     }
 
@@ -61,6 +61,12 @@ public class RecipeService {
 
     public List<String> getRecipeTitles(String prefix, UserEntity owner) {
         return recipeQueries.findTop50DistinctTitlesStartingWithAndLowDistanceTo(prefix, owner);
+    }
+
+    public List<RecipeUiDTO> getRecipeSuggestions(String titlePrefix, UserEntity subject) {
+        return recipeQueries.findTop50StartingWithAndLowDistanceTo(titlePrefix, subject).stream()
+                .map(recipeMapper::toUiDTO)
+                .toList();
     }
 
     public boolean hasRecipes(UserEntity user) {

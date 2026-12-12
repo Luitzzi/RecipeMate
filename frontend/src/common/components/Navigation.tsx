@@ -43,7 +43,7 @@ const MobileTabBar = ({ selectedKey }: { selectedKey: string }) => (
           aria-current={active ? "page" : undefined}
           style={{
             flex: 1,
-            height: "85px",
+            height: tokens.layout.mobileTabBarHeight,
             display: "flex",
             flexDirection: "column",
             alignItems: "center",

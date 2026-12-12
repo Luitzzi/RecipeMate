@@ -31,7 +31,7 @@ public class RecipeUiController {
     private final UserService userService;
 
     @GetMapping
-    @Operation(summary = "Get all recipes created by an user in a given language")
+    @Operation(summary = "Get all recipes for the user")
     public List<RecipeUiDTO> getAll() {
         UserEntity owner = userService.getCurrentUser();
         return recipeService.getAll(owner);
@@ -52,6 +52,13 @@ public class RecipeUiController {
     public List<String> getRecipeTitles(@RequestParam String titlePrefix) {
         UserEntity owner = userService.getCurrentUser();
         return recipeService.getRecipeTitles(titlePrefix, owner);
+    }
+
+    @GetMapping("/suggestions")
+    @Operation(summary = "Get up to 50 viewable recipes whose title starts with the prefix")
+    public List<RecipeUiDTO> getRecipeSuggestions(@RequestParam String titlePrefix) {
+        UserEntity subject = userService.getCurrentUser();
+        return recipeService.getRecipeSuggestions(titlePrefix, subject);
     }
 
     @PostMapping("/filter")

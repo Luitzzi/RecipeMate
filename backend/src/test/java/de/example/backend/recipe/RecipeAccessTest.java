@@ -14,7 +14,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Read access to single recipes: own and public recipes are visible, foreign ones are not.
+ * Read access to recipes: own and public recipes are visible, foreign ones are not.
  */
 public class RecipeAccessTest extends AbstractRecipeServiceTest {
 
@@ -49,6 +49,15 @@ public class RecipeAccessTest extends AbstractRecipeServiceTest {
     void get_rejectsRecipeOfOtherUser() {
         assertThatThrownBy(() -> recipeService.get(foreignRecipeId, owner))
                 .isInstanceOf(NoAccessException.class);
+    }
+
+    // ---------- getAll ----------
+
+    @Test
+    void getAll_returnsOwnAndPublicRecipesButNoForeignOnes() {
+        assertThat(recipeService.getAll(owner)).extracting(RecipeUiDTO::getId)
+                .contains(ownRecipeId, publicRecipeId)
+                .doesNotContain(foreignRecipeId);
     }
 
     // ---------- getForAi ----------
