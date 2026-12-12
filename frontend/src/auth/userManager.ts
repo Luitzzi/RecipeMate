@@ -19,3 +19,23 @@ export const userManager = new UserManager({
 export const onSigninCallback = () => {
   window.history.replaceState({}, document.title, window.location.pathname);
 };
+
+const LOGIN_RESTARTED_KEY = "auth.loginRestarted";
+
+/**
+ * Clears broken tokens (e.g. after a Keycloak reset) and redirects to the login page.
+ * Runs only once until a request succeeds again, to avoid a redirect loop.
+ * Returns false if it already ran.
+ */
+export const restartLogin = async (): Promise<boolean> => {
+  if (sessionStorage.getItem(LOGIN_RESTARTED_KEY)) return false;
+  sessionStorage.setItem(LOGIN_RESTARTED_KEY, "true");
+  await userManager.removeUser();
+  await userManager.signinRedirect();
+  return true;
+};
+
+/** The token works again, so a later broken login may be restarted again. */
+export const markLoginWorking = () => {
+  sessionStorage.removeItem(LOGIN_RESTARTED_KEY);
+};
