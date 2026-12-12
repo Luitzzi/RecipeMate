@@ -6,11 +6,14 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
     boolean existsById(UUID id);
+
+    List<UserEntity> findAllByNewsletterEnabledTrueAndEmailIsNotNull();
 
     /**
      * Creates the user or updates its username and email in one atomic statement.
@@ -21,8 +24,8 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
      */
     @Modifying
     @Query(value = """
-            INSERT INTO users (id, diet, username, email)
-            VALUES (:id, :diet, :username, :email)
+            INSERT INTO users (id, diet, newsletter_enabled, username, email)
+            VALUES (:id, :diet, false, :username, :email)
             ON CONFLICT (id) DO UPDATE
                 SET username = EXCLUDED.username, email = EXCLUDED.email
                 WHERE users.username IS DISTINCT FROM EXCLUDED.username

@@ -5,7 +5,6 @@ import {
   Form,
   Input,
   InputNumber,
-  Radio,
   Select,
   Upload,
   type UploadFile,
@@ -15,7 +14,6 @@ import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
 import {
   CUISINE_OPTIONS,
-  DIET_OPTIONS,
   RECIPE_PROPERTY_OPTIONS,
 } from "#/common/enumOptions.ts";
 import { useImageUpload } from "#/common/hooks/useImageUpload.ts";
@@ -24,8 +22,10 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_AMOUNT,
 } from "#/common/imageUploadUtils.ts";
+import { DietSelect } from "#/page/recipe_creation/components/DietSelect.tsx";
 import { IngredientSelectionList } from "#/page/recipe_creation/components/IngredientSelectionList.tsx";
 import { StepsList } from "#/page/recipe_creation/components/StepsList.tsx";
+import { useDietSelection } from "#/page/recipe_creation/hooks/useDietSelection.ts";
 import {
   CATEGORY_VALUES_FIELDS,
   RECIPE_CREATION_FORM_FIELDS,
@@ -37,12 +37,14 @@ import {
 } from "#/page/recipe_creation/utils/recipeMapper.ts";
 import { tokens } from "#/theme/tokens.ts";
 import { useNavigate } from "react-router";
+import { Diet } from "#/generated/interface-api.ts";
 
 export const RecipeCreationForm = () => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
   const { ingredient, recipe } = useApi();
   const notify = useNotification();
   const navigate = useNavigate();
+  const { requiredDiet, chooseDiet } = useDietSelection(form);
 
   const images: UploadFile[] =
     Form.useWatch(RECIPE_CREATION_FORM_FIELDS.images, form) ?? [];
@@ -71,7 +73,7 @@ export const RecipeCreationForm = () => {
           images: [],
           ingredients: [],
           steps: [],
-          categories: { cuisine: [], properties: [] },
+          categories: { diet: Diet.VEGAN, cuisine: [], properties: [] },
         } satisfies RecipeCreationFormValues
       }
       onFinish={saveRecipe}
@@ -155,26 +157,26 @@ export const RecipeCreationForm = () => {
           rules={[{ required: true, message: "Select a diet" }]}
           style={{ marginBottom: 0 }}
         >
-          <Radio.Group options={DIET_OPTIONS} />
+          <DietSelect requiredDiet={requiredDiet} onChoose={chooseDiet} />
         </Form.Item>
 
         <Flex gap={tokens.gap.small}>
           <Form.Item
             name={RECIPE_CREATION_FORM_FIELDS.cookTimeInMinutes}
             rules={[{ required: true, message: "Insert a cook time" }]}
-            style={{ marginBottom: 0 }}
+            style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
           >
             <InputNumber
               placeholder={"Cook time"}
               min={0}
-              style={{ width: tokens.width.numberField }}
+              style={{ width: "100%" }}
             />
           </Form.Item>
 
           <Form.Item
             name={RECIPE_CREATION_FORM_FIELDS.difficulty}
             rules={[{ required: true, message: "Select a difficulty" }]}
-            style={{ marginBottom: 0 }}
+            style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
           >
             <Select placeholder={"Difficulty"} options={DIFFICULTY_OPTIONS} />
           </Form.Item>

@@ -20,12 +20,15 @@ export const OvenStepInputs = ({ index, isRequired }: OvenStepInputsProps) => {
             message: "Select the oven mode",
           },
         ]}
-        style={{ marginBottom: 0 }}
+        style={{
+          flex: `1 1 ${tokens.width.selectField}px`,
+          marginBottom: 0,
+        }}
       >
         <Select
           placeholder={"Oven mode"}
           options={OVEN_MODE_OPTIONS}
-          style={{ width: tokens.width.selectField }}
+          style={{ width: "100%" }}
         />
       </Form.Item>
 
@@ -37,24 +40,30 @@ export const OvenStepInputs = ({ index, isRequired }: OvenStepInputsProps) => {
             message: "Input the oven temperature",
           },
         ]}
-        style={{ marginBottom: 0 }}
+        style={{
+          flex: `1 1 ${tokens.width.selectField}px`,
+          marginBottom: 0,
+        }}
       >
         <InputNumber
           placeholder={"Temperature"}
           min={0}
           max={300}
-          style={{ width: tokens.width.numberField * 2 }}
+          style={{ width: "100%" }}
         />
       </Form.Item>
 
       <Form.Item
         name={[index, "durationSeconds" satisfies keyof OvenStepDTO]}
-        style={{ marginBottom: 0 }}
+        style={{
+          flex: `1 1 ${tokens.width.selectField}px`,
+          marginBottom: 0,
+        }}
       >
         <InputNumber
           placeholder={"Duration"}
           min={0}
-          style={{ width: tokens.width.numberField * 2 }}
+          style={{ width: "100%" }}
         />
       </Form.Item>
 
@@ -63,6 +72,9 @@ export const OvenStepInputs = ({ index, isRequired }: OvenStepInputsProps) => {
         style={{ marginBottom: 0 }}
         label={"Preheat"}
         layout={"horizontal"}
+        // keeps the label next to the switch on phones, where antd would stack them
+        labelCol={{ flex: "none" }}
+        wrapperCol={{ flex: "none" }}
       >
         <Switch style={{ width: tokens.width.numberField / 2 }} />
       </Form.Item>
