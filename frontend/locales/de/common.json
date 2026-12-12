@@ -22,8 +22,9 @@
     },
     "info": {
       "title": "Persönliche Daten",
-      "name": "Name",
-      "email": "E-Mail"
+      "username": "Benutzername",
+      "email": "E-Mail",
+      "logout": "Abmelden"
     }
   },
   "enums": {

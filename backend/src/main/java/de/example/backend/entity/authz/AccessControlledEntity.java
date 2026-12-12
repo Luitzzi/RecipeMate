@@ -1,4 +1,4 @@
-package de.example.backend.entity;
+package de.example.backend.entity.authz;
 
 import de.example.backend.entity.user.UserEntity;
 
@@ -13,7 +13,7 @@ public interface AccessControlledEntity {
      */
     String getEntityName();
 
-    boolean canView(UserEntity user);
+    boolean isAccessibleBy(UserEntity user);
 
-    boolean canModify(UserEntity user);
+    boolean isEditableBy(UserEntity user);
 }

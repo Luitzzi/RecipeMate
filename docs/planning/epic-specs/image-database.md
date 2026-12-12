@@ -76,7 +76,7 @@ sequenceDiagram
    (gültig 5 Minuten, an den Content-Type gebunden).
 2. **Hochladen:** Das Frontend lädt die Datei per `PUT` direkt zu Garage (`putFile.ts`, `useImageUpload.ts`).
 3. **Verknüpfen:** Beim Speichern eines Rezepts (`imageKeys`) oder Ordners (`imageKey`) lädt
-   `ImageStorageService.loadImages`
+   `ImageStorageService.loadReservedImages`
    die Bilder. Geprüft wird:
     - Keys sind eindeutig, gehören dem User und haben Status `RESERVED`.
     - Das Objekt existiert in Garage (`HEAD`), Content-Type ist erlaubt, Größe ≤ 10 MB.
@@ -84,6 +84,12 @@ sequenceDiagram
    Danach setzt die Entity (`RecipeEntity` / `FolderEntity`) den Status auf `ACTIVE`.
 4. **Anzeigen:** `GET /api/images/downloadUrl` prüft, ob das Bild dem User gehört, und gibt eine Presigned-GET-URL
    zurück (gültig 15 Minuten).
+
+### Vom Backend erzeugte Bilder
+
+Beim [Bild-Import im Chat](ai-image-import.md) schneidet das Backend Teilbilder aus und lädt sie selbst hoch
+(`ImageStorageService.storeImage`, ohne Presigned URL). Sie werden wie ein Presigned Upload als `RESERVED`
+gespeichert und beim Verknüpfen mit einem Rezept `ACTIVE`. Die Originalbilder aus dem Chat werden nie gespeichert.
 
 ### Garbage Collection
 
@@ -107,7 +113,7 @@ erhalten.
 | Datei                                            | Aufgabe                                                    |
 |--------------------------------------------------|------------------------------------------------------------|
 | `config/ImageStorageConfig.java`                 | `S3Client` und `S3Presigner` (AWS SDK, Path-Style-Zugriff) |
-| `service/image_storage/ImageStorageService.java` | URLs ausstellen, Bilder prüfen, Garbage Collection         |
+| `service/image_storage/ImageStorageService.java` | URLs ausstellen, Bilder prüfen und speichern, Garbage Collection |
 | `boundary/controller/ImageUiController.java`     | Endpunkte `/api/images/uploadUrl` und `/downloadUrl`       |
 | `entity/image/ImageEntity.java`                  | Key, Besitzer, Erstellzeit, Status `RESERVED` / `ACTIVE`   |
 | `frontend/src/common/hooks/useImageUpload.ts`    | Validierung und Upload für antd `Upload`                   |

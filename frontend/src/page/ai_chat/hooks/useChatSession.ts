@@ -5,6 +5,8 @@ import { useSessionStorage } from "#/common/hooks/useSessionStorage.ts";
 export type ChatMessage = {
   role: "user" | "ai" | "user_error";
   content: string;
+  /** Thumbnails (data urls) of the images sent with the message. */
+  images?: string[];
 };
 
 export const useChatSession = () => {
@@ -23,8 +25,12 @@ export const useChatSession = () => {
     undefined,
   );
 
-  const addMessage = (role: ChatMessage["role"], content: string) => {
-    setMessages((prev) => [...prev, { role, content }]);
+  const addMessage = (
+    role: ChatMessage["role"],
+    content: string,
+    images?: string[],
+  ) => {
+    setMessages((prev) => [...prev, { role, content, images }]);
   };
 
   const setLastMessageError = () => {

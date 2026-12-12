@@ -2,6 +2,9 @@ package de.example.backend.repository;
 
 import de.example.backend.entity.user.UserEntity;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Modifying;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.UUID;
 
@@ -9,4 +12,25 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
 
     boolean existsById(UUID id);
 
+    /**
+     * Creates the user or updates its username and email in one atomic statement.
+     * Parallel requests of a new user therefore cannot insert the same id twice.
+     * Unchanged rows are not written. Native query, because JPQL and QueryDSL offer no upsert.
+     *
+     * @return number of inserted or updated rows (0 = already up to date)
+     */
+    @Modifying
+    @Query(value = """
+            INSERT INTO users (id, diet, username, email)
+            VALUES (:id, :diet, :username, :email)
+            ON CONFLICT (id) DO UPDATE
+                SET username = EXCLUDED.username, email = EXCLUDED.email
+                WHERE users.username IS DISTINCT FROM EXCLUDED.username
+                   OR users.email IS DISTINCT FROM EXCLUDED.email
+            """, nativeQuery = true)
+    int upsertAccount(
+            @Param("id") UUID id,
+            @Param("diet") String diet,
+            @Param("username") String username,
+            @Param("email") String email);
 }

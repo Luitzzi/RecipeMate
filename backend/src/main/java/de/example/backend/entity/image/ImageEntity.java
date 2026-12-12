@@ -1,6 +1,6 @@
 package de.example.backend.entity.image;
 
-import de.example.backend.entity.AccessControlledEntity;
+import de.example.backend.entity.authz.AccessControlledEntity;
 import de.example.backend.entity.folder.FolderEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -49,7 +49,8 @@ public class ImageEntity implements AccessControlledEntity {
     private RecipeEntity recipe;
 
     /**
-     * The folder the image is attached to. Set by {@link FolderEntity}, never directly.
+     * The folder the image is attached to. Set by {@link FolderEntity}, never
+     * directly.
      */
     @Setter(AccessLevel.NONE)
     @ManyToOne(fetch = FetchType.LAZY)
@@ -57,10 +58,15 @@ public class ImageEntity implements AccessControlledEntity {
     private FolderEntity folder;
 
     public enum ImageUploadStatus {
-        /** Uploaded, not attached yet. Removed by the garbage collector after 24 hours. */
+        /**
+         * Uploaded, not attached yet. Removed by the garbage collector after 24 hours.
+         */
         RESERVED,
         ACTIVE,
-        /** Detached from its recipe or folder. Nobody can access it, the garbage collector removes it. */
+        /**
+         * Detached from its recipe or folder. Nobody can access it, the garbage
+         * collector removes it.
+         */
         DELETED
     }
 
@@ -107,24 +113,24 @@ public class ImageEntity implements AccessControlledEntity {
     }
 
     @Override
-    public boolean canView(UserEntity user) {
+    public boolean isAccessibleBy(UserEntity user) {
         if (isDeleted())
             return false;
         if (recipe != null)
-            return recipe.canView(user);
+            return recipe.isAccessibleBy(user);
         if (folder != null)
-            return folder.canView(user);
+            return folder.isAccessibleBy(user);
         return isUploader(user);
     }
 
     @Override
-    public boolean canModify(UserEntity user) {
+    public boolean isEditableBy(UserEntity user) {
         if (isDeleted())
             return false;
         if (recipe != null)
-            return recipe.canModify(user);
+            return recipe.isEditableBy(user);
         if (folder != null)
-            return folder.canModify(user);
+            return folder.isEditableBy(user);
         return isUploader(user);
     }
 
@@ -148,8 +154,8 @@ public class ImageEntity implements AccessControlledEntity {
         if (!(o instanceof ImageEntity that))
             return false;
         return getId() != null && Objects.equals(getId(), that.getId()); // Id is null if the entity was not persisted
-                                                                         // yet. If so comparing it by id is not
-                                                                         // possible.
+        // yet. If so comparing it by id is not
+        // possible.
     }
 
     @Override

@@ -42,6 +42,8 @@ public abstract class RecipeMapper {
     @Mapping(target = "imageKeys", source = "images")
     protected abstract RecipeUiDTO toUiDTO(RecipeEntity entity, @Context Language language);
 
+    // Image keys are only for new images, existing ones can not be reused
+    @Mapping(target = "imageKeys", ignore = true)
     protected abstract RecipeAiDTO toAiDTO(RecipeEntity entity, @Context Language language);
 
     /**
@@ -69,6 +71,8 @@ public abstract class RecipeMapper {
         addIngredients(recipeEntity, dto.getIngredients(),
                 ingredient -> ingredientMapper.toEntity(ingredient.getName(), owner));
         recipeEntity.setSourceUrl(dto.getSourceUrl());
+        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), owner);
+        recipeEntity.setImages(images);
         return recipeEntity;
     }
 

@@ -1,7 +1,7 @@
 package de.example.backend.entity.ingredient;
 
 import de.example.backend.entity.Language;
-import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.recipe.RecipeIngredientEntity;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.annotation.Nullable;
@@ -87,9 +87,13 @@ public class IngredientEntity implements OwnedEntity {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true; // Ensures x.equals(x) == true
-        if (!(o instanceof IngredientEntity that)) return false;
-        return getId() != null && Objects.equals(getId(), that.getId()); // Id is null if the entity was not persisted yet. If so comparing it by id is not possible.
+        if (this == o)
+            return true; // Ensures x.equals(x) == true
+        if (!(o instanceof IngredientEntity that))
+            return false;
+        return getId() != null && Objects.equals(getId(), that.getId()); // Id is null if the entity was not persisted
+                                                                         // yet. If so comparing it by id is not
+                                                                         // possible.
     }
 
     @Override

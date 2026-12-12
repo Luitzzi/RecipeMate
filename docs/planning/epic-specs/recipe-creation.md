@@ -21,3 +21,4 @@ recipes manually, check AI-generated ones, or edit existing recipes.
 ## Open questions
 
 - Which image storage do we use?
+  -> Garage

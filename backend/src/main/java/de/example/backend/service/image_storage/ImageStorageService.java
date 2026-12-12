@@ -15,6 +15,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectsResponse;
 import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
@@ -61,8 +62,7 @@ public class ImageStorageService {
             throw new IllegalArgumentException("Content type %s is not allowed".formatted(contentType));
         }
 
-        UUID userId = user.getId();
-        String key = "users/%s/%s".formatted(userId, UUID.randomUUID());
+        String key = createKey(user);
 
         PutObjectPresignRequest putRequest = PutObjectPresignRequest.builder()
                 .signatureDuration(UPLOAD_TTL)
@@ -78,8 +78,32 @@ public class ImageStorageService {
     }
 
     /**
+     * Uploads an image created by the backend (e.g. a crop of an analysed image)
+     * and reserves it like a presigned upload.
+     *
+     * @return Key of the stored image
+     */
+    public String storeImage(byte[] data, String contentType, UserEntity user) {
+        if (!ALLOWED_TYPES.contains(contentType))
+            throw new IllegalArgumentException("Content type %s is not allowed".formatted(contentType));
+        if (data.length > MAX_IMAGE_SIZE_BYTES)
+            throw new IllegalArgumentException("Image exceeds the maximum size");
+
+        String key = createKey(user);
+        // Reserve first: if the upload fails, the garbage collection removes the row
+        persistReservedImage(key, user);
+        s3Client.putObject(
+                request -> request
+                        .bucket(bucketName)
+                        .key(key)
+                        .contentType(contentType),
+                RequestBody.fromBytes(data));
+        return key;
+    }
+
+    /**
      * Loads the reserved (not yet attached) images of the user. Images of other users are treated as not existing.
-     * Query form of {@link ImageEntity#canModify(UserEntity)} for unattached images: only the uploader.
+     * Query form of {@link ImageEntity#isEditableBy(UserEntity)} for unattached images: only the uploader.
      */
     public List<ImageEntity> loadReservedImages(
             List<String> keys, UserEntity user) {
@@ -171,6 +195,10 @@ public class ImageStorageService {
                 .build();
         URL presignedDownloadURL = presigner.presignGetObject(getRequest).url();
         return presignedDownloadURL.toString();
+    }
+
+    private static String createKey(UserEntity user) {
+        return "users/%s/%s".formatted(user.getId(), UUID.randomUUID());
     }
 
     private void persistReservedImage(String key, UserEntity user) {

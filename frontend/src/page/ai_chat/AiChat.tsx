@@ -27,7 +27,7 @@ export const AiChat = () => {
 
   // --- Chat ---
   const currentView = useAiChatCurrentView();
-  const { messages, sendMessage, loading, resetChat } =
+  const { messages, sendMessage, loading, pendingImageCount, resetChat } =
     useChatMessaging(currentView);
 
   // --- Layout ---
@@ -79,11 +79,19 @@ export const AiChat = () => {
       }}
       content={
         <>
-          <ChatMessages messages={messages} loading={loading} />
+          <ChatMessages
+            messages={messages}
+            loading={loading}
+            loadingText={
+              pendingImageCount > 0
+                ? t("analysingImages", { count: pendingImageCount })
+                : undefined
+            }
+          />
 
           <ChatInput
             sendMessage={sendMessage}
-            placeholder={t("inputPlaceholder")}
+            placeholder={t("input.placeholder")}
             disabled={loading}
             ref={inputRef}
           />
