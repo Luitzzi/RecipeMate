@@ -2,8 +2,8 @@ import { Card, Flex, Typography } from "antd";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 import type { RecipeStepDTOUnion } from "#/generated/interface-api.ts";
-import { useRecipeFormats } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
 
 /** Additional information depending on the step method, e.g. the oven temperature. */

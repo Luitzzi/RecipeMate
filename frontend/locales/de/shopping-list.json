@@ -1,0 +1,35 @@
+{
+  "title": "Einkaufsliste",
+  "description": "Füge Zutaten und alles andere hinzu, was du brauchst.",
+  "empty": "Deine Einkaufsliste ist leer",
+  "sections": {
+    "ingredients": "Zutaten",
+    "other": "Sonstiges"
+  },
+  "groupByCategory": "Nach Kategorie sortieren",
+  "add": {
+    "placeholder": "Zutat oder Sonstiges",
+    "nameRequired": "Bitte gib einen Eintrag ein",
+    "amount": "Menge",
+    "unit": "Einheit",
+    "submit": "Hinzufügen"
+  },
+  "edit": {
+    "title": "{{name}} bearbeiten",
+    "action": "{{name}} bearbeiten"
+  },
+  "delete": "{{name}} entfernen",
+  "removeChecked": "Abgehakte entfernen",
+  "removeCheckedConfirm": "Alle abgehakten Einträge entfernen?",
+  "loadFailed": "Die Einkaufsliste konnte nicht geladen werden",
+  "addFailed": "Der Eintrag konnte nicht hinzugefügt werden",
+  "saveFailed": "Die Änderung konnte nicht gespeichert werden",
+  "retry": "Erneut versuchen",
+  "fromRecipe": {
+    "action": "Zur Einkaufsliste",
+    "added_one": "{{count}} Zutat zur Einkaufsliste hinzugefügt",
+    "added_other": "{{count}} Zutaten zur Einkaufsliste hinzugefügt",
+    "failed": "Die Zutaten konnten nicht hinzugefügt werden",
+    "open": "Einkaufsliste öffnen"
+  }
+}

@@ -19,7 +19,6 @@ export const RootLayout = () => {
   return (
     <Layout
       style={{
-        minHeight: "100vh",
         background: tokens.color.background.layout,
       }}
     >
@@ -28,9 +27,10 @@ export const RootLayout = () => {
         style={{
           width: "100%",
           maxWidth: tokens.layout.maxWidth,
+          // dvh, because on phones 100vh includes the area behind the address bar
           minHeight: framed
-            ? `calc(100vh - ${2 * tokens.layout.frameMargin}px)`
-            : "100vh",
+            ? `calc(100dvh - ${2 * tokens.layout.frameMargin}px)`
+            : "100dvh",
           margin: framed ? `${tokens.layout.frameMargin}px auto` : 0,
           background: tokens.color.background.container,
           ...(framed && {
@@ -52,7 +52,7 @@ export const RootLayout = () => {
             padding: `${gutter}px ${gutter}px ${framed ? 0 : gutter}px`,
           }}
         >
-          <div style={{ flex: 1, position: "relative" }}>
+          <div style={{ position: "relative" }}>
             <Outlet />
           </div>
         </Content>
