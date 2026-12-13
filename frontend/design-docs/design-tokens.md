@@ -62,8 +62,9 @@ Use `flex: 1` instead of a width for the main input of a row.
 | Brand/status | `primary`, `success`, `warning`, `error`, `info`            | Actions, links, feedback states                                           |
 | `text`       | `primary`, `secondary`, `tertiary`, `disabled`, `onPrimary` | Body, descriptions, hints, disabled/placeholder, text on a `primary` fill |
 | `background` | `layout`, `container`, `subtle`                             | Page, cards/forms, table headers/hover                                    |
-| `border`     | `default`, `subtle`                                         | Control outlines, dividers/frames                                         |
+| `border`     | `default`, `subtle`                                         | Control outlines and frames, dividers                                     |
 | `fill`       | —                                                           | Inactive indicators (e.g. empty badge)                                    |
+| `diet`       | `vegan`, `vegetarian`, `pescatarian`, `omnivore`            | Icon, name and selected border of a diet                                  |
 
 Rules:
 
@@ -99,7 +100,7 @@ Sizes of `lucide-react` icons, passed as `size={tokens.iconSize.medium}`.
 
 - `borderWidth`: 1 px, always `solid`.
 - `border`: complete border for frames (`borderWidth`, `solid`,
-  `color.border.subtle`), used as `style={{ border: tokens.border }}`.
+  `color.border.default`), used as `style={{ border: tokens.border }}`.
 - `shadow.raised`: surfaces resting on the page (page frame).
 - `shadow.popup`: floating layers (dropdowns, popovers).
   The design is flat-first; use borders before shadows.

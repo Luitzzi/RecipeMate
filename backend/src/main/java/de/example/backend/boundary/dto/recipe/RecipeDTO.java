@@ -59,7 +59,12 @@ public abstract class RecipeDTO {
     @JsonPropertyDescription("Only set if the recipe is based on a website. Must start with http:// or https://")
     private String sourceUrl;
 
-    // Note: The order of the list defines the position
+    // The order of the list defines the position
+    @NotNull
+    @JsonPropertyDescription("Keys of images attached to the recipe. Can be manually added or if created via image upload in the chat from a <sub_image>")
+    private List<@NotBlank String> imageKeys = new ArrayList<>();
+
+    // The order of the list defines the position
     @NotNull
     private List<@Valid @NotNull RecipeStepDTO> steps = new ArrayList<>();
 

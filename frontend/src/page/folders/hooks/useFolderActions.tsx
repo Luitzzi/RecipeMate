@@ -1,5 +1,6 @@
 import { App } from "antd";
 import { useState } from "react";
+import { useTranslation } from "react-i18next";
 
 import { useApi } from "#/api/apiContext.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
@@ -12,6 +13,7 @@ type UseFolderActionsOptions = {
 };
 
 export const useFolderActions = ({ onChanged }: UseFolderActionsOptions) => {
+  const { t } = useTranslation(["folders", "common"]);
   const api = useApi();
   const notify = useNotification();
   const { modal } = App.useApp();
@@ -32,34 +34,32 @@ export const useFolderActions = ({ onChanged }: UseFolderActionsOptions) => {
       .then((saved) => {
         notify.success({
           title: editMode
-            ? `Ordner ${saved.name} gespeichert`
-            : `Ordner ${saved.name} erstellt`,
+            ? t("saved", { name: saved.name })
+            : t("created", { name: saved.name }),
         });
         setOpen(false);
         onChanged();
       })
       .catch((error: Error) =>
         notify.error({
-          title: editMode
-            ? "Der Ordner konnte nicht gespeichert werden"
-            : "Der Ordner konnte nicht erstellt werden",
+          title: editMode ? t("saveFailed") : t("createFailed"),
           description: error.message,
         }),
       );
 
   const confirmDelete = (folderToDelete: FolderUiDTO) => {
     modal.confirm({
-      title: `Ordner ${folderToDelete.name} löschen?`,
-      okText: "Löschen",
+      title: t("deleteConfirm", { name: folderToDelete.name }),
+      okText: t("common:buttons.delete"),
       okButtonProps: { danger: true },
-      cancelText: "Abbrechen",
+      cancelText: t("common:buttons.cancel"),
       onOk: () =>
         api.folder
           .delete(folderToDelete.id!)
           .then(() => onChanged())
           .catch((error) =>
             notify.error({
-              title: "Der Ordner konnte nicht gelöscht werden",
+              title: t("deleteFailed"),
               description: error.message,
             }),
           ),

@@ -1,6 +1,7 @@
 package de.example.backend.service.mapper;
 
 import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
+import de.example.backend.boundary.dto.user.UserAccountUiDTO;
 import de.example.backend.boundary.dto.user.UserUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.ingredient.IngredientEntity;
@@ -21,6 +22,8 @@ public abstract class UserMapper {
 
     public abstract UserUiDTO toUiDTO(UserEntity entity, @Context Language language);
 
+    public abstract UserAccountUiDTO toAccountUiDTO(UserEntity entity);
+
     /**
      * Applies the preferences of the DTO to an existing user.
      * The id is never taken from the DTO, it is always loaded from the token.
@@ -28,6 +31,7 @@ public abstract class UserMapper {
     public void updateEntity(UserUiDTO dto, UserEntity entity) {
         entity.setDiet(dto.getDiet());
         entity.setCookingSkill(dto.getCookingSkill());
+        entity.setNewsletterEnabled(dto.getNewsletterEnabled());
         entity.replacePreferredCuisines(dto.getPreferredCuisines());
         entity.replaceAllergens(dto.getAllergens());
 

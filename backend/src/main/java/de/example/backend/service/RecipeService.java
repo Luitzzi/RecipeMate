@@ -5,13 +5,16 @@ import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeSummaryAiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
-import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.authz.OwnedEntity;
+import de.example.backend.entity.folder.FolderEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.recipe.RecipeIngredientEntity;
+import de.example.backend.repository.FolderRepository;
 import de.example.backend.repository.RecipeRepository;
 import de.example.backend.repository.query.RecipeQueries;
+import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.mapper.RecipeMapper;
 import jakarta.annotation.Nullable;
 import jakarta.transaction.Transactional;
@@ -22,7 +25,6 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
 
@@ -41,6 +43,8 @@ public class RecipeService {
 
     private final RecipeQueries recipeQueries;
 
+    private final FolderRepository folderRepository;
+
     private final AccessGuard accessGuard;
 
     public List<RecipeUiDTO> getAll(UserEntity user) {
@@ -50,6 +54,11 @@ public class RecipeService {
     }
 
     public PageUiDTO<RecipeUiDTO> filter(RecipeFilterUiDTO filter, UserEntity user, Pageable pageable) {
+        if (filter.getFolderId() != null) {
+            FolderEntity folder = folderRepository.findById(filter.getFolderId())
+                    .orElseThrow(() -> new NotFoundException("Folder with ID " + filter.getFolderId()));
+            accessGuard.assertCanView(folder, user);
+        }
         return PageUiDTO.from(recipeQueries.findPageViewableMatchingFilter(filter, user, pageable)
                 .map(recipeMapper::toUiDTO));
     }
@@ -89,6 +98,10 @@ public class RecipeService {
                     return recipeMapper.toAiDTO(recipe);
                 });
     }
+    
+    public Optional<RecipeUiDTO> getRandomPublic() {
+        return recipeQueries.findRandomPublic().map(recipeMapper::toUiDTO);
+    }
 
     public boolean hasPublicRecipes() {
         return recipeRepository.existsByOwnerIsNull();
@@ -97,6 +110,7 @@ public class RecipeService {
     @Transactional
     public RecipeUiDTO create(RecipeUiDTO recipeUiDTO, UserEntity owner) {
         RecipeEntity recipeEntity = recipeMapper.toEntity(recipeUiDTO, owner, null);
+        assertCanViewIngredients(recipeEntity, owner);
         List<IngredientEntity> customIngredients = filterForCustomIngredients(recipeEntity.getIngredients());
         ingredientService.createAll(customIngredients);
         RecipeEntity created = recipeRepository.persist(recipeEntity);
@@ -111,23 +125,27 @@ public class RecipeService {
      * so a missing owner can never publish a recipe by accident.
      */
     public List<RecipeUiDTO> createPublic(List<RecipeUiDTO> recipes) {
-        return createAll(recipes, null);
+        return createAll(recipes, null, null);
     }
 
-    private List<RecipeUiDTO> createAll(List<RecipeUiDTO> recipes, @Nullable UserEntity owner) {
-        List<RecipeEntity> recipeEntities = recipes.stream()
-                .map(recipe -> recipeMapper.toEntity(recipe, owner, recipe.getSourceUrl()))
-                .toList();
-        List<RecipeIngredientEntity> recipeIngredients = recipeEntities.stream()
-                .flatMap(recipe -> recipe.getIngredients().stream())
-                .toList();
-        List<IngredientEntity> customIngredients = filterForCustomIngredients(recipeIngredients);
-        ingredientService.createAll(customIngredients);
+    /**
+     * Like {@link #createPublic(List)}, the images of the recipes are the reserved images of the uploader.
+     */
+    public List<RecipeUiDTO> createPublic(List<RecipeUiDTO> recipes, UserEntity imageUploader) {
+        return createAll(recipes, null, imageUploader);
+    }
 
-        Collection<RecipeEntity> createdRecipes = recipeRepository.persistAll(recipeEntities);
-        return createdRecipes.stream()
-                .map(recipeMapper::toUiDTO)
-                .toList();
+    private List<RecipeUiDTO> createAll(List<RecipeUiDTO> recipes, @Nullable UserEntity owner,
+                                        @Nullable UserEntity imageUploader) {
+        // Map and persist one recipe after the other: mapping attaches the loaded images to the new recipe,
+        // so it must be persisted before the next mapping loads images again (the query flushes the images).
+        List<RecipeUiDTO> created = new ArrayList<>();
+        for (RecipeUiDTO recipe : recipes) {
+            RecipeEntity recipeEntity = recipeMapper.toEntity(recipe, owner, recipe.getSourceUrl(), imageUploader);
+            ingredientService.createAll(filterForCustomIngredients(recipeEntity.getIngredients()));
+            created.add(recipeMapper.toUiDTO(recipeRepository.persist(recipeEntity)));
+        }
+        return created;
     }
 
     @Transactional
@@ -137,6 +155,13 @@ public class RecipeService {
         ingredientService.createAll(customIngredients);
         RecipeEntity created = recipeRepository.persist(recipeEntity);
         return created.getId();
+    }
+
+    private void assertCanViewIngredients(RecipeEntity recipe, UserEntity subject) {
+        recipe.getIngredients().stream()
+                .map(RecipeIngredientEntity::getIngredient)
+                .filter(ingredient -> ingredient.getId() != null)
+                .forEach(ingredient -> accessGuard.assertCanView(ingredient, subject));
     }
 
     private List<IngredientEntity> filterForCustomIngredients(List<RecipeIngredientEntity> recipeIngredients) {

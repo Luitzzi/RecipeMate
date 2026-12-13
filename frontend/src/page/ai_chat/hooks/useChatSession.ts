@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 import { useSessionStorage } from "#/common/hooks/useSessionStorage.ts";
 
 export type ChatMessage = {
@@ -7,17 +9,16 @@ export type ChatMessage = {
   images?: string[];
 };
 
-const INITIAL_MESSAGES = [
-  {
-    content: "Hi, I'm mate. How can I help you today?",
-    role: "ai",
-  },
-] satisfies ChatMessage[];
-
 export const useChatSession = () => {
+  const { t } = useTranslation("aiChat");
+
+  const initialMessages = [
+    { content: t("greeting"), role: "ai" },
+  ] satisfies ChatMessage[];
+
   const [messages, setMessages] = useSessionStorage<ChatMessage[]>(
     "ai-chat-history",
-    INITIAL_MESSAGES,
+    initialMessages,
   );
   const [chatId, setChatId] = useSessionStorage<string | undefined>(
     "ai-chat-id",
@@ -41,7 +42,7 @@ export const useChatSession = () => {
   };
 
   const resetChat = () => {
-    setMessages(INITIAL_MESSAGES);
+    setMessages(initialMessages);
     setChatId(undefined);
   };
 

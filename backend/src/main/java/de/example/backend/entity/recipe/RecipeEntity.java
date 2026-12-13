@@ -1,7 +1,7 @@
 package de.example.backend.entity.recipe;
 
 import de.example.backend.entity.Language;
-import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.user.UserEntity;

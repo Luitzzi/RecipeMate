@@ -2,7 +2,7 @@ package de.example.backend.chat;
 
 import de.example.backend.service.chat.advisor.ImageAnalysisAdvisor;
 import de.example.backend.service.chat.image_analysis.ImageAnalysisResult;
-import de.example.backend.service.chat.image_analysis.ImageAnalysisResult.SubImage;
+import de.example.backend.service.chat.image_analysis.SubImage;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;

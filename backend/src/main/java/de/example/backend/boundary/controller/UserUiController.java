@@ -1,5 +1,6 @@
 package de.example.backend.boundary.controller;
 
+import de.example.backend.boundary.dto.user.UserAccountUiDTO;
 import de.example.backend.boundary.dto.user.UserUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.user.UserEntity;
@@ -19,6 +20,12 @@ import java.util.UUID;
 public class UserUiController {
 
     private final UserService userService;
+
+    @GetMapping
+    @Operation(summary = "Get the account (username, email) of the current user")
+    public UserAccountUiDTO getAccount() {
+        return userService.getCurrentAccount();
+    }
 
     @GetMapping("/preferences")
     @Operation(summary = "Get the preferences of the current user")

@@ -5,9 +5,9 @@ import de.example.backend.boundary.dto.recipe.*;
 import de.example.backend.boundary.dto.recipe.ui.RecipeIngredientUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.Language;
-import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.recipe.*;
 import de.example.backend.service.*;
+import de.example.backend.service.image_storage.ImageStorageService;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
@@ -16,12 +16,13 @@ import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.stereotype.Component;
 
+import java.io.IOException;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Create the test users and public test recipes (without owner) if they do not exist yet.
+ * Create the test users and public test recipes (without owner, each with the test image) if they do not exist yet.
  * Create the ingredient standing data if no data is in the ingredients table
  * yet.
  */
@@ -31,63 +32,26 @@ import java.util.List;
 public class DatabaseSeeder implements ApplicationRunner {
 
     private static final String INGREDIENT_CSV = "db/ingredients.csv";
+    private static final String TEST_IMAGE = "lasange-test-image.jpg";
+    private static final String TEST_IMAGE_CONTENT_TYPE = "image/jpeg";
     private final List<String> TEST_TITLES = List.of(
-            "a",
-            "ax",
-            "AB",
-            "aaa",
-            "aab",
-            "abc",
-            "a_b",
-            "a%c",
-            "Äa",
-            "a b",
-            "Aioli",
-            "Apfelkuchen",
-            "Avocado-Toast",
-            "Apfelstrudel mit Vanillesoße",
-            "Arancini mit Mozzarella",
-            "Auberginen-Lasagne",
-            "Bananenbrot",
-            "Bratkartoffeln",
-            "Blumenkohl-Curry",
-            "Butter Chicken",
-            "Chili con Carne",
-            "Caesar Salad",
-            "Dampfnudeln",
-            "Erbsensuppe",
-            "Flammkuchen",
-            "Frikadellen",
-            "Gulasch",
-            "Gemüse-Risotto",
-            "Hähnchen-Tikka-Masala",
-            "Hummus",
-            "Kartoffelsalat",
-            "Käsespätzle",
-            "Kürbissuppe",
-            "Linsen-Dal",
             "Lasagne Bolognese",
-            "Maultaschen",
-            "Minestrone",
-            "Nudelauflauf",
-            "Ofengemüse",
-            "Pfannkuchen",
-            "Pad Thai",
-            "Ratatouille",
-            "Rinderrouladen",
-            "Schokoladenkuchen",
-            "Shakshuka",
             "Spaghetti Carbonara",
             "Tiramisu",
+            "Gulasch",
+            "Pfannkuchen",
+            "Flammkuchen",
+            "Käsespätzle",
             "Tomatensuppe",
-            "Waffeln",
-            "Zwiebelkuchen"
+            "Butter Chicken",
+            "Ratatouille"
     );
     private final int NUM_TEST_RECIPES = TEST_TITLES.size();
 
     private final UserService userService;
     private final IngredientService ingredientService;
     private final RecipeService recipeService;
+    private final ImageStorageService imageStorageService;
 
     @Transactional
     @Override
@@ -110,13 +74,37 @@ public class DatabaseSeeder implements ApplicationRunner {
         log.info("Try creating the test recipes...");
         if (!recipeService.hasPublicRecipes()) {
             List<RecipeUiDTO> testRecipes = getTestRecipes();
-            List<RecipeUiDTO> createdRecipes = recipeService.createPublic(testRecipes);
+            List<String> imageKeys = uploadTestImages();
+            for (int i = 0; i < imageKeys.size(); i++) {
+                testRecipes.get(i).getImageKeys().add(imageKeys.get(i));
+            }
+            List<RecipeUiDTO> createdRecipes = recipeService.createPublic(testRecipes, UserService.TEST_USER);
             log.info("Seeded {} public mock recipes with id from {} to {}",
                     NUM_TEST_RECIPES,
                     createdRecipes.getFirst().getId(),
                     createdRecipes.getLast().getId());
         } else {
             log.info("Public recipes already exist. Skip creating the test recipes.");
+        }
+    }
+
+    /**
+     * Uploads the test image once per mock recipe, so every recipe has its own image.
+     * Without a reachable image storage (e.g. in the CI) the recipes are seeded without images.
+     *
+     * @return Keys of the uploaded images, one per recipe, or an empty list if the upload failed
+     */
+    private List<String> uploadTestImages() {
+        try {
+            byte[] image = new ClassPathResource(TEST_IMAGE).getContentAsByteArray();
+            List<String> keys = new ArrayList<>();
+            for (int i = 0; i < NUM_TEST_RECIPES; i++) {
+                keys.add(imageStorageService.storeImage(image, TEST_IMAGE_CONTENT_TYPE, UserService.TEST_USER));
+            }
+            return keys;
+        } catch (IOException | RuntimeException e) {
+            log.warn("Could not upload the test images, seeding the recipes without images", e);
+            return List.of();
         }
     }
 

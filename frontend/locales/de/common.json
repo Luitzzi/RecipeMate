@@ -1,7 +1,10 @@
 {
   "buttons": {
     "save": "Speichern",
-    "cancel": "Abbrechen"
+    "cancel": "Abbrechen",
+    "create": "Erstellen",
+    "edit": "Bearbeiten",
+    "delete": "Löschen"
   },
   "profile": {
     "title": "Profil",
@@ -15,12 +18,15 @@
       "saved": "Vorlieben gespeichert",
       "saveFailed": "Speichern fehlgeschlagen",
       "loadFailed": "Laden der Vorlieben fehlgeschlagen",
-      "dislikedIngredients": "Abgelehnte Zutaten"
+      "dislikedIngredients": "Abgelehnte Zutaten",
+      "newsletterEnabled": "Wöchentlicher Newsletter",
+      "newsletterEnabledHelp": "Jeden Montag erhältst du eine E-Mail mit einem zufälligen Rezept."
     },
     "info": {
       "title": "Persönliche Daten",
-      "name": "Name",
-      "email": "E-Mail"
+      "username": "Benutzername",
+      "email": "E-Mail",
+      "logout": "Abmelden"
     }
   },
   "enums": {

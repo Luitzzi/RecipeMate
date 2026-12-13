@@ -1,4 +1,9 @@
-import { userManager } from "#/auth/userManager.ts";
+import { HttpError } from "#/api/HttpError.ts";
+import {
+  markLoginWorking,
+  restartLogin,
+  userManager,
+} from "#/auth/userManager.ts";
 import type { HttpClient } from "#/generated/interface-api.ts";
 
 /** Keycloak access token of the logged-in user as Bearer header. */
@@ -46,9 +51,19 @@ export const fetchHttpClient: HttpClient = {
       headers: { ...body.headers, ...(await authHeader()) },
     });
 
-    if (!response.ok) {
-      throw new Error(`${method} ${url} failed with status ${response.status}`);
+    // Token not accepted by the backend (e.g. signed by a reset Keycloak)
+    if (response.status === 401) {
+      await restartLogin();
     }
+
+    if (!response.ok) {
+      throw new HttpError(
+        `${method} ${url} failed with status ${response.status}`,
+        response.status,
+      );
+    }
+
+    markLoginWorking();
 
     const responseText = await response.text();
     if (!responseText) return undefined as never;

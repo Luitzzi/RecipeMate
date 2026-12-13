@@ -18,6 +18,8 @@ const FLOAT_BUTTON_SIZE = 44;
 const POPOVER_ARROW_GAP = 12;
 
 export const AiChat = () => {
+  const { t } = useTranslation("aiChat");
+
   // --- Popover State ---
   const [open, setOpen] = useState(false);
   const inputRef = useRef<TextAreaRef>(null);
@@ -26,7 +28,6 @@ export const AiChat = () => {
   const currentView = useAiChatCurrentView();
   const { messages, sendMessage, loading, pendingImageCount, resetChat } =
     useChatMessaging(currentView);
-  const { t } = useTranslation("aiChat");
 
   // --- Layout ---
   const screens = Grid.useBreakpoint();
@@ -89,7 +90,7 @@ export const AiChat = () => {
 
           <ChatInput
             sendMessage={sendMessage}
-            placeholder="Send a message to Mate."
+            placeholder={t("input.placeholder")}
             disabled={loading}
             ref={inputRef}
           />
@@ -102,7 +103,7 @@ export const AiChat = () => {
         icon={
           <img
             src={mate_head}
-            alt="Mate"
+            alt={t("name")}
             style={{
               width: "100%",
               padding: 4,

@@ -7,7 +7,7 @@ import com.querydsl.jpa.JPAExpressions;
 import com.querydsl.jpa.impl.JPAQueryFactory;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.entity.Language;
-import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.folder.QFolderEntity;
 import de.example.backend.entity.recipe.Cuisine;
 import de.example.backend.entity.recipe.Diet;
@@ -25,6 +25,7 @@ import org.springframework.util.StringUtils;
 import de.example.backend.entity.recipe.QRecipeEntity;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Component
@@ -34,6 +35,13 @@ public class RecipeQueries {
     private final JPAQueryFactory queryFactory;
 
     private final QRecipeEntity ENTITY = QRecipeEntity.recipeEntity;
+
+    public Optional<RecipeEntity> findRandomPublic() {
+        return Optional.ofNullable(queryFactory.selectFrom(ENTITY)
+                .where(ENTITY.owner.isNull())
+                .orderBy(Expressions.numberTemplate(Double.class, "random()").asc())
+                .fetchFirst());
+    }
 
     /**
      * Ordered from newest to oldest. The sort of the pageable is not applied.

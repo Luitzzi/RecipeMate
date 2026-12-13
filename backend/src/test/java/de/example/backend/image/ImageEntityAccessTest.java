@@ -33,30 +33,30 @@ class ImageEntityAccessTest {
 
     @Test
     void unattachedImage_isOnlyAccessibleForUploader() {
-        assertThat(image.canView(uploader)).isTrue();
-        assertThat(image.canModify(uploader)).isTrue();
-        assertThat(image.canView(other)).isFalse();
-        assertThat(image.canModify(other)).isFalse();
+        assertThat(image.isAccessibleBy(uploader)).isTrue();
+        assertThat(image.isEditableBy(uploader)).isTrue();
+        assertThat(image.isAccessibleBy(other)).isFalse();
+        assertThat(image.isEditableBy(other)).isFalse();
     }
 
     @Test
     void imageOfOwnRecipe_followsRecipe() {
         recipeOf(uploader).setImages(List.of(image));
 
-        assertThat(image.canView(uploader)).isTrue();
-        assertThat(image.canModify(uploader)).isTrue();
-        assertThat(image.canView(other)).isFalse();
-        assertThat(image.canModify(other)).isFalse();
+        assertThat(image.isAccessibleBy(uploader)).isTrue();
+        assertThat(image.isEditableBy(uploader)).isTrue();
+        assertThat(image.isAccessibleBy(other)).isFalse();
+        assertThat(image.isEditableBy(other)).isFalse();
     }
 
     @Test
     void imageOfPublicRecipe_isViewableByAllButModifiableByNobody() {
         recipeOf(null).setImages(List.of(image));
 
-        assertThat(image.canView(other)).isTrue();
-        assertThat(image.canView(uploader)).isTrue();
-        assertThat(image.canModify(other)).isFalse();
-        assertThat(image.canModify(uploader)).isFalse();
+        assertThat(image.isAccessibleBy(other)).isTrue();
+        assertThat(image.isAccessibleBy(uploader)).isTrue();
+        assertThat(image.isEditableBy(other)).isFalse();
+        assertThat(image.isEditableBy(uploader)).isFalse();
     }
 
     @Test
@@ -65,9 +65,9 @@ class ImageEntityAccessTest {
         folder.setOwner(uploader);
         folder.setImage(image);
 
-        assertThat(image.canView(uploader)).isTrue();
-        assertThat(image.canModify(uploader)).isTrue();
-        assertThat(image.canView(other)).isFalse();
+        assertThat(image.isAccessibleBy(uploader)).isTrue();
+        assertThat(image.isEditableBy(uploader)).isTrue();
+        assertThat(image.isAccessibleBy(other)).isFalse();
     }
 
     @Test
@@ -93,7 +93,7 @@ class ImageEntityAccessTest {
         folder.setImage(newImage);
 
         assertThat(image.getStatus()).isEqualTo(ImageUploadStatus.DELETED);
-        assertThat(newImage.canView(uploader)).isTrue();
+        assertThat(newImage.isAccessibleBy(uploader)).isTrue();
     }
 
     @Test
@@ -105,7 +105,7 @@ class ImageEntityAccessTest {
         folder.setImage(image);
 
         assertThat(image.getStatus()).isEqualTo(ImageUploadStatus.RESERVED);
-        assertThat(image.canView(uploader)).isTrue();
+        assertThat(image.isAccessibleBy(uploader)).isTrue();
     }
 
     @Test
@@ -139,8 +139,8 @@ class ImageEntityAccessTest {
 
     private void assertNoAccess(ImageEntity image) {
         for (UserEntity user : List.of(uploader, other)) {
-            assertThat(image.canView(user)).isFalse();
-            assertThat(image.canModify(user)).isFalse();
+            assertThat(image.isAccessibleBy(user)).isFalse();
+            assertThat(image.isEditableBy(user)).isFalse();
         }
     }
 

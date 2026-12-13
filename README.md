@@ -83,6 +83,9 @@ mise run dev
 # and Api-Endpoints for *UiController backend classes.
 mise run ts-gen
 
+# Starts the docker containers and runs the backend tests
+mise run test
+
 # List the number and size of images in garage
 mise run s3:stats
 

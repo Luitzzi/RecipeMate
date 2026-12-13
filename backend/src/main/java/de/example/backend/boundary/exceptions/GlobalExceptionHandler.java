@@ -3,8 +3,10 @@ package de.example.backend.boundary.exceptions;
 import de.example.backend.service.exception.AlreadyExistsException;
 import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.exception.NotFoundException;
+import de.example.backend.service.exception.RateLimitExceededException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import de.example.backend.service.exception.ingredient.InvalidIngredientException;
+import de.example.backend.service.exception.mail.MailSendFailedException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
 
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
@@ -73,6 +76,19 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
                 .body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, "AI service currently unavailable"));
     }
 
+    /**
+     * Temporary problems of the AI service, the user can try again later.
+     * For example due to exceeded rate limits of the AI Api
+     */
+    @ExceptionHandler({ com.anthropic.errors.RateLimitException.class,
+            com.anthropic.errors.InternalServerException.class, com.anthropic.errors.AnthropicIoException.class })
+    ProblemDetail handleAiOverloaded(AnthropicException ex) {
+        log.warn("AI service overloaded or unreachable", ex);
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.SERVICE_UNAVAILABLE);
+        problem.setTitle("AI service overloaded");
+        return problem;
+    }
+
     @ExceptionHandler(NoAccessException.class)
     ProblemDetail handleNoAccess(NoAccessException ex) {
         log.warn("NoAccess error", ex);
@@ -103,6 +119,22 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Invalid ingredient request", ex);
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
         problem.setTitle("Invalid ingredient");
+        return problem;
+    }
+
+    @ExceptionHandler(MailSendFailedException.class)
+    ProblemDetail handleMailSendFailed(MailSendFailedException ex) {
+        log.error("Mail could not be sent", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY, ex.getMessage());
+        problem.setTitle("Mail could not be sent");
+        return problem;
+    }
+
+    @ExceptionHandler(RateLimitExceededException.class)
+    ProblemDetail handleRateLimitExceeded(RateLimitExceededException ex) {
+        log.warn("Rate limit exceeded");
+        ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.TOO_MANY_REQUESTS);
+        problem.setTitle("Rate limit exceeded");
         return problem;
     }
 }

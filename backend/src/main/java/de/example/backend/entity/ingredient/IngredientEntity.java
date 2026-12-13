@@ -1,6 +1,8 @@
 package de.example.backend.entity.ingredient;
 
 import de.example.backend.entity.Language;
+import de.example.backend.entity.authz.OwnedEntity;
+import de.example.backend.entity.recipe.Diet;
 import de.example.backend.entity.recipe.RecipeIngredientEntity;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.annotation.Nullable;
@@ -16,7 +18,7 @@ import java.util.*;
 @Getter
 @Setter
 @NoArgsConstructor
-public class IngredientEntity {
+public class IngredientEntity implements OwnedEntity {
     public static final String tableName = "ingredients";
 
     @Id
@@ -36,10 +38,40 @@ public class IngredientEntity {
     @Enumerated(EnumType.STRING)
     private IngredientType type;
 
+    /**
+     * The most restrictive diet this ingredient is part of, null if unknown (custom ingredients).
+     */
+    @Nullable
+    @Enumerated(EnumType.STRING)
+    private Diet dietInfo;
+
+    /**
+     * The allergens the ingredient contains, empty if none or unknown (custom ingredients).
+     */
+    @ElementCollection
+    @CollectionTable(name = "ingredient_allergens", joinColumns = @JoinColumn(name = "ingredient_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "allergen", nullable = false)
+    private Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
+
     // Ingredients are either standing data seeded into the database,
     // or the user creates a custom ingredient only he should see
     @ManyToOne(fetch = FetchType.LAZY)
     private UserEntity createdBy;
+
+    /**
+     * The creator of a custom ingredient, null for standing data (public).
+     */
+    @Override
+    @Nullable
+    public UserEntity getOwner() {
+        return createdBy;
+    }
+
+    @Override
+    public String getEntityName() {
+        return "Ingredient";
+    }
 
     public String getName(Language language) {
         return translationsByLanguage
@@ -72,9 +104,13 @@ public class IngredientEntity {
 
     @Override
     public boolean equals(Object o) {
-        if (this == o) return true; // Ensures x.equals(x) == true
-        if (!(o instanceof IngredientEntity that)) return false;
-        return getId() != null && Objects.equals(getId(), that.getId()); // Id is null if the entity was not persisted yet. If so comparing it by id is not possible.
+        if (this == o)
+            return true; // Ensures x.equals(x) == true
+        if (!(o instanceof IngredientEntity that))
+            return false;
+        return getId() != null && Objects.equals(getId(), that.getId()); // Id is null if the entity was not persisted
+                                                                         // yet. If so comparing it by id is not
+                                                                         // possible.
     }
 
     @Override

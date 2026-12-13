@@ -30,6 +30,22 @@ public class UserEntity {
     @Setter(AccessLevel.NONE)
     private UUID id;
 
+    /**
+     * Copied from the "preferred_username" claim of the Keycloak token on every request.
+     * Keycloak stays the source of truth, change it there.
+     */
+    @Nullable
+    @Setter(AccessLevel.NONE)
+    private String username;
+
+    /**
+     * Copied from the "email" claim of the Keycloak token on every request.
+     * Keycloak stays the source of truth, change it there.
+     */
+    @Nullable
+    @Setter(AccessLevel.NONE)
+    private String email;
+
     @Setter(AccessLevel.NONE)
     @OneToMany(mappedBy = "createdBy")
     Set<IngredientEntity> ingredients = new HashSet<>();
@@ -49,6 +65,12 @@ public class UserEntity {
     @Nullable
     @Enumerated(EnumType.STRING)
     private CookingSkill cookingSkill;
+
+    /**
+     * If true, the user receives the weekly newsletter with a random recipe.
+     */
+    @Column(nullable = false)
+    private boolean newsletterEnabled = false;
 
     @Setter(AccessLevel.NONE)
     @ElementCollection

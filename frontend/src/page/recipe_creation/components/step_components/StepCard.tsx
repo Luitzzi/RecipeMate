@@ -25,17 +25,20 @@ export const StepCard = ({ index }: StepCreationCardProps) => {
         padding: tokens.padding.small,
       }}
     >
-      <Flex gap={tokens.gap.small} align={"center"}>
+      <Flex wrap gap={tokens.gap.small} align={"start"}>
         <Form.Item
           name={[index, "stepMethod" satisfies keyof RecipeStepDTO]}
           rules={[{ required: true, message: "Select a step method" }]}
-          style={{ marginBottom: 0 }}
+          style={{
+            flex: `1 1 ${tokens.width.selectField}px`,
+            marginBottom: 0,
+          }}
         >
           <Select
             placeholder={"Step method"}
             onChange={(newValue) => setStepMethod(newValue)}
             options={STEP_OPTIONS}
-            style={{ width: tokens.width.selectField }}
+            style={{ width: "100%" }}
           />
         </Form.Item>
         {isOvenStep && <OvenStepInputs index={index} isRequired={isOvenStep} />}

@@ -7,7 +7,7 @@ import java.util.Set;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import de.example.backend.entity.OwnedEntity;
+import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -81,7 +81,8 @@ public class FolderEntity implements OwnedEntity {
     }
 
     /**
-     * Replaces the image. The old image is detached and thereby deleted, the new one follows the folder's access rules.
+     * Replaces the image. The old image is detached and thereby deleted, the new
+     * one follows the folder's access rules.
      */
     public void setImage(ImageEntity image) {
         if (this.image == image)

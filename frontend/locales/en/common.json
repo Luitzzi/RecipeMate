@@ -1,7 +1,10 @@
 {
   "buttons": {
     "save": "Save",
-    "cancel": "Cancel "
+    "cancel": "Cancel",
+    "create": "Create",
+    "edit": "Edit",
+    "delete": "Delete"
   },
   "profile": {
     "title": "Profile",
@@ -15,12 +18,15 @@
       "saved": "Preferences saved",
       "saveFailed": "Saving failed",
       "loadFailed": "Loading the preferences failed",
-      "dislikedIngredients": "Disliked ingredients"
+      "dislikedIngredients": "Disliked ingredients",
+      "newsletterEnabled": "Weekly newsletter",
+      "newsletterEnabledHelp": "Every Monday you receive an email with a random recipe."
     },
     "info": {
       "title": "Personal details",
-      "name": "Name",
-      "email": "Email"
+      "username": "Username",
+      "email": "Email",
+      "logout": "Log out"
     }
   },
   "enums": {

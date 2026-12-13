@@ -48,7 +48,7 @@ class ImageAnalysisServiceTest {
     private static final String ANALYSIS_WITH_SUB_IMAGE = """
             {
               "containsRecipe": true,
-              "markdown": "# Pancakes",
+              "analysis": "# Pancakes",
               "subImages": [
                 { "description": "finished dish", "left": 100, "top": 50, "right": 300, "bottom": 250 }
               ]
@@ -84,18 +84,18 @@ class ImageAnalysisServiceTest {
     void analyse_returnsMarkdownAndStoresSubImages() {
         answerWith(ANALYSIS_WITH_SUB_IMAGE);
 
-        List<ImageAnalysisResult> results = imageAnalysisService.analyse(List.of(image(400, 300)), owner);
+        List<ImageAnalysisResult> results = imageAnalysisService.analyseImages(List.of(image(400, 300)), owner);
 
         assertThat(results).singleElement().satisfies(result -> {
-            assertThat(result.containsRecipe()).isTrue();
-            assertThat(result.markdown()).isEqualTo("# Pancakes");
-            assertThat(result.subImages()).singleElement().satisfies(subImage -> {
-                assertThat(subImage.description()).isEqualTo("finished dish");
-                assertThat(subImage.key()).startsWith("users/%s/".formatted(owner.getId()));
+            assertThat(result.isContainsRecipe()).isTrue();
+            assertThat(result.getAnalysis()).isEqualTo("# Pancakes");
+            assertThat(result.getSubImages()).singleElement().satisfies(subImage -> {
+                assertThat(subImage.getDescription()).isEqualTo("finished dish");
+                assertThat(subImage.getKey()).startsWith("users/%s/".formatted(owner.getId()));
                 assertThat(imageRepository.findAllByKeyInAndCreatedByAndStatus(
-                        List.of(subImage.key()), owner, ImageUploadStatus.RESERVED))
+                        List.of(subImage.getKey()), owner, ImageUploadStatus.RESERVED))
                         .extracting(ImageEntity::getKey)
-                        .containsExactly(subImage.key());
+                        .containsExactly(subImage.getKey());
             });
         });
         verify(s3Client, times(1)).putObject(any(Consumer.class), any(RequestBody.class));
@@ -105,7 +105,7 @@ class ImageAnalysisServiceTest {
     void analyse_analysesEachImage() {
         answerWith(ANALYSIS_WITH_SUB_IMAGE);
 
-        List<ImageAnalysisResult> results = imageAnalysisService.analyse(
+        List<ImageAnalysisResult> results = imageAnalysisService.analyseImages(
                 List.of(image(400, 300), image(400, 300)), owner);
 
         assertThat(results).hasSize(2);
@@ -116,7 +116,7 @@ class ImageAnalysisServiceTest {
     void analyse_sendsImageSizeOfDownscaledImage() {
         answerWith(ANALYSIS_WITH_SUB_IMAGE);
 
-        imageAnalysisService.analyse(List.of(image(3136, 1000)), owner);
+        imageAnalysisService.analyseImages(List.of(image(3136, 1000)), owner);
 
         ArgumentCaptor<Prompt> prompt = ArgumentCaptor.forClass(Prompt.class);
         verify(chatModel).call(prompt.capture());
@@ -130,16 +130,16 @@ class ImageAnalysisServiceTest {
         answerWith("""
                 {
                   "containsRecipe": true,
-                  "markdown": "# Pancakes",
+                  "analysis": "# Pancakes",
                   "subImages": [
                     { "description": "inverted", "left": 300, "top": 50, "right": 100, "bottom": 250 }
                   ]
                 }
                 """);
 
-        List<ImageAnalysisResult> results = imageAnalysisService.analyse(List.of(image(400, 300)), owner);
+        List<ImageAnalysisResult> results = imageAnalysisService.analyseImages(List.of(image(400, 300)), owner);
 
-        assertThat(results.getFirst().subImages()).isEmpty();
+        assertThat(results.getFirst().getSubImages()).isEmpty();
         verify(s3Client, never()).putObject(any(Consumer.class), any(RequestBody.class));
     }
 
@@ -148,7 +148,7 @@ class ImageAnalysisServiceTest {
         ChatImageUiDTO image = image(400, 300);
         image.setContentType("image/gif");
 
-        assertThatThrownBy(() -> imageAnalysisService.analyse(List.of(image), owner))
+        assertThatThrownBy(() -> imageAnalysisService.analyseImages(List.of(image), owner))
                 .isInstanceOf(InvalidImageException.class)
                 .hasMessageContaining("image/gif");
         verify(chatModel, never()).call(any(Prompt.class));
@@ -159,7 +159,7 @@ class ImageAnalysisServiceTest {
         ChatImageUiDTO image = image(400, 300);
         image.setData("no base64!");
 
-        assertThatThrownBy(() -> imageAnalysisService.analyse(List.of(image), owner))
+        assertThatThrownBy(() -> imageAnalysisService.analyseImages(List.of(image), owner))
                 .isInstanceOf(InvalidImageException.class);
     }
 
@@ -168,9 +168,19 @@ class ImageAnalysisServiceTest {
         ChatImageUiDTO invalid = image(400, 300);
         invalid.setData(Base64.getEncoder().encodeToString("no image".getBytes(StandardCharsets.UTF_8)));
 
-        assertThatThrownBy(() -> imageAnalysisService.analyse(List.of(image(400, 300), invalid), owner))
+        assertThatThrownBy(() -> imageAnalysisService.analyseImages(List.of(image(400, 300), invalid), owner))
                 .isInstanceOf(InvalidImageException.class);
         verify(chatModel, never()).call(any(Prompt.class));
+    }
+
+    @Test
+    void analyse_propagatesErrorOfModelCall() {
+        // The exception handler relies on the original exception of the AI service
+        when(chatModel.call(any(Prompt.class))).thenThrow(new IllegalStateException("rate limit"));
+
+        assertThatThrownBy(() -> imageAnalysisService.analyseImages(List.of(image(400, 300)), owner))
+                .isInstanceOf(IllegalStateException.class)
+                .hasMessage("rate limit");
     }
 
     private void answerWith(String json) {
