@@ -134,6 +134,7 @@ export const ChatMessages = ({
       style={{
         minHeight: 0,
         overflowY: "auto",
+        overscrollBehavior: "contain",
         display: "flex",
         flexDirection: "column-reverse",
       }}

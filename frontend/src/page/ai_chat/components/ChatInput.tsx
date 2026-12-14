@@ -87,7 +87,7 @@ export const ChatInput = ({
           placeholder={placeholder ?? t("input.defaultPlaceholder")}
           onKeyDown={handleKeyDown}
           ref={inputRef}
-          style={{ flex: 1 }}
+          style={{ flex: 1, overscrollBehavior: "contain" }}
         />
         <Button
           type="primary"
