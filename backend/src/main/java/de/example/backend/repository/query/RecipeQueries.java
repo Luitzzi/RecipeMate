@@ -45,6 +45,15 @@ public class RecipeQueries {
     }
 
     /**
+     * Own and public recipes of the subject.
+     */
+    public List<RecipeEntity> findAllViewableBy(UserEntity subject) {
+        return queryFactory.selectFrom(ENTITY)
+                .where(OwnedEntity.viewableBy(ENTITY.owner, subject))
+                .fetch();
+    }
+
+    /**
      * Ordered from newest to oldest. The sort of the pageable is not applied.
      */
     public Page<RecipeEntity> findPageViewableMatchingFilter(RecipeFilterUiDTO filter, UserEntity subject,
