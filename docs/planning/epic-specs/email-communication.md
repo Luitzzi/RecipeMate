@@ -147,7 +147,7 @@ Ein Wechsel auf einen echten Anbieter braucht keine weitere Code-Änderung.
 - Keine User-Locale: `sendTemplateMail` bekommt die `Locale` als Parameter, es gibt aber keinen Mechanismus, die
   tatsächliche Sprachpräferenz eines Users zu ermitteln (kein Feld in `UserEntity`, kein JWT-Claim).
 - Registrierung/Passwort-Reset laufen nicht über dieses Feature, sondern sollen über Keycloaks eigene
-  SMTP-Konfiguration laufen (noch nicht eingerichtet, siehe `keycloak/import/recipemate-realm.json`).
+  SMTP-Konfiguration laufen (noch nicht eingerichtet, siehe `docker/keycloak/import/recipemate-realm.json`).
 - Resend ist noch nicht angebunden – die nötigen `MAIL_*`-Werte sind oben dokumentiert, aber noch nicht in einer
   produktiven `.env` gesetzt; dafür ist ein Resend-Account mit verifizierter Sendedomain nötig. `compose.prod.yaml`
   braucht dafür keinen eigenen Mailserver-Container, da Resend extern per SMTP angesprochen wird.
