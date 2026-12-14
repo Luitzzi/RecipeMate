@@ -6,8 +6,8 @@ import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { TypedMarkdown } from "#/common/components/TypedMarkdown.tsx";
-import { ChatImageThumbnail } from "#/page/ai_chat/components/ChatImageThumbnail.tsx";
 import { tokens } from "#/theme/tokens.ts";
+import { ChatImageThumbnail } from "##/src/page/ai_chat/components/image/ChatImageThumbnail.tsx";
 import type { ChatMessage } from "##/src/page/ai_chat/hooks/useChatSession.ts";
 
 type Props = {
@@ -134,6 +134,7 @@ export const ChatMessages = ({
       style={{
         minHeight: 0,
         overflowY: "auto",
+        overscrollBehavior: "contain",
         display: "flex",
         flexDirection: "column-reverse",
       }}
