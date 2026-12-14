@@ -13,7 +13,7 @@ import { ChatPanel } from "./components/ChatPanel";
 import { ChatPopover } from "./components/container/ChatPopover";
 import { useChatMessaging } from "./hooks/useChatMessaging";
 
-const FLOAT_BUTTON_SIZE = 44;
+const FLOAT_BUTTON_SIZE = 56;
 
 export const AiChat = () => {
   const { t } = useTranslation("aiChat");
@@ -33,6 +33,9 @@ export const AiChat = () => {
   const gutter = screens.md
     ? tokens.layout.gutter.desktop
     : tokens.layout.gutter.mobile;
+  const bottomOffset = screens.md
+    ? gutter
+    : tokens.layout.tabBarHeight + gutter;
 
   // --- Render ---
   if (!currentView) return null;
@@ -67,7 +70,7 @@ export const AiChat = () => {
           onClick={() => setOpen(!open)}
           style={{
             insetInlineEnd: gutter,
-            insetBlockEnd: gutter,
+            insetBlockEnd: bottomOffset,
             width: FLOAT_BUTTON_SIZE,
             height: "auto",
             aspectRatio: 1,
