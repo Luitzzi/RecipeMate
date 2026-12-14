@@ -11,10 +11,10 @@ import {
 import { useTranslation } from "react-i18next";
 
 import { ALLOWED_IMAGE_TYPES } from "#/common/imageUploadUtils.ts";
-import { ChatImagePreviews } from "#/page/ai_chat/components/ChatImagePreviews.tsx";
 import { useChatImages } from "#/page/ai_chat/hooks/useChatImages.ts";
 import type { PreparedChatImage } from "#/page/ai_chat/utils/prepareChatImage.ts";
 import { tokens } from "#/theme/tokens.ts";
+import { ChatImagePreviews } from "##/src/page/ai_chat/components/image/ChatImagePreviews.tsx";
 
 type Props = {
   sendMessage?: (message: string, images: PreparedChatImage[]) => void;
