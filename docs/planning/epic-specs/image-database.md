@@ -124,8 +124,8 @@ erhalten.
 `mise run dev:db` startet Garage aus `compose.yaml`:
 
 - **`garage`**: Single-Node (`replication_factor = 1`), S3-API auf `localhost:3900`, Region `garage`. Access Key und
-  Bucket werden beim Start aus `.env` angelegt (`--single-node --default-bucket`). Konfiguration: `garage/garage.toml`.
-- **`garage-init`**: setzt einmalig die CORS-Regeln aus `garage/cors.json`, damit der Browser von `localhost:5173` die
+  Bucket werden beim Start aus `.env` angelegt (`--single-node --default-bucket`). Konfiguration: `docker/garage/garage.toml`.
+- **`garage-init`**: setzt einmalig die CORS-Regeln aus `docker/garage/cors.json`, damit der Browser von `localhost:5173` die
   Presigned URLs nutzen darf (`GET`, `PUT`, `HEAD`).
 
 Benötigte Variablen in `.env` (siehe `.env.example`): `S3_ENDPOINT`, `S3_REGION`, `S3_ACCESS_KEY`, `S3_SECRET_KEY`,

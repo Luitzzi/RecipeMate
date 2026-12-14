@@ -28,13 +28,13 @@ import lombok.extern.slf4j.Slf4j;
 public class UserService {
 
     /**
-     * Same id as the "testuser" in keycloak/import/recipemate-realm.json
+     * Same id as the "testuser" in docker/keycloak/import/recipemate-realm.json
      */
     public static final UserEntity TEST_USER = new UserEntity(
             UUID.fromString("00000000-0000-0000-0000-000000000001"));
 
     /**
-     * Same id as the "testuser2" in keycloak/import/recipemate-realm.json
+     * Same id as the "testuser2" in docker/keycloak/import/recipemate-realm.json
      */
     public static final UserEntity TEST_USER_2 = new UserEntity(
             UUID.fromString("00000000-0000-0000-0000-000000000002"));
