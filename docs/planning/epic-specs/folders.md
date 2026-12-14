@@ -52,7 +52,7 @@ Paging follows the [pagination convention](../../conventions/pagination.md).
 |--------------------------|---------------------------------------------------------------------------------|
 | `FolderUiController`     | REST endpoints above                                                            |
 | `FolderService`          | Access checks via `AccessGuard`, unique names, activate the cover image         |
-| `FolderQueries`          | Paged folders of the owner, name check                                          |
+| `FolderRepository`       | Paged folders of the owner, name check                                          |
 | `RecipeQueries.isInFolder` | Folder filter of the recipe search                                            |
 | `FolderPage.tsx`         | Route `/my-recipes`: endless scroll grid with "All recipes" and one card per folder |
 | `FolderCard.tsx`         | Cover image, name, edit and delete actions                                      |

@@ -31,19 +31,19 @@ flowchart LR
   simple filters**, as in [repositories](backend/bce-pattern-and-data-flow.md#repositories). Both return a `Page<xEntity>`, so the
   service looks the same.
 
-**JPA** (fixed filter such as the owner, no dynamic criteria). Spring Data applies offset, limit and count itself. Example (the
-folders currently use QueryDSL, but fit this case):
+**JPA** (fixed filter such as the owner, no dynamic criteria). Spring Data applies offset, limit and count itself. Example:
 
 ```java
 // FolderRepository
-Page<FolderEntity> findAllByOwner(UserEntity owner, Pageable pageable);
+Page<FolderEntity> findAllByOwnerOrderByNameAsc(UserEntity owner, Pageable pageable);
 
 // FolderService
-return PageUiDTO.from(folderRepository.findAllByOwner(owner, pageable).map(folderMapper::toDTO));
+Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+return PageUiDTO.from(folderRepository.findAllByOwnerOrderByNameAsc(owner, unsorted).map(folderMapper::toDTO));
 ```
 
-Fix the order in the method name (`findAllByOwnerOrderByNameAsc`). Do not pass the `sort` of the request on, because the client
-would choose the column. If the order is not part of the name, build a new `PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("name"))`.
+Fix the order in the method name. Do not pass the `sort` of the request on, because Spring Data appends it to the order of the
+name and the client would choose the column. If the order is not part of the name, build a new `PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("name"))`.
 
 **QueryDSL** (dynamic filters, joins, custom order). Use one predicate for the list and the count, so `totalElements` matches
 the filter:
