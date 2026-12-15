@@ -8,12 +8,13 @@ import {
 
 import FeedPage from "#/page/feed/FeedPage.tsx";
 import MealPreppingPage from "#/page/meal-prepping/ShoppingListPage.tsx";
+import { ProfilePage } from "#/page/profile/ProfilePage.tsx";
+import { CookModePage } from "#/page/recipe/cook/CookModePage.tsx";
 import { RecipeOverviewPage } from "#/page/recipe/overview/RecipeOverviewPage.tsx";
 import { RecipeCreationPage } from "#/page/recipe_creation/RecipeCreationPage.tsx";
 import { RecipeSearchPage } from "#/page/recipe_search/RecipeSearchPage.tsx";
 import ShoppingListPage from "#/page/shopping-list/ShoppingListPage.tsx";
 import { TestPage } from "#/page/test/TestPage.tsx";
-import { ProfilePage } from "#/page/profile/ProfilePage.tsx";
 
 import { AI_CHAT_HANDLE } from "./common/hooks/useAiChatCurrentView.ts";
 import { ComponentsDocsPage } from "./page/docs/ComponentsDocsPage.tsx";
@@ -36,6 +37,7 @@ const createRouter = () =>
           element={<RecipeOverviewPage />}
           handle={AI_CHAT_HANDLE.recipe}
         />
+        <Route path={"/recipe/:id/cook"} element={<CookModePage />} />
         <Route path={"/recipe-search"} element={<RecipeSearchPage />} />
         <Route path={"/recipe-creation"} element={<RecipeCreationPage />} />
         <Route path={"/meal-prepping"} element={<MealPreppingPage />} />

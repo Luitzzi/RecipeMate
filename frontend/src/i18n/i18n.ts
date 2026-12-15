@@ -9,11 +9,13 @@ import aiChatDE from "##/locales/de/ai-chat.json";
 import commonDE from "##/locales/de/common.json";
 import enumsDE from "##/locales/de/enums.json";
 import foldersDE from "##/locales/de/folders.json";
+import recipeCookDE from "##/locales/de/recipe-cook.json";
 import recipeOverviewDE from "##/locales/de/recipe-overview.json";
 import aiChatEN from "##/locales/en/ai-chat.json";
 import commonEN from "##/locales/en/common.json";
 import enumsEN from "##/locales/en/enums.json";
 import foldersEN from "##/locales/en/folders.json";
+import recipeCookEN from "##/locales/en/recipe-cook.json";
 import recipeOverviewEN from "##/locales/en/recipe-overview.json";
 
 import type { EnumTranslations } from "./enumTranslations.ts";
@@ -27,6 +29,7 @@ export const resources = {
     common: commonDE,
     aiChat: aiChatDE,
     recipeOverview: recipeOverviewDE,
+    recipeCook: recipeCookDE,
     folders: foldersDE,
     enums: enumsDE satisfies EnumTranslations,
   },
@@ -34,6 +37,7 @@ export const resources = {
     common: commonEN,
     aiChat: aiChatEN,
     recipeOverview: recipeOverviewEN,
+    recipeCook: recipeCookEN,
     folders: foldersEN,
     enums: enumsEN satisfies EnumTranslations,
   },

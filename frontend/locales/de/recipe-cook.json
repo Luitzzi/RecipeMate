@@ -1,0 +1,15 @@
+{
+  "notFound": {
+    "title": "Rezept nicht gefunden",
+    "subTitle": "Das Rezept existiert nicht oder konnte nicht geladen werden."
+  },
+  "back": "Zurück",
+  "ingredients": "Zutaten",
+  "noSteps": "Dieses Rezept hat keine Arbeitsschritte",
+  "stepCounter": "Schritt {{current}} von {{total}}",
+  "previous": "Zurück",
+  "next": "Weiter",
+  "finish": "Fertig",
+  "markDone": "Als erledigt markieren",
+  "preheat": "vorheizen"
+}

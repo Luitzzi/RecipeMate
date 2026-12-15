@@ -1,7 +1,7 @@
 import { FireOutlined } from "@ant-design/icons";
-import { Button, Flex, Result, Spin, Tooltip, Typography } from "antd";
+import { Button, Flex, Result, Spin, Typography } from "antd";
 import { useTranslation } from "react-i18next";
-import { useParams } from "react-router";
+import { useNavigate, useParams } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
 import { TitleDivider } from "#/common/components/SectionHeader.tsx";
@@ -16,6 +16,7 @@ import { StepList } from "./StepList.tsx";
 export const RecipeOverviewPage = () => {
   const { id } = useParams();
   const { t } = useTranslation("recipeOverview");
+  const navigate = useNavigate();
 
   const api = useApi();
 
@@ -60,11 +61,13 @@ export const RecipeOverviewPage = () => {
           {recipe.title}
         </Typography.Title>
 
-        <Tooltip title={t("cookComingSoon")}>
-          <Button type="primary" icon={<FireOutlined />} disabled>
-            {t("cook")}
-          </Button>
-        </Tooltip>
+        <Button
+          type="primary"
+          icon={<FireOutlined />}
+          onClick={() => navigate(`/recipe/${id}/cook`)}
+        >
+          {t("cook")}
+        </Button>
       </div>
 
       <RecipeImageCarousel imageKeys={recipe.imageKeys} title={recipe.title} />

@@ -1,0 +1,15 @@
+{
+  "notFound": {
+    "title": "Recipe not found",
+    "subTitle": "The recipe does not exist or could not be loaded."
+  },
+  "back": "Back",
+  "ingredients": "Ingredients",
+  "noSteps": "This recipe has no steps",
+  "stepCounter": "Step {{current}} of {{total}}",
+  "previous": "Previous",
+  "next": "Next",
+  "finish": "Finish",
+  "markDone": "Mark as done",
+  "preheat": "preheat"
+}

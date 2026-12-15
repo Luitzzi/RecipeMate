@@ -5,7 +5,6 @@
     "subTitle": "The recipe does not exist or could not be loaded."
   },
   "cook": "Cook",
-  "cookComingSoon": "Cooking mode is coming soon",
   "sections": {
     "ingredients": "Ingredients",
     "steps": "Steps",
