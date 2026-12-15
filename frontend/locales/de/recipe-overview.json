@@ -9,16 +9,35 @@
   "sections": {
     "ingredients": "Zutaten",
     "steps": "Arbeitsschritte",
-    "note": "Notiz"
+    "note": "Notiz",
+    "ratings": "Bewertungen"
   },
   "source": "Quelle:",
   "facts": {
     "cuisine": "Küche",
     "diet": "Ernährung",
-    "difficulty": "Schwierigkeit"
+    "difficulty": "Schwierigkeit",
+    "rating": "Bewertung"
   },
   "noIngredients": "Keine Zutaten",
   "noSteps": "Keine Arbeitsschritte",
   "preheat": "vorheizen",
-  "imageAlt": "{{title}} – Bild {{index}}"
+  "imageAlt": "{{title}} – Bild {{index}}",
+  "ratings": {
+    "commentPlaceholder": "Kommentar (optional)",
+    "empty": "Noch keine Bewertungen",
+    "loadMore": "Mehr laden",
+    "saved": "Bewertung gespeichert",
+    "saveFailed": "Speichern der Bewertung fehlgeschlagen",
+    "loadFailed": "Laden der Bewertungen fehlgeschlagen",
+    "unknownUser": "Unbekannter Nutzer",
+    "you": "Du",
+    "add": "Rezept bewerten",
+    "edit": "Deine Bewertung bearbeiten",
+    "deleteConfirm": "Deine Bewertung löschen?",
+    "deleted": "Bewertung gelöscht",
+    "deleteFailed": "Löschen der Bewertung fehlgeschlagen",
+    "addShort": "Bewerten",
+    "actions": "Deine Bewertung verwalten"
+  }
 }
