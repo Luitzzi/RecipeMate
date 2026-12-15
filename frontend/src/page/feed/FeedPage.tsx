@@ -17,7 +17,9 @@ export default function FeedPage() {
         extra={
           <Button
             icon={<SearchOutlined />}
-            onClick={() => navigation("/recipe-search")}
+            onClick={() =>
+              navigation("/recipe-search", { state: { path: "feed" } })
+            }
           />
         }
       />

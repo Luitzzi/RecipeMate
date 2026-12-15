@@ -1,4 +1,4 @@
-import { Form, Pagination } from "antd";
+import { Pagination } from "antd";
 import { useState } from "react";
 import { useLocation } from "react-router";
 
@@ -9,6 +9,10 @@ import { useNotification } from "#/common/hooks/useNotification.tsx";
 import type { RecipeFilterUiDTO } from "#/generated/interface-api.ts";
 import { RecipeSearchBox } from "#/page/recipe_search/components/RecipeSearchBox.tsx";
 import { RecipeSearchResults } from "#/page/recipe_search/components/RecipeSearchResults.tsx";
+import {
+  type RecipeSearchPath,
+  useRecipeCornerActions,
+} from "#/page/recipe_search/hooks/useRecipeCornerActions.tsx";
 import { toRecipeFilterUiDTO } from "#/page/recipe_search/utils/recipeFilterMapper.ts";
 import type { RecipeSearchFormValues } from "#/page/recipe_search/utils/recipeSearchFormUtils.ts";
 import { tokens } from "#/theme/tokens.ts";
@@ -20,12 +24,14 @@ const RESULTS_PER_PAGE = 20;
 export const RecipeSearchPage = () => {
   const { recipe } = useApi();
   const notify = useNotification();
-  const [form] = Form.useForm<RecipeSearchFormValues>();
 
-  // Set when the search is opened from a folder (FolderPage navigation state)
-  const folderId = (
-    useLocation().state as { filter?: { folderId?: number } } | null
-  )?.filter?.folderId;
+  // Navigation state: FeedPage and FolderPage set the path, FolderPage also the folder id
+  const navigationState = useLocation().state as {
+    path?: RecipeSearchPath;
+    filter?: { folderId?: number };
+  } | null;
+  const folderId = navigationState?.filter?.folderId;
+  const recipeActions = useRecipeCornerActions(navigationState?.path ?? "feed");
   // Changing the page must keep the searched filter, even if the form was edited since
   const [searchedFilter, setSearchedFilter] = useState<RecipeFilterUiDTO>();
 
@@ -50,11 +56,7 @@ export const RecipeSearchPage = () => {
 
   return (
     <>
-      <RecipeSearchBox
-        form={form}
-        onSearch={handleSearch}
-        searching={searching}
-      />
+      <RecipeSearchBox onSearch={handleSearch} searching={searching} />
 
       <SectionHeader
         title={"Ergebnisse"}
@@ -66,7 +68,10 @@ export const RecipeSearchPage = () => {
       />
       {resultPage && !searchError && (
         <>
-          <RecipeSearchResults recipes={resultPage.content} />
+          <RecipeSearchResults
+            recipes={resultPage.content}
+            getAction={recipeActions.getAction}
+          />
           <Pagination
             align={"center"}
             current={resultPage.page + 1}
@@ -83,6 +88,7 @@ export const RecipeSearchPage = () => {
           />
         </>
       )}
+      {recipeActions.Modal}
     </>
   );
 };

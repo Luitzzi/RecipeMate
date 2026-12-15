@@ -23,5 +23,11 @@
   "saveFailed": "Der Ordner konnte nicht gespeichert werden",
   "createFailed": "Der Ordner konnte nicht erstellt werden",
   "deleteConfirm": "Ordner {{name}} löschen?",
-  "deleteFailed": "Der Ordner konnte nicht gelöscht werden"
+  "deleteFailed": "Der Ordner konnte nicht gelöscht werden",
+  "addRecipe": {
+    "title": "Zu Ordner hinzufügen",
+    "added": "Zu Ordner {{name}} hinzugefügt",
+    "failed": "Das Rezept konnte nicht hinzugefügt werden",
+    "loadMore": "Mehr laden"
+  }
 }

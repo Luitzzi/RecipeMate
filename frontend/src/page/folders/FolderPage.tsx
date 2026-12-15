@@ -104,7 +104,9 @@ export const FolderPage = () => {
         <MediaCard
           title={t("allRecipes.title")}
           meta={[{ text: t("allRecipes.meta"), icon: <FolderOutlined /> }]}
-          onClick={() => navigate("/recipe-search")}
+          onClick={() =>
+            navigate("/recipe-search", { state: { path: "folder" } })
+          }
         />
         {folders.map((folder) => (
           <FolderCard
@@ -113,7 +115,7 @@ export const FolderPage = () => {
             imageUrl={getImageUrl(folder.imageKey)}
             onOpen={(folder) =>
               navigate(`/recipe-search`, {
-                state: { filter: { folderId: folder.id } },
+                state: { path: "folder", filter: { folderId: folder.id } },
               })
             }
             onEdit={folderActions.openEdit}

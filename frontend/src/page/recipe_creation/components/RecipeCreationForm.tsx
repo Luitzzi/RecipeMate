@@ -9,6 +9,7 @@ import {
   Upload,
   type UploadFile,
 } from "antd";
+import { useNavigate } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
@@ -22,6 +23,7 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_AMOUNT,
 } from "#/common/imageUploadUtils.ts";
+import { Diet } from "#/generated/interface-api.ts";
 import { DietSelect } from "#/page/recipe_creation/components/DietSelect.tsx";
 import { IngredientSelectionList } from "#/page/recipe_creation/components/IngredientSelectionList.tsx";
 import { StepsList } from "#/page/recipe_creation/components/StepsList.tsx";
@@ -36,8 +38,6 @@ import {
   toRecipeUiDTO,
 } from "#/page/recipe_creation/utils/recipeMapper.ts";
 import { tokens } from "#/theme/tokens.ts";
-import { useNavigate } from "react-router";
-import { Diet } from "#/generated/interface-api.ts";
 
 export const RecipeCreationForm = () => {
   const [form] = Form.useForm<RecipeCreationFormValues>();

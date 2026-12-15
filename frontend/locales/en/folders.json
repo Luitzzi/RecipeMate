@@ -23,5 +23,11 @@
   "saveFailed": "The folder could not be saved",
   "createFailed": "The folder could not be created",
   "deleteConfirm": "Delete folder {{name}}?",
-  "deleteFailed": "The folder could not be deleted"
+  "deleteFailed": "The folder could not be deleted",
+  "addRecipe": {
+    "title": "Add to folder",
+    "added": "Added to folder {{name}}",
+    "failed": "The recipe could not be added",
+    "loadMore": "Load more"
+  }
 }
