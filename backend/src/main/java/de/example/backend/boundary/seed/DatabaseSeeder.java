@@ -1,11 +1,13 @@
 package de.example.backend.boundary.seed;
 
 import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
+import de.example.backend.boundary.dto.rating.RecipeRatingUiDTO;
 import de.example.backend.boundary.dto.recipe.*;
 import de.example.backend.boundary.dto.recipe.ui.RecipeIngredientUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.recipe.*;
+import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.*;
 import de.example.backend.service.image_storage.ImageStorageService;
 import jakarta.transaction.Transactional;
@@ -18,11 +20,13 @@ import org.springframework.stereotype.Component;
 
 import java.io.IOException;
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Create the test users and public test recipes (without owner, each with the test image) if they do not exist yet.
+ * Create the test users and public test recipes (without owner, each with the test image and some example ratings)
+ * if they do not exist yet.
  * Create the ingredient standing data if no data is in the ingredients table
  * yet.
  */
@@ -51,6 +55,7 @@ public class DatabaseSeeder implements ApplicationRunner {
     private final UserService userService;
     private final IngredientService ingredientService;
     private final RecipeService recipeService;
+    private final RecipeRatingService recipeRatingService;
     private final ImageStorageService imageStorageService;
 
     @Transactional
@@ -83,6 +88,8 @@ public class DatabaseSeeder implements ApplicationRunner {
                     NUM_TEST_RECIPES,
                     createdRecipes.getFirst().getId(),
                     createdRecipes.getLast().getId());
+            int createdRatings = seedTestRatings(createdRecipes);
+            log.info("Seeded {} mock recipe ratings", createdRatings);
         } else {
             log.info("Public recipes already exist. Skip creating the test recipes.");
         }
@@ -106,6 +113,58 @@ public class DatabaseSeeder implements ApplicationRunner {
             log.warn("Could not upload the test images, seeding the recipes without images", e);
             return List.of();
         }
+    }
+
+    /**
+     * Rates the test recipes by both test users with varying ratings.
+     * The last recipes stay unrated, so recipes without a rating are covered as well.
+     *
+     * @return Number of created ratings
+     */
+    private int seedTestRatings(List<RecipeUiDTO> recipes) {
+        // {recipe index, rating by TEST_USER (0 = none), rating by TEST_USER_2 (0 = none)}
+        int[][] ratings = {
+                {0, 5, 4},
+                {1, 4, 5},
+                {2, 5, 5},
+                {3, 3, 4},
+                {4, 4, 0},
+                {5, 2, 3},
+                {6, 0, 1},
+                {7, 3, 0},
+        };
+        int created = 0;
+        for (int[] row : ratings) {
+            Long recipeId = recipes.get(row[0]).getId();
+            if (row[1] > 0) {
+                rate(recipeId, UserService.TEST_USER, row[1], row[0]);
+                created++;
+            }
+            if (row[2] > 0) {
+                rate(recipeId, UserService.TEST_USER_2, row[2], row[0] + 3);
+                created++;
+            }
+        }
+        return created;
+    }
+
+    private void rate(Long recipeId, UserEntity owner, int rating, int daysAgo) {
+        RecipeRatingUiDTO dto = new RecipeRatingUiDTO();
+        dto.setRating(rating);
+        dto.setComment(ratingComment(rating));
+        dto.setDate(LocalDate.now().minusDays(daysAgo));
+        dto.setRecipeId(recipeId);
+        recipeRatingService.createOrUpdateRating(recipeId, dto, owner);
+    }
+
+    private String ratingComment(int rating) {
+        return switch (rating) {
+            case 5 -> "Absolutely delicious, will cook it again!";
+            case 4 -> "Very tasty, only needed a bit more seasoning.";
+            case 3 -> "Good, but nothing special.";
+            case 2 -> "Took longer than expected and was a bit bland.";
+            default -> "Did not work out for me at all.";
+        };
     }
 
     private List<RecipeUiDTO> getTestRecipes() {
