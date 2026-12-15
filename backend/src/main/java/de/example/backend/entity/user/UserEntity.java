@@ -102,6 +102,15 @@ public class UserEntity {
         this.id = id;
     }
 
+    /**
+     * For seeded users, which have no Keycloak token synced yet. The sync overwrites username and email on login.
+     */
+    public UserEntity(UUID id, String username, String email) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
+    }
+
     public Set<Cuisine> getPreferredCuisines() {
         return Collections.unmodifiableSet(preferredCuisines);
     }
