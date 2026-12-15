@@ -30,7 +30,7 @@ export const AddToFolderModal = ({
   const [folders, setFolders] = useState<FolderUiDTO[]>([]);
 
   const [fetchFolders, folderPage, loading] = useMutation((page: number) =>
-    api.folder.getAll({ page, size: FOLDERS_PER_PAGE }),
+    api.folderApi.getAll({ page, size: FOLDERS_PER_PAGE }),
   );
   const hasMore = !!folderPage && folderPage.page + 1 < folderPage.totalPages;
 

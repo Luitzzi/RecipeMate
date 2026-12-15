@@ -9,12 +9,12 @@ import {
 } from "#/generated/interface-api.ts";
 
 export const createApi = (httpClient: HttpClient) => ({
-  chat: new ChatUiControllerClient(httpClient),
-  folder: new FolderUiControllerClient(httpClient),
-  image: new ImageUiControllerClient(httpClient),
-  ingredient: new IngredientUiControllerClient(httpClient),
-  recipe: new RecipeUiControllerClient(httpClient),
-  user: new UserUiControllerClient(httpClient),
+  chatApi: new ChatUiControllerClient(httpClient),
+  folderApi: new FolderUiControllerClient(httpClient),
+  imageApi: new ImageUiControllerClient(httpClient),
+  ingredientApi: new IngredientUiControllerClient(httpClient),
+  recipeApi: new RecipeUiControllerClient(httpClient),
+  userApi: new UserUiControllerClient(httpClient),
 });
 
 export type Api = ReturnType<typeof createApi>;

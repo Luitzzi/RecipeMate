@@ -25,8 +25,8 @@ export const useFolderActions = ({ onChanged }: UseFolderActionsOptions) => {
   const [saveFolder, , saving] = useMutation(
     (values: { name: string; imageKey?: string }) =>
       editMode
-        ? api.folder.update(folder.id!, { ...folder, ...values })
-        : api.folder.create(values),
+        ? api.folderApi.update(folder.id!, { ...folder, ...values })
+        : api.folderApi.create(values),
   );
 
   const submit = (values: { name: string; imageKey?: string }) =>
@@ -54,7 +54,7 @@ export const useFolderActions = ({ onChanged }: UseFolderActionsOptions) => {
       okButtonProps: { danger: true },
       cancelText: t("common:buttons.cancel"),
       onOk: () =>
-        api.folder
+        api.folderApi
           .delete(folderToDelete.id!)
           .then(() => onChanged())
           .catch((error) =>

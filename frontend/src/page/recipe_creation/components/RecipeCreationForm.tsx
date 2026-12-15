@@ -41,7 +41,7 @@ import { tokens } from "#/theme/tokens.ts";
 
 export const RecipeCreationForm = () => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
-  const { ingredient, recipe } = useApi();
+  const { ingredientApi, recipeApi } = useApi();
   const notify = useNotification();
   const navigate = useNavigate();
   const { requiredDiet, chooseDiet } = useDietSelection(form);
@@ -55,7 +55,7 @@ export const RecipeCreationForm = () => {
   const saveRecipe = () => {
     const formValues = form.getFieldsValue(true);
     const recipeToCreate = toRecipeUiDTO(formValues);
-    recipe
+    recipeApi
       .create(recipeToCreate)
       .then((createdRecipe) => {
         notify.success({ title: "Rezept wurde erfolgreich erstellt" });
@@ -145,7 +145,7 @@ export const RecipeCreationForm = () => {
       </Flex>
 
       <SectionHeader title={"Ingredients"} />
-      <IngredientSelectionList form={form} ingredientClient={ingredient} />
+      <IngredientSelectionList form={form} ingredientClient={ingredientApi} />
 
       <SectionHeader title={"Preferences"} />
       <Flex vertical gap={tokens.gap.small}>

@@ -27,16 +27,16 @@ export const PreferencesForm = () => {
   const language = toApiLanguage(i18n.resolvedLanguage);
 
   const [preferences, loading, loadError] = useFetchOnce(() =>
-    api.user.getPreferences({ language }),
+    api.userApi.getPreferences({ language }),
   );
 
   const [ingredients, ingredientsLoading] = useFetchOnce(() =>
-    api.ingredient.getAllStandingDataIngredients({ language }),
+    api.ingredientApi.getAllStandingDataIngredients({ language }),
   );
 
   const [save, , saving, saveError] = useMutation(
     (values: PreferencesFormValues) =>
-      api.user.updatePreferences(toUserUiDTO(values, ingredients ?? []), {
+      api.userApi.updatePreferences(toUserUiDTO(values, ingredients ?? []), {
         language,
       }),
   );

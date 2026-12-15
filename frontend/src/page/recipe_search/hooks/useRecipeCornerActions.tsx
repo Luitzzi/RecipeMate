@@ -28,7 +28,7 @@ export const useRecipeCornerActions = (path: RecipeSearchPath) => {
   const [modalOpen, setModalOpen] = useState(false);
 
   const addToFolder = (folder: FolderUiDTO) =>
-    api.folder
+    api.folderApi
       .addRecipe(folder.id!, recipeToAdd!.id!)
       .then(() =>
         notify.success({

@@ -30,7 +30,7 @@ export const RecipeImageCarousel = ({
     () =>
       Promise.all(
         imageKeys.map((key) =>
-          api.image.getDownloadUrl({ key }).then((image) => image.url),
+          api.imageApi.getDownloadUrl({ key }).then((image) => image.url),
         ),
       ),
     [imageKeys],

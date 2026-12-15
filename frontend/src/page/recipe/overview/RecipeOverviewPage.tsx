@@ -20,7 +20,7 @@ export const RecipeOverviewPage = () => {
   const api = useApi();
 
   const [recipe, loading, error] = useFetch(
-    () => api.recipe.get(Number(id)),
+    () => api.recipeApi.get(Number(id)),
     [id],
   );
 

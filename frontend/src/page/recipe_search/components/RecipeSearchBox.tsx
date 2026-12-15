@@ -43,7 +43,7 @@ export const RecipeSearchBox = ({
   onSearch,
   searching,
 }: RecipeSearchBoxProps) => {
-  const { ingredient, recipe } = useApi();
+  const { ingredientApi, recipeApi } = useApi();
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
   const [form] = Form.useForm<RecipeSearchFormValues>();
   const filterByFolder: boolean | undefined = Form.useWatch(
@@ -58,7 +58,7 @@ export const RecipeSearchBox = ({
   const debouncedTitleFilter = useDebouncedValue(titleFilter, 300);
   const [recipeTitles] = useFetch(
     () =>
-      recipe.getRecipeTitles({
+      recipeApi.getRecipeTitles({
         titlePrefix: debouncedTitleFilter ?? "",
       }),
     [debouncedTitleFilter],
@@ -74,7 +74,7 @@ export const RecipeSearchBox = ({
   );
 
   const [ingredients, ingredientsLoading] = useFetchOnce(() =>
-    ingredient.getAllStandingDataIngredients({
+    ingredientApi.getAllStandingDataIngredients({
       language: Language.DE,
     }),
   );

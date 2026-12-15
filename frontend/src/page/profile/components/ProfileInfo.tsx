@@ -14,7 +14,7 @@ export const ProfileInfo = () => {
   const api = useApi();
   const auth = useAuth();
 
-  const [account, loading] = useFetchOnce(() => api.user.getAccount());
+  const [account, loading] = useFetchOnce(() => api.userApi.getAccount());
 
   return (
     <>

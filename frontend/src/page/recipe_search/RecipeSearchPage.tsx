@@ -22,7 +22,7 @@ const RESULTS_PER_PAGE = 20;
 // TODO LGE/JPI: Handle passed state. See ./search-state-idea.md for possible implementation.
 
 export const RecipeSearchPage = () => {
-  const { recipe } = useApi();
+  const { recipeApi } = useApi();
   const notify = useNotification();
 
   // Navigation state: FeedPage and FolderPage set the path, FolderPage also the folder id
@@ -37,7 +37,7 @@ export const RecipeSearchPage = () => {
 
   const [searchRecipes, resultPage, searching, searchError] = useMutation(
     (filter: RecipeFilterUiDTO, page: number) =>
-      recipe.filter(filter, { page, size: RESULTS_PER_PAGE }),
+      recipeApi.filter(filter, { page, size: RESULTS_PER_PAGE }),
   );
 
   const searchRecipesWithErrorHandling = (
