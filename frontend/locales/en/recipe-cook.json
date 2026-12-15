@@ -3,13 +3,45 @@
     "title": "Recipe not found",
     "subTitle": "The recipe does not exist or could not be loaded."
   },
-  "back": "Back",
-  "ingredients": "Ingredients",
   "noSteps": "This recipe has no steps",
-  "stepCounter": "Step {{current}} of {{total}}",
+  "exit": "Exit cooking mode",
+  "ingredients": "Ingredients",
+  "sections": {
+    "ingredients": "Ingredients"
+  },
+  "allSteps": "All steps",
+  "checklistHint": "Check off what you've already prepared.",
+  "header": {
+    "stepCounter": "Step {{current}} of {{total}}",
+    "done": "Done"
+  },
+  "stepLabel": "Step {{current}} of {{total}}",
+  "stepAriaLabel": "Go to step {{step}}",
+  "nextStep": "Up next",
+  "preheat": "preheat",
   "previous": "Previous",
   "next": "Next",
   "finish": "Finish",
-  "markDone": "Mark as done",
-  "preheat": "preheat"
+  "backToStep": "Back to step",
+  "wakeLockActive": "Screen stays on",
+  "timer": {
+    "label": "Timer",
+    "running": "Running",
+    "paused": "Paused",
+    "done": "Time's up",
+    "start": "Start timer",
+    "pause": "Pause",
+    "restart": "Restart",
+    "reset": "Reset"
+  },
+  "timerBanner": {
+    "running": "Timer from step {{step}} is running",
+    "done": "Timer from step {{step}} is done"
+  },
+  "done": {
+    "title": "Enjoy your meal!",
+    "subTitle": "{{title}} is ready.",
+    "restart": "Review the steps again",
+    "backToRecipe": "Back to the recipe"
+  }
 }

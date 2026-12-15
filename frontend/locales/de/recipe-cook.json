@@ -3,13 +3,45 @@
     "title": "Rezept nicht gefunden",
     "subTitle": "Das Rezept existiert nicht oder konnte nicht geladen werden."
   },
-  "back": "Zurück",
-  "ingredients": "Zutaten",
   "noSteps": "Dieses Rezept hat keine Arbeitsschritte",
-  "stepCounter": "Schritt {{current}} von {{total}}",
+  "exit": "Kochmodus beenden",
+  "ingredients": "Zutaten",
+  "sections": {
+    "ingredients": "Zutaten"
+  },
+  "allSteps": "Alle Schritte",
+  "checklistHint": "Hake ab, was du schon bereitgelegt hast.",
+  "header": {
+    "stepCounter": "Schritt {{current}} von {{total}}",
+    "done": "Fertig"
+  },
+  "stepLabel": "Schritt {{current}} von {{total}}",
+  "stepAriaLabel": "Zu Schritt {{step}}",
+  "nextStep": "Als Nächstes",
+  "preheat": "vorheizen",
   "previous": "Zurück",
   "next": "Weiter",
   "finish": "Fertig",
-  "markDone": "Als erledigt markieren",
-  "preheat": "vorheizen"
+  "backToStep": "Zum Schritt",
+  "wakeLockActive": "Bildschirm bleibt an",
+  "timer": {
+    "label": "Timer",
+    "running": "Läuft",
+    "paused": "Pausiert",
+    "done": "Zeit ist um",
+    "start": "Timer starten",
+    "pause": "Pause",
+    "restart": "Neu starten",
+    "reset": "Zurücksetzen"
+  },
+  "timerBanner": {
+    "running": "Timer aus Schritt {{step}} läuft",
+    "done": "Timer aus Schritt {{step}} ist abgelaufen"
+  },
+  "done": {
+    "title": "Guten Appetit!",
+    "subTitle": "{{title}} ist fertig.",
+    "restart": "Schritte nochmal ansehen",
+    "backToRecipe": "Zurück zum Rezept"
+  }
 }
