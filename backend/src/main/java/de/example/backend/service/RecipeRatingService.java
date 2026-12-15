@@ -57,9 +57,12 @@ public class RecipeRatingService {
                 .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
         accessGuard.assertCanView(recipe, owner);
 
-        RecipeRatingEntity rating = repository.findById(new RecipeRatingId(recipeId, owner.getId()))
-                .orElseGet(() -> repository.persist(new RecipeRatingEntity(recipe, owner)));
+        Optional<RecipeRatingEntity> existing = repository.findById(new RecipeRatingId(recipeId, owner.getId()));
+        RecipeRatingEntity rating = existing.orElseGet(() -> new RecipeRatingEntity(recipe, owner));
         mapper.update(dto, rating);
+        if (existing.isEmpty()) {
+            repository.persist(rating);
+        }
 
         return mapper.toUiDTO(rating);
     }
