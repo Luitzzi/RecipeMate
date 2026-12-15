@@ -9,16 +9,35 @@
   "sections": {
     "ingredients": "Ingredients",
     "steps": "Steps",
-    "note": "Note"
+    "note": "Note",
+    "ratings": "Ratings"
   },
   "source": "Source:",
   "facts": {
     "cuisine": "Cuisine",
     "diet": "Diet",
-    "difficulty": "Difficulty"
+    "difficulty": "Difficulty",
+    "rating": "Rating"
   },
   "noIngredients": "No ingredients",
   "noSteps": "No steps",
   "preheat": "preheat",
-  "imageAlt": "{{title}} – image {{index}}"
+  "imageAlt": "{{title}} – image {{index}}",
+  "ratings": {
+    "commentPlaceholder": "Comment (optional)",
+    "empty": "No ratings yet",
+    "loadMore": "Load more",
+    "saved": "Rating saved",
+    "saveFailed": "Saving the rating failed",
+    "loadFailed": "Loading the ratings failed",
+    "unknownUser": "Unknown user",
+    "you": "You",
+    "add": "Rate recipe",
+    "edit": "Edit your rating",
+    "deleteConfirm": "Delete your rating?",
+    "deleted": "Rating deleted",
+    "deleteFailed": "Deleting the rating failed",
+    "addShort": "Rate",
+    "actions": "Manage your rating"
+  }
 }
