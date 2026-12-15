@@ -3,6 +3,7 @@ package de.example.backend.entity.recipe;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.image.ImageEntity;
+import de.example.backend.entity.rating.RecipeRatingEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.user.UserEntity;
 
@@ -13,6 +14,7 @@ import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.Formula;
 import org.hibernate.validator.constraints.URL;
 
 import java.math.BigDecimal;
@@ -107,6 +109,11 @@ public class RecipeEntity implements OwnedEntity {
     @Nullable
     @URL(regexp = "^https?://.*")
     private String sourceUrl;
+
+    @Nullable
+    @Setter(AccessLevel.NONE)
+    @Formula("(select avg(r.rating) from " + RecipeRatingEntity.tableName + " r where r.recipe_id = id)")
+    private Float averageRating;
 
     public List<ImageEntity> getImages() {
         return Collections.unmodifiableList(images);
