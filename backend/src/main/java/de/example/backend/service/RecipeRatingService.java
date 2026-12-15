@@ -67,4 +67,21 @@ public class RecipeRatingService {
         return mapper.toUiDTO(rating);
     }
 
+    /**
+     * @return The deleted rating, empty if the owner has not rated the recipe
+     */
+    @Transactional
+    public Optional<RecipeRatingUiDTO> delete(Long recipeId, UserEntity owner) {
+        RecipeEntity recipe = recipeRepository.findById(recipeId)
+                .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
+        accessGuard.assertCanView(recipe, owner);
+
+        return repository.findById(new RecipeRatingId(recipeId, owner.getId()))
+                .map(rating -> {
+                    RecipeRatingUiDTO deleted = mapper.toUiDTO(rating);
+                    repository.delete(rating);
+                    return deleted;
+                });
+    }
+
 }

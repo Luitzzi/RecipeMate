@@ -4,6 +4,7 @@ import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -54,6 +55,15 @@ public class RecipeRatingUiController {
     public RecipeRatingUiDTO putOwn(@PathVariable Long recipeId, @RequestBody @Valid RecipeRatingUiDTO rating) {
         UserEntity owner = userService.getCurrentUser();
         return recipeRatingService.createOrUpdateRating(recipeId, rating, owner);
+    }
+
+    @DeleteMapping("/me")
+    @Operation(summary = "Delete the current user's rating of a recipe")
+    public ResponseEntity<RecipeRatingUiDTO> deleteOwn(@PathVariable Long recipeId) {
+        UserEntity owner = userService.getCurrentUser();
+        return recipeRatingService.delete(recipeId, owner)
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
 }
