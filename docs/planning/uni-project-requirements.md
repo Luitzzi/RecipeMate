@@ -30,8 +30,8 @@ Following are all requirements by their number in the requirements-pdf.
 | 5. Implement AI recipe creation via image                  | Create a recipe from an image. Image -> OCR to markdown -> AI recipe creation (see AI-Feature 6)                           | [Image Recipe Import](./epic-specs/ai-image-import.md)  | Could    | High       | Luis     | ✔️                    |
 |                                                            |                                                                                                                            |                                                         |          |            |          |                      |
 | 1. AI "Mate" Chat                                          | Chat assistant with tool calls, page context and recipe creation (see AI-Features 1-3)                                     | [Mate AI](./epic-specs/ai-assistance.md)                | Must     | Very High  | Johannes | ✔️                    |
-| 2. Share a recipe via E-Mail                               | Send a static version of a recipe to an e-mail address (see Communication 2)                                               |                                                         | Could    | Medium     | Johannes |                      |
-| 3. Recipe conversion finished notification                 | E-mail when a recipe creation/modification/import finished (see Communication 3)                                           |                                                         | Could    | Low        | Johannes |                      |
+| 2. Share a recipe via E-Mail                               | Send a static version of a recipe to an e-mail address (see Communication 2)                                               |                                                         | Could    | Medium     | Johannes | ✖️                    |
+| 3. Recipe conversion finished notification                 | E-mail when a recipe creation/modification/import finished (see Communication 3)                                           |                                                         | Could    | Low        | Johannes | ✔️                    |
 | 4. Recipe Folder Entity & Folder Overview                  | Per-user folders to allow grouping recipes                                                                                 | [Folders](./epic-specs/folders.md)                      | Should   | Medium     | Johannes | ✔️                    |
 | 5. Recipe rating                                           | Users rate recipes with 1-5 stars; average rating shown on recipes                                                         | [Recipe Rating](./epic-specs/recipe-rating.md)          | Should   | Medium     | Johannes |                      |
 |                                                            |                                                                                                                            |                                                         |          |            |          |                      |
@@ -56,7 +56,7 @@ Following are all requirements by their number in the requirements-pdf.
 | FolderEntity       | Create/Read/Update/Delete folders containing recipes. A folder belongs to exactly one user | Johannes | ✔️    |
 | ShoppingListEntity | Add/Delete ingredients and items to the user specific shopping list                        | Oskar    |      |
 | MealPreppingEntity | Contains recipes for exactly one user                                                      | Oskar    |      |
-| RatingEntity       | Create/Read/Update/Delete a user's 1-5 star rating of a recipe. One rating per user/recipe | Johannes |      |
+| RecipeRatingEntity | Create/Read/Update/Delete a user's 1-5 star rating of a recipe. One rating per user/recipe | Johannes | ✔️    |
 
 ### For at least two user-profiles
 
@@ -97,8 +97,8 @@ Channel: E-Mail
 | Communication                      | Description                                                                                                             | Assignee | Done |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | -------- | ---- |
 | 1. E-mail confirmation & MFA       | Confirmation mail after registration and one-time codes for multi-factor authentication. (via Keycloak Cloud)           | Florian  |      |
-| 2. Share a recipe via E-Mail       | Share a recipe to an E-Mail. They get a static version of the recipe.                                                   | Johannes |      |
-| 3. Recipe creation finished E-Mail | Get an E-Mail about a recipe creation/modification/import having finished.                                              | Johannes |      |
+| 2. Share a recipe via E-Mail       | Share a recipe to an E-Mail. They get a static version of the recipe.                                                   | Johannes | ✖️    |
+| 3. Recipe creation finished E-Mail | Get an E-Mail about a recipe creation/modification/import having finished.                                              | Johannes | ✔️    |
 | 4. Newsletter                      | Weekly "Check out these recipes" mail with new and best-rated recipes. Users subscribe/unsubscribe in the user settings | Luis     | ✔️    |
 | 5. Welcome back mail               | If the user did not login for x days he gets a welcome back email                                                       | Oskar    |      |
 
@@ -118,13 +118,13 @@ to the team members.
 
 ## 7. Non-functional requirements for every person
 
-| Non-functional requirement                             | Usage                                                                                                          | Docs                                                                                                                     | Assignee | Done |
-| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ | -------- | ---- |
-| 1. Internationalisation                                | Translate the UI in the frontend                                                                               |                                                                                                                          | Oskar    |      |
-| 2. Central authentication service                      | The authentication service should be easy to scale and to use for other applications. For example HolidayMate. |                                                                                                                          | Florian  |      |
-| 3. Consistent design system in the frontend            | All styling related values should be consistent. The colors predefined and easy to use in the code             | [Design System](../conventions/frontend/design-system.md)                                                                | Luis     | ✔️    |
-| 4. Consistent coding style in the backend              | Consistent coding style specified in the                                                                       | [Backend Architecture](../conventions/backend/bce-pattern-and-data-flow.md) · [Pagination](../conventions/pagination.md) | Luis     | ✔️    |
-| 5. Project Documentation & Application Build via CI/CD | The docs are rendered as mkdocs and automatically hosted on GitHub pages via a CI/CD pipeline.                 |                                                                                                                          | Johannes |      |
+| Non-functional requirement                   | Usage                                                                                                                 | Docs                                                                                                                        | Assignee | Done |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------- | ---- |
+| 1. Internationalisation                      | Translate the UI in the frontend                                                                                      |                                                                                                                             | Oskar    |      |
+| 2. Central authentication service            | The authentication service should be easy to scale and to use for other applications. For example HolidayMate.        |                                                                                                                             | Florian  |      |
+| 3. Consistent design system in the frontend  | All styling related values should be consistent. The colors predefined and easy to use in the code                    | [Design System](../conventions/frontend/design-system.md)                                                                   | Luis     | ✔️    |
+| 4. Consistent coding style in the backend    | Consistent coding style specified in the                                                                              | [Backend Architecture](../conventions/backend/bce-pattern-and-data-flow.md) · [Pagination](../conventions/pagination.md)    | Luis     | ✔️    |
+| 5. Project Documentation & Application Build | The docs are rendered and hosted on GitHub pages via CI/CD. The application is built and hosted via docker (compose). | [Project Documentation](../conventions/project-documentation.md) · [Application Build](../conventions/application-build.md) | Johannes | ✔️    |
 
 ## 8. AI-Feature for every person
 
