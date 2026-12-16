@@ -11,6 +11,7 @@ import de.example.backend.service.image_storage.ImageStorageService;
 import jakarta.transaction.Transactional;
 import lombok.extern.slf4j.Slf4j;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.io.ClassPathResource;
@@ -66,6 +67,10 @@ public class DatabaseSeeder implements ApplicationRunner {
     private final RecipeService recipeService;
     private final ImageStorageService imageStorageService;
 
+    /** Off in the tests: there the image storage is mocked, so the test images cannot be verified. */
+    @Value("${recipemate.seed.public-recipes:true}")
+    private boolean seedPublicRecipes;
+
     @Transactional
     @Override
     public void run(ApplicationArguments args) {
@@ -85,7 +90,9 @@ public class DatabaseSeeder implements ApplicationRunner {
         }
 
         log.info("Try creating the test recipes...");
-        if (!recipeService.hasPublicRecipes()) {
+        if (!seedPublicRecipes) {
+            log.info("Seeding the test recipes is disabled. Skip creating the test recipes.");
+        } else if (!recipeService.hasPublicRecipes()) {
             List<RecipeUiDTO> testRecipes = getTestRecipes();
             List<String> imageKeys = uploadTestImages();
             for (int i = 0; i < imageKeys.size(); i++) {
