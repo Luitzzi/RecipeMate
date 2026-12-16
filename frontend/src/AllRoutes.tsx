@@ -20,6 +20,7 @@ import { ComponentsDocsPage } from "./page/docs/ComponentsDocsPage.tsx";
 import { DocsPage } from "./page/docs/DocsPage.tsx";
 import { FolderPage } from "./page/folders/FolderPage.tsx";
 import { RootLayout } from "./page/layout/RootLayout.tsx";
+import { MealPreppingPage } from "#/page/meal-prepping/MealPreppingPage.tsx";
 
 const createRouter = () =>
   createBrowserRouter(
