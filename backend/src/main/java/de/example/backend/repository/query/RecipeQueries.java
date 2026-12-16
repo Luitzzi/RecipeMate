@@ -161,7 +161,7 @@ public class RecipeQueries {
     private Predicate canBeViewedByAndMatchesFilter(RecipeFilterUiDTO filter, UserEntity subject) {
         return Expressions.allOf(
                 OwnedEntity.viewableBy(ENTITY.owner, subject),
-                titleEqualsExactly(filter.getTitle()),
+                titleContains(filter.getTitle()),
                 languageEquals(filter.getLanguage()),
                 dietMatchesSearchedDiet(filter.getDiet()),
                 cookTimeIsAtMost(filter.getMaxCookTimeInMinutes()),
@@ -173,8 +173,8 @@ public class RecipeQueries {
     }
 
     @Nullable
-    private BooleanExpression titleEqualsExactly(@Nullable String title) {
-        return StringUtils.hasText(title) ? ENTITY.title.eq(title) : null;
+    private BooleanExpression titleContains(@Nullable String title) {
+        return StringUtils.hasText(title) ? ENTITY.title.containsIgnoreCase(title.strip()) : null;
     }
 
     @Nullable

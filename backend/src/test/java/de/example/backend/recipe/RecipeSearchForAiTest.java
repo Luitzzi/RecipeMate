@@ -68,6 +68,28 @@ public class RecipeSearchForAiTest extends AbstractRecipeServiceTest {
     }
 
     @Test
+    void searchForAi_matchesPartOfTitleIgnoringCase() {
+        RecipeUiDTO carbonara = createRecipeUiDTO();
+        carbonara.setTitle("Zitronen Carbonara Spezial");
+        Long carbonaraId = recipeService.create(carbonara, owner).getId();
+
+        RecipeUiDTO other = createRecipeUiDTO();
+        other.setTitle("Zitronen Risotto Spezial");
+        Long otherId = recipeService.create(other, owner).getId();
+        dataSchemaTestUtils.flushAndClear();
+
+        RecipeFilterUiDTO filter = new RecipeFilterUiDTO();
+        filter.setTitle(" carbonara ");
+
+        PageUiDTO<RecipeSummaryAiDTO> page = recipeService.searchForAi(filter, owner, 0);
+
+        assertThat(page.getContent())
+                .extracting(RecipeSummaryAiDTO::getId)
+                .contains(carbonaraId)
+                .doesNotContain(otherId);
+    }
+
+    @Test
     void searchForAi_paginates() {
         // maxCookTimeInMinutes excludes the database's seeded public recipes (cookTimeInMinutes=55),
         // so the count here is not affected by standing data.
