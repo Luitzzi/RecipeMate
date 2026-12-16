@@ -1,5 +1,6 @@
 package de.example.backend.repository.query;
 
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.Predicate;
 import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
@@ -43,6 +44,15 @@ public class RecipeQueries {
                 .where(ENTITY.owner.isNull())
                 .orderBy(Expressions.numberTemplate(Double.class, "random()").asc())
                 .fetchFirst());
+    }
+
+    /**
+     * Own and public recipes of the subject.
+     */
+    public List<RecipeEntity> findAllViewableBy(UserEntity subject) {
+        return queryFactory.selectFrom(ENTITY)
+                .where(OwnedEntity.viewableBy(ENTITY.owner, subject))
+                .fetch();
     }
 
     /**
@@ -116,14 +126,36 @@ public class RecipeQueries {
      */
     public List<String> findTop50DistinctTitlesStartingWithAndLowDistanceTo(String prefix, UserEntity subject) {
         return queryFactory.select(ENTITY.title)
+                .distinct()
                 .from(ENTITY)
-                .where(ENTITY.title.startsWithIgnoreCase(prefix),
-                        OwnedEntity.viewableBy(ENTITY.owner, subject))
+                .where(viewableAndTitleStartsWith(prefix, subject))
                 .groupBy(ENTITY.title)
-                .orderBy(ENTITY.title.length().asc(),
-                        ENTITY.title.asc())
+                .orderBy(lowDistanceToPrefix())
                 .limit(50)
                 .fetch();
+    }
+
+    /**
+     * Same search as {@link #findTop50DistinctTitlesStartingWithAndLowDistanceTo}, but returns the recipes.
+     * Recipes with the same title are all part of the result.
+     */
+    public List<RecipeEntity> findTop50StartingWithAndLowDistanceTo(String prefix, UserEntity subject) {
+        return queryFactory.selectFrom(ENTITY)
+                .where(viewableAndTitleStartsWith(prefix, subject))
+                .orderBy(lowDistanceToPrefix())
+                .limit(50)
+                .fetch();
+    }
+
+    private Predicate viewableAndTitleStartsWith(String prefix, UserEntity subject) {
+        return Expressions.allOf(
+                ENTITY.title.startsWithIgnoreCase(prefix),
+                OwnedEntity.viewableBy(ENTITY.owner, subject));
+    }
+
+    // All matches start with the prefix, so a shorter title is closer to it
+    private OrderSpecifier<?>[] lowDistanceToPrefix() {
+        return new OrderSpecifier<?>[]{ENTITY.title.length().asc(), ENTITY.title.asc()};
     }
 
     private Predicate canBeViewedByAndMatchesFilter(RecipeFilterUiDTO filter, UserEntity subject) {
