@@ -18,7 +18,7 @@ services:
     container_name: mailpit
     restart: unless-stopped
     volumes:
-      - ./data:/data
+      - mailpit-data:/data
     ports:
       - 8025:8025
       - 1025:1025
@@ -42,7 +42,7 @@ services:
     ports:
       - "127.0.0.1:3900:3900"
     volumes:
-      - ./garage/garage.toml:/etc/garage.toml:ro
+      - ./docker/garage/garage.toml:/etc/garage.toml:ro
       - garage-data:/var/lib/garage
     healthcheck:
       test: ["CMD", "/garage", "status"]
@@ -61,7 +61,7 @@ services:
       AWS_SECRET_ACCESS_KEY: ${S3_SECRET_KEY}
       AWS_DEFAULT_REGION: ${S3_REGION}
     volumes:
-      - ./garage/cors.json:/cors.json:ro
+      - ./docker/garage/cors.json:/cors.json:ro
     command: >-
       --endpoint-url http://garage:3900
       s3api put-bucket-cors
@@ -70,7 +70,7 @@ services:
     restart: "no"
 
   # Identity provider (dev mode: embedded H2, HTTP). The realm is imported from
-  # ./keycloak/import on startup and skipped if it already exists.
+  # ./docker/keycloak/import on startup and skipped if it already exists.
   # No data volume: the realm file is the single source of truth.
   keycloak:
     image: quay.io/keycloak/keycloak:26.8.2
@@ -83,7 +83,7 @@ services:
     ports:
       - "127.0.0.1:${KEYCLOAK_PORT}:8080"
     volumes:
-      - ./keycloak/import:/opt/keycloak/data/import:ro
+      - ./docker/keycloak/import:/opt/keycloak/data/import:ro
     healthcheck:
       # The image has no curl, so query the management port via bash /dev/tcp
       test:
@@ -99,3 +99,4 @@ services:
 volumes:
   postgres-data:
   garage-data:
+  mailpit-data:
