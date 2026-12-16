@@ -4,8 +4,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import { ImageWithFallback } from "#/common/components/ImageWithFallback.tsx";
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 import type { RecipeUiDTO } from "#/generated/interface-api.ts";
-import { useRecipeFormats } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
 
 type MealPlanRecipeCardProps = {

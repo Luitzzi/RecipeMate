@@ -7,8 +7,8 @@ import { useNavigate } from "react-router";
 import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
 import { useFetch } from "#/common/hooks/useFetch.ts";
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 import type { MealPlanDayPreviewUiDTO } from "#/generated/interface-api.ts";
-import { useRecipeFormats } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
 
 const DATE_FORMAT = "YYYY-MM-DD";
