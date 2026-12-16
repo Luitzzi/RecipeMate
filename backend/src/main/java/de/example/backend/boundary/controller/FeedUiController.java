@@ -31,11 +31,12 @@ public class FeedUiController {
     private static final int DEFAULT_PAGE_SIZE = 10;
 
     private final FeedService feedService;
+    private final UserService userService;
 
     @GetMapping
     @Operation(summary = "Get all non-empty feed sections in feed order with their first page")
     public List<FeedSectionUiDTO> getSections() {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return feedService.getSections(owner, DEFAULT_PAGE_SIZE);
     }
 
@@ -45,7 +46,7 @@ public class FeedUiController {
             @RequestParam FeedSectionType type,
             @RequestParam(required = false) @Nullable RecipeProperty property,
             @ParameterObject @PageableDefault(size = DEFAULT_PAGE_SIZE) Pageable pageable) {
-        UserEntity owner = UserService.TEST_USER;
+        UserEntity owner = userService.getCurrentUser();
         return feedService.getSectionPage(type, property, owner, pageable);
     }
 }
