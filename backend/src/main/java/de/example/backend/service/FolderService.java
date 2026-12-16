@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import de.example.backend.boundary.dto.PageUiDTO;
@@ -15,7 +16,6 @@ import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.FolderRepository;
 import de.example.backend.repository.RecipeRepository;
-import de.example.backend.repository.query.FolderQueries;
 import de.example.backend.service.exception.AlreadyExistsException;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.mapper.FolderMapper;
@@ -28,14 +28,13 @@ import lombok.extern.slf4j.Slf4j;
 public class FolderService {
 
     private final FolderRepository folderRepository;
-    private final FolderQueries folderQueries;
     private final FolderMapper folderMapper;
 
     private final RecipeRepository recipeRepository;
     private final AccessGuard accessGuard;
 
     private void assertFolderNameUnique(String name, UserEntity subject) {
-        if (folderQueries.existsByNameAndOwner(name, subject))
+        if (folderRepository.existsByNameAndOwner(name, subject))
             throw new AlreadyExistsException("Folder with name '" + name + "'");
     }
 
@@ -50,7 +49,8 @@ public class FolderService {
 
     @Transactional(readOnly = true)
     public PageUiDTO<FolderUiDTO> getPage(UserEntity subject, Pageable pageable) {
-        return PageUiDTO.from(folderQueries.getPageOfOwner(subject, pageable)
+        Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        return PageUiDTO.from(folderRepository.findAllByOwnerOrderByNameAsc(subject, unsorted)
                 .map(folderMapper::toDTO));
     }
 

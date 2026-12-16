@@ -8,12 +8,16 @@ import { initReactI18next } from "react-i18next";
 import aiChatDE from "##/locales/de/ai-chat.json";
 import commonDE from "##/locales/de/common.json";
 import enumsDE from "##/locales/de/enums.json";
+import feedDE from "##/locales/de/feed.json";
 import foldersDE from "##/locales/de/folders.json";
+import mealPreppingDE from "##/locales/de/meal-prepping.json";
 import recipeOverviewDE from "##/locales/de/recipe-overview.json";
 import aiChatEN from "##/locales/en/ai-chat.json";
 import commonEN from "##/locales/en/common.json";
 import enumsEN from "##/locales/en/enums.json";
+import feedEN from "##/locales/en/feed.json";
 import foldersEN from "##/locales/en/folders.json";
+import mealPreppingEN from "##/locales/en/meal-prepping.json";
 import recipeOverviewEN from "##/locales/en/recipe-overview.json";
 
 import type { EnumTranslations } from "./enumTranslations.ts";
@@ -25,16 +29,20 @@ export type SupportedLanguage = (typeof supportedLanguages)[number];
 export const resources = {
   de: {
     common: commonDE,
-    aiChat: aiChatDE,
+    feed: feedDE,
     recipeOverview: recipeOverviewDE,
     folders: foldersDE,
+    aiChat: aiChatDE,
+    mealPrepping: mealPreppingDE,
     enums: enumsDE satisfies EnumTranslations,
   },
   en: {
     common: commonEN,
-    aiChat: aiChatEN,
+    feed: feedEN,
     recipeOverview: recipeOverviewEN,
     folders: foldersEN,
+    aiChat: aiChatEN,
+    mealPrepping: mealPreppingEN,
     enums: enumsEN satisfies EnumTranslations,
   },
 } as const;
