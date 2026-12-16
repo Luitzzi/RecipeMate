@@ -8,6 +8,7 @@ import { tokens } from "#/theme/tokens.ts";
 import { useAiChatCurrentView } from "##/src/common/hooks/useAiChatCurrentView.ts";
 
 import { ChatFullscreen } from "./components/container/ChatFullscreen";
+import { useAiChatOpen } from "./aiChatOpenContext";
 import { ChatHeader } from "./components/ChatHeader";
 import { ChatPanel } from "./components/ChatPanel";
 import { ChatPopover } from "./components/container/ChatPopover";
@@ -19,7 +20,8 @@ export const AiChat = () => {
   const { t } = useTranslation("aiChat");
 
   // --- ChatView State ---
-  const [open, setOpen] = useState(false);
+  const { open, setOpen } = useAiChatOpen();
+  // --- Popover State ---
   const inputRef = useRef<TextAreaRef>(null);
 
   // --- Chat ---

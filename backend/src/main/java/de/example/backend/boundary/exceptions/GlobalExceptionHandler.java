@@ -4,6 +4,7 @@ import de.example.backend.service.exception.AlreadyExistsException;
 import de.example.backend.service.exception.NoAccessException;
 import de.example.backend.service.exception.InvalidMealPlanException;
 import de.example.backend.service.exception.NotFoundException;
+import de.example.backend.service.exception.feed.InvalidFeedSectionException;
 import de.example.backend.service.exception.RateLimitExceededException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import de.example.backend.service.exception.ingredient.InvalidIngredientException;
