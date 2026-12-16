@@ -7,7 +7,6 @@ import de.example.backend.boundary.dto.feed.RecipeSummaryUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.image.ImageEntity.ImageUploadStatus;
-import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.recipe.RecipeProperty;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.FeedService;
@@ -40,11 +39,14 @@ public class FeedServiceTest extends AbstractRecipeServiceTest {
 
     @BeforeEach
     void setUp() {
-        // The feed contains public recipes: remove the seeded ones, so only the recipes of each test are counted.
+        // The feed contains public recipes: hand the seeded ones to another user, so only the recipes of each
+        // test are counted. Not deleted, since images, folders and meal plans may reference them.
         // Rolled back with the test transaction.
-        recipeRepository.deleteAll(recipeRepository.findAll().stream()
-                .filter(RecipeEntity::isPublic)
-                .toList());
+        UserEntity seedOwner = new UserEntity(UUID.randomUUID());
+        entityManager.persist(seedOwner);
+        entityManager.createQuery("update RecipeEntity r set r.owner = :owner where r.owner is null")
+                .setParameter("owner", seedOwner)
+                .executeUpdate();
         dataSchemaTestUtils.flushAndClear();
 
         // Every image key exists in the mocked S3 bucket
