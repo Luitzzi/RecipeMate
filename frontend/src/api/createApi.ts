@@ -1,5 +1,6 @@
 import {
   ChatUiControllerClient,
+  FeedUiControllerClient,
   FolderUiControllerClient,
   type HttpClient,
   ImageUiControllerClient,
@@ -8,7 +9,6 @@ import {
   RecipeUiControllerClient,
   ShoppingListUiControllerClient,
   UserUiControllerClient,
-  FeedUiControllerClient,
 } from "#/generated/interface-api.ts";
 
 export const createApi = (httpClient: HttpClient) => ({
