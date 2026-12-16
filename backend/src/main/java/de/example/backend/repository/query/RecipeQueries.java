@@ -1,6 +1,7 @@
 package de.example.backend.repository.query;
 
 import com.querydsl.core.types.Predicate;
+import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.JPAExpressions;
@@ -9,6 +10,7 @@ import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.folder.QFolderEntity;
+import de.example.backend.entity.image.QImageEntity;
 import de.example.backend.entity.recipe.Cuisine;
 import de.example.backend.entity.recipe.Diet;
 import de.example.backend.entity.recipe.RecipeEntity;
@@ -58,6 +60,41 @@ public class RecipeQueries {
                 .fetch();
 
         return PageableExecutionUtils.getPage(recipes, pageable, () -> getTotalCount(viewableAndFilterCriteria));
+    }
+
+    /**
+     * Loads compact recipes the subject can view (own and public) without ingredients and steps,
+     * ordered from newest to oldest. The sort of the pageable is not applied.
+     *
+     * @param properties The recipes must have all of them. Empty for no restriction.
+     */
+    public Page<RecipeSummaryProjection> findSummaryPageViewableWithProperties(UserEntity subject,
+            Set<RecipeProperty> properties, Pageable pageable) {
+        Predicate criteria = Expressions.allOf(
+                OwnedEntity.viewableBy(ENTITY.owner, subject),
+                hasAllProperties(properties));
+        QImageEntity coverImage = new QImageEntity("coverImage");
+
+        List<RecipeSummaryProjection> recipes = queryFactory
+                .select(Projections.constructor(RecipeSummaryProjection.class,
+                        ENTITY.id,
+                        ENTITY.title,
+                        ENTITY.cookTimeInMinutes,
+                        ENTITY.difficulty,
+                        ENTITY.diet,
+                        coverImage.key))
+                .from(ENTITY)
+                // The cover image is the image at position 0 of the ordered image list.
+                // Joining only that position keeps one row per recipe.
+                .leftJoin(ENTITY.images, coverImage)
+                .on(Expressions.numberTemplate(Integer.class, "index({0})", coverImage).eq(0))
+                .where(criteria)
+                .orderBy(ENTITY.createdAt.desc(), ENTITY.id.desc())
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch();
+
+        return PageableExecutionUtils.getPage(recipes, pageable, () -> getTotalCount(criteria));
     }
 
     public Long getTotalCount(Predicate viewableAndFilterCriteria) {
