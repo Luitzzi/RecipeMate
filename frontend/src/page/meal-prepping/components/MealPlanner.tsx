@@ -221,7 +221,7 @@ export const MealPlanner = (props: MealPlannerProps) => {
             position: "sticky",
             // Above the sticky tab bar and its top border
             bottom: mobile
-              ? tokens.layout.mobileTabBarHeight + tokens.borderWidth
+              ? tokens.layout.tabBarHeight + tokens.borderWidth
               : 0,
             zIndex: 1,
             padding: `${tokens.padding.small}px ${gutter}px`,
