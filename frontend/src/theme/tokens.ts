@@ -39,8 +39,7 @@ export const tokens = {
     gutter: { mobile: spacing.medium, desktop: 32 },
     frameMargin: 32,
     maxWidth: 1200,
-    /** Height of the sticky bottom tab bar on phones. */
-    mobileTabBarHeight: 85,
+    tabBarHeight: 85,
   },
 
   color: {

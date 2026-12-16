@@ -101,3 +101,12 @@ run = [
 [tasks.reset]
 description = "DESTRUCTIVE: clean, then reinstall dependencies and regenerate TS interfaces"
 run = [{ task = "clean" }, { task = "install" }, { task = "ts-gen" }]
+
+[tasks.refresh]
+description = "DESTRUCTIVE: after a branch switch, wipe the dev containers and their data (DB schema, images, mails), sync npm deps and regenerate TS interfaces. Keeps node_modules"
+confirm = "Delete the dev containers and their data volumes (database, images, mails)?"
+run = [
+  "docker compose down -v --remove-orphans",
+  { task = "install" },
+  { task = "ts-gen" },
+]
