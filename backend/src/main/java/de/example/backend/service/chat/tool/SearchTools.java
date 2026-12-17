@@ -19,8 +19,9 @@ public class SearchTools {
     private final RecipeService recipeService;
     private final UserService userService;
 
-    @Tool(name = "search-recipes", description = "Searches the user's own visible recipes using the same filters as the recipe search page. "
-            + "Unset/empty fields are not applied.")
+    @Tool(name = "search-recipes", description = "Searches the recipes the user can see (their own and public ones) "
+            + "using the same filters as the recipe search page. Unset/empty fields are not applied, "
+            + "so set only the filters the user asked for.")
     public PageUiDTO<RecipeSummaryAiDTO> searchRecipes(
             RecipeFilterUiDTO filter,
             @ToolParam(description = "0-based page number, starts at 0.") int page) {
