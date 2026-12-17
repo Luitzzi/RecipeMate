@@ -1,0 +1,35 @@
+{
+  "title": "Shopping list",
+  "description": "Add ingredients and anything else you need.",
+  "empty": "Your shopping list is empty",
+  "sections": {
+    "ingredients": "Ingredients",
+    "other": "Other"
+  },
+  "groupByCategory": "Sort by category",
+  "add": {
+    "placeholder": "Ingredient or other item",
+    "nameRequired": "Please enter an item",
+    "amount": "Amount",
+    "unit": "Unit",
+    "submit": "Add"
+  },
+  "edit": {
+    "title": "Edit {{name}}",
+    "action": "Edit {{name}}"
+  },
+  "delete": "Remove {{name}}",
+  "removeChecked": "Remove checked items",
+  "removeCheckedConfirm": "Remove all checked items?",
+  "loadFailed": "The shopping list could not be loaded",
+  "addFailed": "The item could not be added",
+  "saveFailed": "The change could not be saved",
+  "retry": "Try again",
+  "fromRecipe": {
+    "action": "Add to shopping list",
+    "added_one": "{{count}} ingredient added to the shopping list",
+    "added_other": "{{count}} ingredients added to the shopping list",
+    "failed": "The ingredients could not be added",
+    "open": "Open shopping list"
+  }
+}

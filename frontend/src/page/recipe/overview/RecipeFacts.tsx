@@ -8,11 +8,9 @@ import { Card, Col, Flex, Row, Tag, Typography } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 import type { RecipeUiDTO } from "#/generated/interface-api.ts";
-import {
-  isKnownDifficulty,
-  useRecipeFormats,
-} from "#/page/recipe/recipeLabels.ts";
+import { isKnownDifficulty } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
 
 type FactCardProps = {

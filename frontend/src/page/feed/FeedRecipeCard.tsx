@@ -5,11 +5,9 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router";
 
 import type { RecipeSummaryUiDTO } from "#/generated/interface-api.ts";
-import {
-  isKnownDifficulty,
-  useRecipeFormats,
-} from "#/page/recipe/recipeLabels.ts";
+import { isKnownDifficulty } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 
 // TODO: No design token exists for these values yet. Taken from the Figma "Recipe Card".
 const CARD_WIDTH = 240;
