@@ -35,11 +35,11 @@ Following are all requirements by their number in the requirements-pdf.
 | 4. Recipe Folder Entity & Folder Overview                  | Per-user folders to allow grouping recipes                                                                                 | [Folders](./epic-specs/folders.md)                      | Should   | Medium     | Johannes | ✔️                    |
 | 5. Recipe rating                                           | Users rate recipes with 1-5 stars; average rating shown on recipes                                                         | [Recipe Rating](./epic-specs/recipe-rating.md)          | Should   | Medium     | Johannes |                      |
 |                                                            |                                                                                                                            |                                                         |          |            |          |                      |
-| 1. Create the shopping list for the user                   | Add/Delete ingredients and items to the user specific shopping list                                                        |                                                         | Must     | Medium     | Oskar    |                      |
-| 2. Implement the meal prepping screen                      | Enable users to plan their recipes for the week                                                                            |                                                         | Must     | High       | Oskar    |                      |
-| 3. Implement email communication                           | Using the Resend service API to enable us sending notifications to the users email address                                 |                                                         | Must     | High       | Oskar    |                      |
-| 4. Implement internationalisation                          | Using i18next libraray to translate the frontend                                                                           |                                                         | Should   | Medium     | Oskar    |                      |
-| 5. "Mate" AI query tools                                   | Mate has tools for: Search (with parameters, like in recipe search page); Folders; ...                                     |                                                         | Should   | Medium     | Oskar    |                      |
+| 1. Create the shopping list for the user                   | Add/Delete ingredients and items to the user specific shopping list                                                        |                                                         | Must     | Medium     | Oskar    | ✔️                    |
+| 2. Implement the meal prepping screen                      | Enable users to plan their recipes for the week                                                                            |                                                         | Must     | High       | Oskar    | ✔️                    |
+| 3. Implement email communication                           | Using the Resend service API to enable us sending notifications to the users email address                                 |                                                         | Must     | High       | Oskar    | ✔️ (Resend fehlt)     |
+| 4. Implement internationalisation                          | Using i18next libraray to translate the frontend                                                                           |                                                         | Should   | Medium     | Oskar    | ✔️                    |
+| 5. "Mate" AI query tools                                   | Mate has tools for: Search (with parameters, like in recipe search page); Folders; ...                                     |                                                         | Should   | Medium     | Oskar    | ✔️                    |
 |                                                            |                                                                                                                            |                                                         |          |            |          |                      |
 | 1. Implement OAuth authentication in the Backend           | Validate Keycloak JWTs, secure endpoints, provide current user to controllers                                              |                                                         | Must     | High       | Florian  |                      |
 | 2. Create the data structure for users                     | CRUDs for UserEntity (preferences, allergens, don't-likes), linked to OAuth subject ID                                     |                                                         | Must     | Medium     | Florian  |                      |
@@ -54,8 +54,8 @@ Following are all requirements by their number in the requirements-pdf.
 | UserEntity         | Create/Read/Update/Delete app-user specific information. Personal data is saved in OAuth.  | Florian  |      |
 | RecipeEntity       | Create/Read/Update/Delete recipes with their steps and ingredients                         | Luis     | ✔️    |
 | FolderEntity       | Create/Read/Update/Delete folders containing recipes. A folder belongs to exactly one user | Johannes | ✔️    |
-| ShoppingListEntity | Add/Delete ingredients and items to the user specific shopping list                        | Oskar    |      |
-| MealPreppingEntity | Contains recipes for exactly one user                                                      | Oskar    |      |
+| ShoppingListEntity | Add/Delete ingredients and items to the user specific shopping list                        | Oskar    | ✔️    |
+| MealPlanDayEntity  | Recipes planned by exactly one user for one day. Empty days are deleted                    | Oskar    | ✔️    |
 | RecipeRatingEntity | Create/Read/Update/Delete a user's 1-5 star rating of a recipe. One rating per user/recipe | Johannes | ✔️    |
 
 ### For at least two user-profiles
@@ -86,7 +86,7 @@ Convention: [Pagination Docs](../conventions/pagination.md)
 | -------------------------------- | ---------------------------------------------------------- | -------- | ---- |
 | 1. Folder Pagination             | Display the folders a user created in pages                | Johannes | ✔️    |
 | 2. Recipe Pagination             | Display the result of the recipe search in pages           | Luis     | ✔️    |
-| 3. Endless-scroll of recipes     | Display the suggested recipes in a vertical endless-scroll | Oskar    |      |
+| 3. Endless-scroll of recipes     | Feed rows load more recipes on horizontal scroll           | Oskar    | ✔️    |
 | 4. Admin user overview           | Display all users in pages                                 | Florian  |      |
 | 5. Admin user's recipes overview | Display all recipes of a user in pages                     | Florian  |      |
 
@@ -120,7 +120,7 @@ to the team members.
 
 | Non-functional requirement                   | Usage                                                                                                                 | Docs                                                                                                                        | Assignee | Done |
 | -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- | -------- | ---- |
-| 1. Internationalisation                      | Translate the UI in the frontend                                                                                      |                                                                                                                             | Oskar    |      |
+| 1. Internationalisation                      | Translate the UI in the frontend                                                                                      | [Translations](../conventions/frontend/i18n-translations.md)                                                                | Oskar    | ✔️    |
 | 2. Central authentication service            | The authentication service should be easy to scale and to use for other applications. For example HolidayMate.        |                                                                                                                             | Florian  |      |
 | 3. Consistent design system in the frontend  | All styling related values should be consistent. The colors predefined and easy to use in the code                    | [Design System](../conventions/frontend/design-system.md)                                                                   | Luis     | ✔️    |
 | 4. Consistent coding style in the backend    | Consistent coding style specified in the                                                                              | [Backend Architecture](../conventions/backend/bce-pattern-and-data-flow.md) · [Pagination](../conventions/pagination.md)    | Luis     | ✔️    |
@@ -133,6 +133,6 @@ to the team members.
 | 1. AI "Mate" Chat                 | Chat assistant with tool-call support                                                   | Johannes | ✔️    |
 | 2. Context                        | Mate knows context about which page the user is currently viewing                       | Johannes | ✔️    |
 | 3. Recipe creation & modification | Mate creates or changes recipes; a writer/evaluator agent loop checks quality           | Johannes | ✔️    |
-| 4. Query tools                    | Mate has tools for: Search (with parameters, like in recipe search page); Folders; ...  | Oskar    |      |
+| 4. Query tools                    | Mate has tools for: Search (with parameters, like in recipe search page); Folders; ...  | Oskar    | ✔️    |
 | 5. User context                   | Give mate infos about a user (preferences, allergies, ...); opt-in toggle in settings   | Florian  |      |
 | 6. Recipe creation from images    | Convert an image via OCR to markdown and pass it to the agent. Used for recipe creation | Luis     | ✔️    |
