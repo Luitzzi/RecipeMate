@@ -22,12 +22,12 @@ const runningSaves = new Set<Promise<void>>();
 /** Meal plan of the given days. Edits are shown immediately and saved in order per day. */
 export const useMealPlanDays = (dates: Dayjs[]) => {
   const { t } = useTranslation("mealPrepping");
-  const { mealPrepping } = useApi();
+  const { mealPrepApi } = useApi();
   const notification = useNotification();
 
   const [fetchedDays, , loadError] = useFetch(async () => {
     await Promise.all(runningSaves);
-    return mealPrepping.getRange({
+    return mealPrepApi.getRange({
       from: toDateKey(dates[0]),
       to: toDateKey(dates[dates.length - 1]),
     });
@@ -35,7 +35,7 @@ export const useMealPlanDays = (dates: Dayjs[]) => {
   const [editedDays, setEditedDays] = useState<Map<string, MealPlanDayUiDTO>>(
     new Map(),
   );
-  const [saveDay] = useMutation(mealPrepping.save.bind(mealPrepping));
+  const [saveDay] = useMutation(mealPrepApi.save.bind(mealPrepApi));
   const queues = useRef(new Map<string, SaveQueue<MealPlanDayUiDTO>>());
 
   const daysByDate = useMemo(() => {

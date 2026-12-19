@@ -25,12 +25,12 @@ const DAY_CARD_MIN_WIDTH = 152;
  */
 export const WeekPreview = () => {
   const { t } = useTranslation("mealPrepping");
-  const { mealPrepping } = useApi();
+  const { mealPrepApi } = useApi();
   const navigate = useNavigate();
 
   const [days, loading, error] = useFetch(
     () =>
-      mealPrepping.getPreview({
+      mealPrepApi.getPreview({
         from: dayjs().format(DATE_FORMAT),
         days: PREVIEW_DAYS,
       }),

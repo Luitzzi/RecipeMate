@@ -43,7 +43,7 @@ export const RecipePickerPopover = ({
 
   // Every day has its own picker, so nothing is loaded before it is opened
   const [wasOpened, setWasOpened] = useState(false);
-  const { recipe: recipeApi } = useApi();
+  const { recipeApi } = useApi();
   const titlePrefix = search.trim();
   const debouncedTitlePrefix = useDebouncedValue(titlePrefix, 300);
   const [suggestions, loading, error] = useFetch(

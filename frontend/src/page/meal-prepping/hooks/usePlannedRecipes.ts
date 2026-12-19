@@ -11,7 +11,7 @@ import type { RecipeUiDTO } from "#/generated/interface-api.ts";
  */
 export const usePlannedRecipes = (recipeIds: number[]) => {
   const { t } = useTranslation("mealPrepping");
-  const { recipe } = useApi();
+  const { recipeApi } = useApi();
   const notification = useNotification();
 
   const [recipesById, setRecipesById] = useState<Map<number, RecipeUiDTO>>(
@@ -30,7 +30,7 @@ export const usePlannedRecipes = (recipeIds: number[]) => {
       .filter((id) => !requestedIds.current.has(id))
       .forEach((id) => {
         requestedIds.current.add(id);
-        recipe
+        recipeApi
           .get(id)
           .then(addRecipe)
           .catch(() => notification.error({ title: t("loadFailed") }));

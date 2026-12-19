@@ -37,7 +37,7 @@ export const useFeedSectionPages = (section: FeedSectionUiDTO) => {
     setError(undefined);
 
     try {
-      const page = await api.feed.getSectionPage({
+      const page = await api.feedApi.getSectionPage({
         type: section.type,
         property: section.property,
         page: nextPage,
