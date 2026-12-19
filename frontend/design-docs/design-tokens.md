@@ -43,6 +43,7 @@ The page frame is the only exception to the three-step scale.
 | `gutter.desktop` | 32 px   | Page inner padding from `md` breakpoint |
 | `frameMargin`    | 32 px   | Space around the framed page box        |
 | `maxWidth`       | 1200 px | Maximum width of the page box           |
+| `tabBarHeight`   | 85 px   | Height of the mobile bottom tab bar     |
 
 ### Widths — `width`
 

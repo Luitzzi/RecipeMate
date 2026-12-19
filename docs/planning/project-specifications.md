@@ -20,7 +20,8 @@ It should not be an extra workload. Everything according work-planning should be
 | AI: Import Recipe by image       | R2      | Should   | [Mate AI](../epic-specs/ai-image-import)                | ? old [GitHub](https://github.com/Luitzzi/RecipeMate/issues/17) | Luis     |
 | AI: Search Tool                  | -       | Should   | [Mate AI](../epic-specs/ai-assistance)                  | [GitHub](https://github.com/Luitzzi/RecipeMate/issues/66)       |          |
 | AI: Folder Tools                 | -       | Should   | [Mate AI](../epic-specs/ai-assistance)                  | [GitHub](https://github.com/Luitzzi/RecipeMate/issues/67)       |          |
-| Page: My-Recipes Folder overview | R2      | Must     | -                                                       | [GitHub](https://github.com/Luitzzi/RecipeMate/issues/60)       | Johannes |
+| Page: My-Recipes Folder overview | R2      | Must     | [Folders](../epic-specs/folders)                        | [GitHub](https://github.com/Luitzzi/RecipeMate/issues/60)       | Johannes |
+| Recipe Rating                    | -       | Should   | [Recipe Rating](../epic-specs/recipe-rating)            | -                                                               | Johannes |
 | Page: Rezepte Feed               | -       | Must     | -                                                       | -                                                               |          |
 | Page: Meal prepping              | -       | Could    | -                                                       | -                                                               |          |
 | Page: Shopping Liste             | -       | Could    | [Shopping List](../epic-specs/shopping-list)            | [GitHub](https://github.com/Luitzzi/RecipeMate/issues/32)       | Oskar    |
