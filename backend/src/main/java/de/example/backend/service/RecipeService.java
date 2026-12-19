@@ -88,7 +88,7 @@ public class RecipeService {
                     return recipeMapper.toAiDTO(recipe);
                 });
     }
-    
+
     public Optional<RecipeUiDTO> getRandomPublic() {
         return recipeQueries.findRandomPublic().map(recipeMapper::toUiDTO);
     }

@@ -173,7 +173,7 @@ public class ImageStorageService {
      * Presigning itself runs locally without a request to the storage.
      *
      * @return Presigned download urls by key
-     * @throws NotFoundException If an image does not exist
+     * @throws NotFoundException                                      If an image does not exist
      * @throws de.example.backend.service.exception.NoAccessException If the user cannot view an image
      */
     public Map<String, String> createDownloadUrls(Collection<String> keys, UserEntity user) {
