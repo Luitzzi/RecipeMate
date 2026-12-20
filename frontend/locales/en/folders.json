@@ -29,5 +29,12 @@
     "added": "Added to folder {{name}}",
     "failed": "The recipe could not be added",
     "loadMore": "Load more"
+  },
+  "removeRecipe": {
+    "label": "Remove from folder",
+    "removed": "Recipe was removed from the folder",
+    "removeFailed": "The recipe could not be removed",
+    "deleted": "Recipe was deleted",
+    "deleteFailed": "The recipe could not be deleted"
   }
 }

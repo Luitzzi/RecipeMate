@@ -29,5 +29,12 @@
     "added": "Zu Ordner {{name}} hinzugefügt",
     "failed": "Das Rezept konnte nicht hinzugefügt werden",
     "loadMore": "Mehr laden"
+  },
+  "removeRecipe": {
+    "label": "Aus Ordner entfernen",
+    "removed": "Rezept wurde aus dem Ordner entfernt",
+    "removeFailed": "Das Rezept konnte nicht entfernt werden",
+    "deleted": "Rezept wurde gelöscht",
+    "deleteFailed": "Das Rezept konnte nicht gelöscht werden"
   }
 }
