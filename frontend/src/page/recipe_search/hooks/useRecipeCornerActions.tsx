@@ -12,6 +12,7 @@ import type { CardAction } from "#/common/components/CardActionButton.tsx";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
 import type { FolderUiDTO, RecipeUiDTO } from "#/generated/interface-api.ts";
 import { AddToFolderModal } from "#/page/recipe_search/components/AddToFolderModal.tsx";
+import { useNavigate } from "react-router";
 
 /** Where the search was opened from: the recipe feed or a folder ("My recipes") */
 export type RecipeSearchPath = "feed" | "folder";
@@ -23,6 +24,7 @@ export type RecipeSearchPath = "feed" | "folder";
 export const useRecipeCornerActions = (path: RecipeSearchPath) => {
   const { t } = useTranslation(["common", "folders"]);
   const api = useApi();
+  const navigate = useNavigate();
   const notify = useNotification();
   const [recipeToAdd, setRecipeToAdd] = useState<RecipeUiDTO>();
   const [modalOpen, setModalOpen] = useState(false);
@@ -65,7 +67,7 @@ export const useRecipeCornerActions = (path: RecipeSearchPath) => {
               key: "edit",
               icon: <EditOutlined />,
               label: t("buttons.edit"),
-              onClick: notifyNotAvailable,
+              onClick: () => navigate("/edit/" + recipe.id),
             },
             {
               key: "delete",

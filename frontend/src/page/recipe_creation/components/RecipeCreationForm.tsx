@@ -23,7 +23,6 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_AMOUNT,
 } from "#/common/imageUploadUtils.ts";
-import { Diet } from "#/generated/interface-api.ts";
 import { DietSelect } from "#/page/recipe_creation/components/DietSelect.tsx";
 import { IngredientSelectionList } from "#/page/recipe_creation/components/IngredientSelectionList.tsx";
 import { StepsList } from "#/page/recipe_creation/components/StepsList.tsx";
@@ -39,7 +38,16 @@ import {
 } from "#/page/recipe_creation/utils/recipeMapper.ts";
 import { tokens } from "#/theme/tokens.ts";
 
-export const RecipeCreationForm = () => {
+export type RecipeCreationFormProps = {
+  /** Id of the recipe to edit, undefined to create a new one */
+  id: number | undefined;
+  initialValues: RecipeCreationFormValues;
+};
+
+export const RecipeCreationForm = ({
+  id,
+  initialValues,
+}: RecipeCreationFormProps) => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
   const { ingredientApi, recipeApi } = useApi();
   const notify = useNotification();
@@ -54,28 +62,35 @@ export const RecipeCreationForm = () => {
 
   const saveRecipe = () => {
     const formValues = form.getFieldsValue(true);
-    const recipeToCreate = toRecipeUiDTO(formValues);
-    recipeApi
-      .create(recipeToCreate)
-      .then((createdRecipe) => {
-        notify.success({ title: "Rezept wurde erfolgreich erstellt" });
-        navigate("/recipe/" + createdRecipe.id);
-      })
-      .catch(() => notify.error({ title: "Rezept-Erstellung fehlgeschlagen" }));
+    const resultingRecipe = toRecipeUiDTO(formValues);
+    if (id !== undefined) {
+      recipeApi
+        .update(id, resultingRecipe)
+        .then((updatedRecipe) => {
+          notify.success({ title: "Rezept wurde erfolgreich modifiziert" });
+          navigate("/recipe/" + updatedRecipe.id);
+        })
+        .catch(() =>
+          notify.error({ title: "Rezept-Modifizierung fehlgeschlagen" }),
+        );
+    } else {
+      recipeApi
+        .create(resultingRecipe)
+        .then((createdRecipe) => {
+          notify.success({ title: "Rezept wurde erfolgreich erstellt" });
+          navigate("/recipe/" + createdRecipe.id);
+        })
+        .catch(() =>
+          notify.error({ title: "Rezept-Erstellung fehlgeschlagen" }),
+        );
+    }
   };
 
   return (
     <Form
       form={form}
       layout={"vertical"}
-      initialValues={
-        {
-          images: [],
-          ingredients: [],
-          steps: [],
-          categories: { diet: Diet.VEGAN, cuisine: [], properties: [] },
-        } satisfies RecipeCreationFormValues
-      }
+      initialValues={initialValues}
       onFinish={saveRecipe}
       onFinishFailed={() =>
         notify.error({
