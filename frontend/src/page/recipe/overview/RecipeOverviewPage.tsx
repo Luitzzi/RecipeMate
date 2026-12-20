@@ -8,9 +8,11 @@ import { TitleDivider } from "#/common/components/SectionHeader.tsx";
 import { useFetch } from "#/common/hooks/useFetch.ts";
 import { tokens } from "#/theme/tokens.ts";
 
+import { useRecipeRatings } from "./hooks/useRecipeRatings.ts";
 import { IngredientList } from "./IngredientList.tsx";
 import { RecipeFacts } from "./RecipeFacts.tsx";
 import { RecipeImageCarousel } from "./RecipeImageCarousel.tsx";
+import { RATINGS_SECTION_ID, RecipeRatings } from "./RecipeRatings.tsx";
 import { StepList } from "./StepList.tsx";
 
 export const RecipeOverviewPage = () => {
@@ -23,6 +25,7 @@ export const RecipeOverviewPage = () => {
     () => api.recipeApi.get(Number(id)),
     [id],
   );
+  const ratings = useRecipeRatings(Number(id), recipe?.averageRating);
 
   if (error) {
     return (
@@ -68,7 +71,16 @@ export const RecipeOverviewPage = () => {
       </div>
 
       <RecipeImageCarousel imageKeys={recipe.imageKeys} title={recipe.title} />
-      <RecipeFacts recipe={recipe} />
+      <RecipeFacts
+        recipe={recipe}
+        averageRating={ratings.averageRating}
+        ratingCount={ratings.totalCount}
+        onRatingClick={() =>
+          document
+            .getElementById(RATINGS_SECTION_ID)
+            ?.scrollIntoView({ behavior: "smooth" })
+        }
+      />
 
       <Flex vertical gap={tokens.gap.medium}>
         <TitleDivider title={t("sections.ingredients")} />
@@ -88,6 +100,8 @@ export const RecipeOverviewPage = () => {
           </Typography.Paragraph>
         </Flex>
       )}
+
+      <RecipeRatings ratings={ratings} />
 
       {recipe.sourceUrl && (
         <Typography.Text type="secondary">

@@ -1,12 +1,13 @@
 import {
   ChatUiControllerClient,
   FolderUiControllerClient,
+  type HttpClient,
   ImageUiControllerClient,
   IngredientUiControllerClient,
   MealPrepUiControllerClient,
+  RecipeRatingUiControllerClient,
   RecipeUiControllerClient,
   UserUiControllerClient,
-  type HttpClient,
   FeedUiControllerClient,
 } from "#/generated/interface-api.ts";
 
@@ -19,6 +20,7 @@ export const createApi = (httpClient: HttpClient) => ({
   userApi: new UserUiControllerClient(httpClient),
   mealPrepApi: new MealPrepUiControllerClient(httpClient),
   feedApi: new FeedUiControllerClient(httpClient),
+  recipeRating: new RecipeRatingUiControllerClient(httpClient),
 });
 
 export type Api = ReturnType<typeof createApi>;
