@@ -18,7 +18,8 @@
       "evening": "Good evening"
     },
     "title": "What are you cooking today?",
-    "searchPlaceholder": "Search recipes, ingredients or cuisines …"
+    "searchPlaceholder": "Search recipes, ingredients or cuisines …",
+    "openSearch": "Open search"
   },
   "filters": {
     "quick": "Under 30 min",

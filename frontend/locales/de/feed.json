@@ -18,7 +18,8 @@
       "evening": "Guten Abend"
     },
     "title": "Was kochst du heute?",
-    "searchPlaceholder": "Rezepte, Zutaten oder Küchen suchen …"
+    "searchPlaceholder": "Rezepte, Zutaten oder Küchen suchen …",
+    "openSearch": "Zur Suche"
   },
   "filters": {
     "quick": "Unter 30 Min",
