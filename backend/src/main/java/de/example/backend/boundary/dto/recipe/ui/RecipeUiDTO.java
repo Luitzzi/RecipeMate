@@ -21,7 +21,7 @@ public class RecipeUiDTO extends RecipeDTO {
 
     /**
      * Whether the current user can modify the recipe, otherwise only copy it.
-     * Only set if a single recipe is loaded, ignored in requests.
+     * Only set if recipes are loaded for a user (single recipe, search), ignored in requests.
      */
     @Nullable
     private Boolean editable;

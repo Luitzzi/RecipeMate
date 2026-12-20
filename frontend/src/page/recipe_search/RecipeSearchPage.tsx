@@ -49,10 +49,6 @@ export const RecipeSearchPage = () => {
       ? undefined
       : { id: folderId, name: navigationState?.filter?.folderName };
   });
-  const recipeActions = useRecipeCornerActions(
-    navigationState?.path ?? "feed",
-    folder?.id,
-  );
   // Changing the page must keep the searched filter, even if the form was edited since
   const [searchedFilter, setSearchedFilter] = useState<RecipeFilterUiDTO>();
   // The form values of the last search, shown as removable tags
@@ -71,6 +67,20 @@ export const RecipeSearchPage = () => {
     searchRecipes(filter, page).catch(() =>
       notify.error({ title: "Die Suche ist fehlgeschlagen" }),
     );
+
+  const recipeActions = useRecipeCornerActions(
+    navigationState?.path ?? "feed",
+    folder?.id,
+    // Reload the current page, or the previous one if its last recipe was removed
+    () => {
+      if (!searchedFilter || !resultPage) return;
+      const lastOfPage = resultPage.content.length === 1 && resultPage.page > 0;
+      searchRecipesWithErrorHandling(
+        searchedFilter,
+        lastOfPage ? resultPage.page - 1 : resultPage.page,
+      );
+    },
+  );
 
   /** Without form values only the folder is searched, e.g. when a folder is opened. */
   const runSearch = (

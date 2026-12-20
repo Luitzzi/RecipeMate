@@ -23,4 +23,6 @@ public interface MealPlanDayRepository extends JpaRepository<MealPlanDayEntity, 
 
     Optional<MealPlanDayEntity> findByOwnerAndDate(UserEntity owner, LocalDate date);
 
+    List<MealPlanDayEntity> findAllByOwnerAndRecipesId(UserEntity owner, Long recipeId);
+
 }

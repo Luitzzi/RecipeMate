@@ -100,6 +100,14 @@ public class RecipeUiController {
         return ResponseEntity.created(location).body(copy);
     }
 
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a recipe of the current user. Recipes of others can only be removed from a folder")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        UserEntity user = userService.getCurrentUser();
+        recipeService.delete(id, user);
+        return ResponseEntity.noContent().build();
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Update a recipe")
     public RecipeUiDTO update(

@@ -67,6 +67,7 @@ public class RecipeService {
     private final IngredientMapper ingredientMapper;
     private final ImageStorageService imageStorageService;
     private final FolderService folderService;
+    private final MealPlanService mealPlanService;
 
     @Value("${app.frontend-url}")
     private String frontendUrl;
@@ -89,12 +90,12 @@ public class RecipeService {
         }
         Page<RecipeEntity> recipeEntities = recipeQueries
                 .findPageViewableMatchingFilter(filter, user, pageable);
-        return PageUiDTO.from(recipeEntities.map(recipeMapper::toUiDTO));
+        return PageUiDTO.from(recipeEntities.map(recipe -> toUiDTO(recipe, user)));
     }
 
     private PageUiDTO<RecipeUiDTO> getOwnRecipes(UserEntity user, Pageable pageable) {
         Page<RecipeEntity> recipeEntities = recipeRepository.findAllByOwner(user, pageable);
-        return PageUiDTO.from(recipeEntities.map(recipeMapper::toUiDTO));
+        return PageUiDTO.from(recipeEntities.map(recipe -> toUiDTO(recipe, user)));
     }
 
     public List<String> getRecipeTitles(String prefix, UserEntity owner) {
@@ -115,11 +116,18 @@ public class RecipeService {
         return recipeRepository.findById(id)
                 .map(recipe -> {
                     accessGuard.assertCanView(recipe, subject);
-                    RecipeUiDTO recipeUiDTO = recipeMapper.toUiDTO(recipe);
-                    // Only reported to the UI, which decides between update and copy
-                    recipeUiDTO.setEditable(recipe.isEditableBy(subject));
-                    return recipeUiDTO;
+                    return toUiDTO(recipe, subject);
                 });
+    }
+
+    /**
+     * Maps the recipe and reports whether the subject can modify it. Only reported to the UI,
+     * which decides between update and copy, or between delete and remove from a folder.
+     */
+    private RecipeUiDTO toUiDTO(RecipeEntity recipe, UserEntity subject) {
+        RecipeUiDTO recipeUiDTO = recipeMapper.toUiDTO(recipe);
+        recipeUiDTO.setEditable(recipe.isEditableBy(subject));
+        return recipeUiDTO;
     }
 
     public Optional<RecipeAiDTO> getForAi(Long id, UserEntity subject) {
@@ -251,6 +259,26 @@ public class RecipeService {
         folderService.removeRecipe(folderId, recipeId, user);
         folderService.addRecipe(folderId, copy.getId(), user);
         return copy;
+    }
+
+    /**
+     * Deletes a recipe of the user. It is removed from the folders and meal plans of the user,
+     * and its images are marked as deleted. The garbage collector removes them from the storage.
+     * Recipes of others (e.g. public ones) cannot be deleted, they are only removed from a folder.
+     */
+    @Transactional
+    public void delete(Long recipeId, UserEntity user) {
+        RecipeEntity recipe = recipeRepository.findById(recipeId)
+                .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
+        accessGuard.assertCanModify(recipe, user);
+
+        folderService.removeRecipeFromFolders(recipe, user);
+        mealPlanService.removeRecipeFromPlans(recipeId, user);
+        recipe.getImages().stream()
+                .map(ImageEntity::getKey)
+                .toList()
+                .forEach(recipe::removeImage);
+        recipeRepository.delete(recipe);
     }
 
     @Transactional

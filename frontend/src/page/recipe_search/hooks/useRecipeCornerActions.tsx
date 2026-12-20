@@ -25,6 +25,8 @@ export const useRecipeCornerActions = (
   path: RecipeSearchPath,
   /** The folder the recipes are shown in. Editing a recipe of someone else replaces it there. */
   folderId?: number,
+  /** Called after a recipe was deleted or removed from the folder, e.g. to reload the results */
+  onRemoved?: () => void,
 ) => {
   const { t } = useTranslation(["common", "folders"]);
   const api = useApi();
@@ -49,11 +51,38 @@ export const useRecipeCornerActions = (
       )
       .finally(() => setModalOpen(false));
 
-  // TODO: the backend has no endpoints to update or delete a recipe yet
-  const notifyNotAvailable = () =>
-    notify.info({ title: t("recipeCard.comingSoon") });
+  /** Own recipes are deleted, recipes of others (e.g. public ones) are only removed from the folder. */
+  const deleteOrRemove = (recipe: Pick<RecipeUiDTO, "id" | "editable">) => {
+    const editable = recipe.editable === true;
+    const request = editable
+      ? api.recipeApi.delete(recipe.id!)
+      : api.folderApi.removeRecipe(folderId!, recipe.id!);
+    return request
+      .then(() => {
+        notify.success({
+          title: t(
+            editable
+              ? "folders:removeRecipe.deleted"
+              : "folders:removeRecipe.removed",
+          ),
+        });
+        onRemoved?.();
+      })
+      .catch((error: Error) =>
+        notify.error({
+          title: t(
+            editable
+              ? "folders:removeRecipe.deleteFailed"
+              : "folders:removeRecipe.removeFailed",
+          ),
+          description: error.message,
+        }),
+      );
+  };
 
-  const getAction = (recipe: Pick<RecipeUiDTO, "id">): CardAction =>
+  const getAction = (
+    recipe: Pick<RecipeUiDTO, "id" | "editable">,
+  ): CardAction =>
     path === "feed"
       ? {
           icon: <FolderOutlined />,
@@ -77,9 +106,12 @@ export const useRecipeCornerActions = (
             {
               key: "delete",
               icon: <DeleteOutlined />,
-              label: t("buttons.delete"),
+              label:
+                recipe.editable === true
+                  ? t("buttons.delete")
+                  : t("folders:removeRecipe.label"),
               danger: true,
-              onClick: notifyNotAvailable,
+              onClick: () => deleteOrRemove(recipe),
             },
           ],
         };

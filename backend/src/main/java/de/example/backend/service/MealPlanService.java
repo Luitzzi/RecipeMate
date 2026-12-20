@@ -93,6 +93,20 @@ public class MealPlanService {
         return mealPlanDayMapper.toUiDTO(day);
     }
 
+    /**
+     * Removes a recipe from all plans of the user, e.g. because it is deleted. A day without recipes is deleted.
+     */
+    @Transactional
+    public void removeRecipeFromPlans(Long recipeId, UserEntity owner) {
+        for (MealPlanDayEntity day : mealPlanDayRepository.findAllByOwnerAndRecipesId(owner, recipeId)) {
+            day.replaceRecipes(day.getRecipes().stream()
+                    .filter(recipe -> !recipe.getId().equals(recipeId))
+                    .toList());
+            if (day.isEmpty())
+                mealPlanDayRepository.delete(day);
+        }
+    }
+
     private List<MealPlanRecipeUiDTO> toRecipeUiDTOs(MealPlanDayEntity day) {
         if (day == null)
             return List.of();
