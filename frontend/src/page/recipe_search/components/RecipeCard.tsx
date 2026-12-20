@@ -43,8 +43,15 @@ const IconScale = ({
   </Flex>
 );
 
+/** The fields the card shows. The properties are optional, the feed does not deliver them. */
+export type RecipeCardRecipe = Pick<
+  RecipeUiDTO,
+  "title" | "diet" | "cookTimeInMinutes" | "difficulty"
+> &
+  Partial<Pick<RecipeUiDTO, "properties">>;
+
 export type RecipeCardProps = {
-  recipe: RecipeUiDTO;
+  recipe: RecipeCardRecipe;
   imageUrl?: string;
   /** 0–5, scale is hidden if not set (not provided by the backend yet) */
   rating?: number;
@@ -72,8 +79,9 @@ export const RecipeCard = ({
   const dietColor = DIET_COLORS[recipe.diet];
   const propertyLabel = (property: RecipeProperty) =>
     tEnums(`recipeProperty.${property}`);
-  const visibleProperties = recipe.properties.slice(0, VISIBLE_PROPERTIES);
-  const hiddenProperties = recipe.properties.slice(VISIBLE_PROPERTIES);
+  const properties = recipe.properties ?? [];
+  const visibleProperties = properties.slice(0, VISIBLE_PROPERTIES);
+  const hiddenProperties = properties.slice(VISIBLE_PROPERTIES);
 
   return (
     <Card
@@ -103,7 +111,7 @@ export const RecipeCard = ({
           </div>
         )}
 
-        {recipe.properties.length > 0 && (
+        {properties.length > 0 && (
           <Flex
             gap={tokens.gap.xsmall}
             style={{

@@ -26,12 +26,12 @@ export const useRecipeCornerActions = (path: RecipeSearchPath) => {
   const api = useApi();
   const navigate = useNavigate();
   const notify = useNotification();
-  const [recipeToAdd, setRecipeToAdd] = useState<RecipeUiDTO>();
+  const [recipeIdToAdd, setRecipeIdToAdd] = useState<number>();
   const [modalOpen, setModalOpen] = useState(false);
 
   const addToFolder = (folder: FolderUiDTO) =>
     api.folderApi
-      .addRecipe(folder.id!, recipeToAdd!.id!)
+      .addRecipe(folder.id!, recipeIdToAdd!)
       .then(() =>
         notify.success({
           title: t("folders:addRecipe.added", { name: folder.name }),
@@ -49,13 +49,13 @@ export const useRecipeCornerActions = (path: RecipeSearchPath) => {
   const notifyNotAvailable = () =>
     notify.info({ title: t("recipeCard.comingSoon") });
 
-  const getAction = (recipe: RecipeUiDTO): CardAction =>
+  const getAction = (recipe: Pick<RecipeUiDTO, "id">): CardAction =>
     path === "feed"
       ? {
           icon: <FolderOutlined />,
           ariaLabel: t("folders:addRecipe.title"),
           onClick: () => {
-            setRecipeToAdd(recipe);
+            setRecipeIdToAdd(recipe.id);
             setModalOpen(true);
           },
         }
