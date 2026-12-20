@@ -101,7 +101,7 @@ public class RecipeService {
     public RecipeUiDTO create(RecipeUiDTO recipeUiDTO, UserEntity owner) {
         RecipeEntity recipeEntity = recipeMapper.toEntity(recipeUiDTO, owner, null);
         assertCanViewIngredients(recipeEntity, owner);
-        List<IngredientEntity> customIngredients = filterForCustomIngredients(recipeEntity.getIngredients());
+        List<IngredientEntity> customIngredients = filterCreatedCustomIngredients(recipeEntity.getIngredients());
         ingredientService.createAll(customIngredients);
         RecipeEntity created = recipeRepository.persist(recipeEntity);
         return recipeMapper.toUiDTO(created);
@@ -132,7 +132,7 @@ public class RecipeService {
         List<RecipeUiDTO> created = new ArrayList<>();
         for (RecipeUiDTO recipe : recipes) {
             RecipeEntity recipeEntity = recipeMapper.toEntity(recipe, owner, recipe.getSourceUrl(), imageUploader);
-            ingredientService.createAll(filterForCustomIngredients(recipeEntity.getIngredients()));
+            ingredientService.createAll(filterCreatedCustomIngredients(recipeEntity.getIngredients()));
             created.add(recipeMapper.toUiDTO(recipeRepository.persist(recipeEntity)));
         }
         return created;
@@ -141,7 +141,7 @@ public class RecipeService {
     @Transactional
     public Long createFromAi(RecipeAiDTO recipeAiDTO, UserEntity owner) {
         RecipeEntity recipeEntity = recipeMapper.toEntity(recipeAiDTO, owner);
-        List<IngredientEntity> customIngredients = filterForCustomIngredients(recipeEntity.getIngredients());
+        List<IngredientEntity> customIngredients = filterCreatedCustomIngredients(recipeEntity.getIngredients());
         ingredientService.createAll(customIngredients);
         RecipeEntity created = recipeRepository.persist(recipeEntity);
         return created.getId();
@@ -154,7 +154,7 @@ public class RecipeService {
                 .forEach(ingredient -> accessGuard.assertCanView(ingredient, subject));
     }
 
-    private List<IngredientEntity> filterForCustomIngredients(List<RecipeIngredientEntity> recipeIngredients) {
+    private List<IngredientEntity> filterCreatedCustomIngredients(List<RecipeIngredientEntity> recipeIngredients) {
         return recipeIngredients.stream()
                 .map(RecipeIngredientEntity::getIngredient)
                 .filter(ingredient -> ingredient.getId() == null)
