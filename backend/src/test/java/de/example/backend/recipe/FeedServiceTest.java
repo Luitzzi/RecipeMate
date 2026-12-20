@@ -4,12 +4,14 @@ import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.feed.FeedSectionType;
 import de.example.backend.boundary.dto.feed.FeedSectionUiDTO;
 import de.example.backend.boundary.dto.feed.RecipeSummaryUiDTO;
+import de.example.backend.boundary.dto.rating.RecipeRatingUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.image.ImageEntity.ImageUploadStatus;
 import de.example.backend.entity.recipe.RecipeProperty;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.service.FeedService;
+import de.example.backend.service.RecipeRatingService;
 import de.example.backend.service.exception.feed.InvalidFeedSectionException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,6 +21,7 @@ import software.amazon.awssdk.services.s3.model.HeadObjectRequest;
 import software.amazon.awssdk.services.s3.model.HeadObjectResponse;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -36,6 +39,9 @@ public class FeedServiceTest extends AbstractRecipeServiceTest {
 
     @Autowired
     private FeedService feedService;
+
+    @Autowired
+    private RecipeRatingService recipeRatingService;
 
     @BeforeEach
     void setUp() {
@@ -160,6 +166,23 @@ public class FeedServiceTest extends AbstractRecipeServiceTest {
     }
 
     @Test
+    void summary_hasAverageRatingOrNullIfNotRated() {
+        UserEntity otherUser = new UserEntity(UUID.randomUUID());
+        entityManager.persist(otherUser);
+        createRecipe("Unrated");
+        Long ratedId = recipeService.createPublic(List.of(createRecipeUiDTO())).getFirst().getId();
+        dataSchemaTestUtils.flushAndClear();
+        rate(ratedId, owner, 5);
+        rate(ratedId, otherUser, 2);
+        dataSchemaTestUtils.flushAndClear();
+
+        PageUiDTO<RecipeSummaryUiDTO> recent = getSectionPage(FeedSectionType.RECENT, null, 0, PAGE_SIZE);
+
+        assertThat(recent.getContent()).extracting(RecipeSummaryUiDTO::getId, RecipeSummaryUiDTO::getAverageRating)
+                .containsExactly(tuple(ratedId, 3.5f), tuple(recent.getContent().get(1).getId(), null));
+    }
+
+    @Test
     void getSectionPage_propertySectionWithoutProperty_throws() {
         assertThatThrownBy(() -> getSectionPage(FeedSectionType.PROPERTY, null, 0, PAGE_SIZE))
                 .isInstanceOf(InvalidFeedSectionException.class);
@@ -174,6 +197,15 @@ public class FeedServiceTest extends AbstractRecipeServiceTest {
     private PageUiDTO<RecipeSummaryUiDTO> getSectionPage(FeedSectionType type, RecipeProperty property,
             int page, int size) {
         return feedService.getSectionPage(type, property, owner, PageRequest.of(page, size));
+    }
+
+    private void rate(Long recipeId, UserEntity rater, int rating) {
+        RecipeRatingUiDTO dto = new RecipeRatingUiDTO();
+        dto.setRating(rating);
+        dto.setComment("Comment");
+        dto.setDate(LocalDate.now());
+        dto.setRecipeId(recipeId);
+        recipeRatingService.createOrUpdateRating(recipeId, dto, rater);
     }
 
     private void createRecipe(String title, RecipeProperty... properties) {

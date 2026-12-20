@@ -18,12 +18,13 @@ const IMAGE_ASPECT_RATIO = "4 / 3";
 type IconScaleProps = {
   icon: LucideIcon;
   color: string;
+  /** May be fractional, e.g. 3.7 fills the fourth icon to 70 % */
   value: number;
   max: number;
   label: string;
 };
 
-/** A row of `max` icons, the first `value` filled with `color`. */
+/** A row of `max` icons, filled with `color` up to `value`. */
 const IconScale = ({
   icon: Icon,
   color,
@@ -31,30 +32,47 @@ const IconScale = ({
   max,
   label,
 }: IconScaleProps) => (
-  <Flex role={"img"} aria-label={`${label}: ${value}/${max}`}>
-    {Array.from({ length: max }, (_, index) => (
-      <Icon
-        key={index}
-        size={tokens.iconSize.medium}
-        color={index < value ? color : tokens.color.fill}
-        fill={index < value ? color : "none"}
-      />
-    ))}
+  <Flex
+    role={"img"}
+    aria-label={`${label}: ${Number(value.toFixed(1))}/${max}`}
+  >
+    {Array.from({ length: max }, (_, index) => {
+      // Share of this icon that is filled, 0–1
+      const filled = Math.min(Math.max(value - index, 0), 1);
+      return (
+        <span
+          key={index}
+          style={{ position: "relative", display: "inline-flex" }}
+        >
+          <Icon size={tokens.iconSize.medium} color={tokens.color.fill} />
+          {filled > 0 && (
+            <span
+              style={{
+                position: "absolute",
+                inset: 0,
+                overflow: "hidden",
+                width: `${filled * 100}%`,
+              }}
+            >
+              <Icon size={tokens.iconSize.medium} color={color} fill={color} />
+            </span>
+          )}
+        </span>
+      );
+    })}
   </Flex>
 );
 
-/** The fields the card shows. The properties are optional, the feed does not deliver them. */
+/** The fields the card shows. Properties and rating are optional, the feed does not deliver them. Without rating the stars are grey. */
 export type RecipeCardRecipe = Pick<
   RecipeUiDTO,
   "title" | "diet" | "cookTimeInMinutes" | "difficulty"
 > &
-  Partial<Pick<RecipeUiDTO, "properties">>;
+  Partial<Pick<RecipeUiDTO, "properties" | "averageRating">>;
 
 export type RecipeCardProps = {
   recipe: RecipeCardRecipe;
   imageUrl?: string;
-  /** 0–5, scale is hidden if not set (not provided by the backend yet) */
-  rating?: number;
   /** 0–5, scale is hidden if not set (not provided by the backend yet) */
   spiciness?: number;
   onClick?: () => void;
@@ -66,7 +84,6 @@ export type RecipeCardProps = {
 export const RecipeCard = ({
   recipe,
   imageUrl,
-  rating,
   spiciness,
   onClick,
   action,
@@ -178,15 +195,13 @@ export const RecipeCard = ({
           </Flex>
 
           <Flex vertical gap={tokens.gap.xsmall}>
-            {rating !== undefined && (
-              <IconScale
-                icon={Star}
-                color={tokens.color.warning}
-                value={rating}
-                max={5}
-                label={t("recipeCard.rating")}
-              />
-            )}
+            <IconScale
+              icon={Star}
+              color={tokens.color.warning}
+              value={recipe.averageRating ?? 0}
+              max={5}
+              label={t("recipeCard.rating")}
+            />
             <IconScale
               icon={ChefHat}
               color={tokens.color.primary}

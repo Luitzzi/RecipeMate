@@ -92,7 +92,8 @@ public class FeedService {
                 recipe.cookTimeInMinutes(),
                 recipe.difficulty(),
                 recipe.diet(),
-                coverImageUrl);
+                coverImageUrl,
+                recipe.averageRating());
     }
 
     private record FeedSection(FeedSectionType type, @Nullable RecipeProperty property) {

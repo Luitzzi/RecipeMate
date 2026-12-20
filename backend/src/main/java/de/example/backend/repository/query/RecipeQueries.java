@@ -92,7 +92,8 @@ public class RecipeQueries {
                         ENTITY.cookTimeInMinutes,
                         ENTITY.difficulty,
                         ENTITY.diet,
-                        coverImage.key))
+                        coverImage.key,
+                        ENTITY.averageRating))
                 .from(ENTITY)
                 // The cover image is the image at position 0 of the ordered image list.
                 // Joining only that position keeps one row per recipe.
