@@ -12,6 +12,8 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.List;
+
 @Mapper
 public abstract class IngredientMapper {
 
@@ -32,6 +34,12 @@ public abstract class IngredientMapper {
         }
         return ingredientRepository.findById(dto.getId())
                 .orElseThrow(() -> new NotFoundException("Ingredient with ID " + dto.getId()));
+    }
+
+    public List<IngredientEntity> toEntities(List<IngredientUiDTO> dtos, @Context UserEntity createdBy) {
+        return dtos.stream()
+                .map(dto -> toEntity(dto, createdBy))
+                .toList();
     }
 
     /**

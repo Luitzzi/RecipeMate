@@ -5,7 +5,6 @@ import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.user.UserEntity;
-
 import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.*;
@@ -20,6 +19,7 @@ import org.hibernate.validator.constraints.URL;
 import java.math.BigDecimal;
 import java.time.Instant;
 import java.util.*;
+import java.util.List;
 import java.util.function.BiConsumer;
 
 @Entity
@@ -133,6 +133,11 @@ public class RecipeEntity implements OwnedEntity {
         this.images.addAll(images);
     }
 
+    public void addImages(List<ImageEntity> images) {
+        images.forEach(this::activateImage);
+        this.images.addAll(images);
+    }
+
     public void addImage(ImageEntity image, int position) {
         activateImage(image);
         images.add(position, image);
@@ -141,6 +146,16 @@ public class RecipeEntity implements OwnedEntity {
     private void activateImage(ImageEntity image) {
         image.setStatus(ImageEntity.ImageUploadStatus.ACTIVE);
         image.attachTo(this);
+    }
+
+    public List<ImageEntity> releaseImages() {
+        List<ImageEntity> released = List.copyOf(images);
+        images.clear();
+        return released;
+    }
+
+    public void restoreImages(List<ImageEntity> ordered) {
+        images.addAll(ordered);
     }
 
     /**
@@ -173,8 +188,44 @@ public class RecipeEntity implements OwnedEntity {
 
         ingredients.add(
                 position,
-                new RecipeIngredientEntity(this, ingredient, amount, unit));
+                new RecipeIngredientEntity(this, ingredient, amount, unit, position));
         reindex(ingredients, RecipeIngredientEntity::setPosition);
+    }
+
+
+    public void updateIngredients(
+            List<IngredientEntityWithAmount> ingredientEntitiesWithAmount
+    ) {
+        for (int position = 0; position < ingredientEntitiesWithAmount.size(); position++) {
+            IngredientEntityWithAmount entityWithAmount =
+                    ingredientEntitiesWithAmount.get(position);
+            BigDecimal amount = entityWithAmount.getAmount();
+            Unit unit = entityWithAmount.getUnit();
+            IngredientEntity ingredientEntity = entityWithAmount.getIngredient();
+
+            RecipeIngredientEntity existing = ingredients.stream()
+                    .filter(existingRecipeIngredient ->
+                            existingRecipeIngredient.getIngredient().equals(ingredientEntity))
+                    .findFirst().orElse(null);
+
+            if (existing != null) {
+                existing.update(amount, unit, position);
+            } else {
+                ingredients.add(
+                        position,
+                        new RecipeIngredientEntity(this, ingredientEntity, amount, unit, position));
+            }
+        }
+        sortIngredients();
+    }
+
+    private void sortIngredients() {
+        ingredients.sort(Comparator.comparing(RecipeIngredientEntity::getPosition));
+    }
+
+    public void retainIngredients(Set<IngredientEntity> keep) {
+        ingredients.removeIf(ingredient ->
+                !keep.contains(ingredient.getIngredient()));
     }
 
     public void removeIngredient(IngredientEntity ingredient) {
@@ -192,10 +243,25 @@ public class RecipeEntity implements OwnedEntity {
         return Collections.unmodifiableList(steps);
     }
 
+    /**
+     * Adds all steps to the recipe.
+     * Appends them if the recipe already contains steps.
+     */
+    public void addSteps(List<RecipeStepEntity> newSteps) {
+        newSteps.forEach(step -> step.setRecipe(this));
+        steps.addAll(newSteps);
+        reindex(steps, RecipeStepEntity::setPosition);
+    }
+
     public void addStep(RecipeStepEntity step, int position) {
         step.setRecipe(this);
         steps.add(position, step);
         reindex(steps, RecipeStepEntity::setPosition);
+    }
+
+    public void updateSteps(List<RecipeStepEntity> newSteps) {
+        steps.clear();
+        addSteps(newSteps);
     }
 
     public void removeStep(RecipeStepEntity step) {
@@ -219,12 +285,22 @@ public class RecipeEntity implements OwnedEntity {
         this.cuisines.addAll(cuisines);
     }
 
+    public void updateCuisines(Collection<Cuisine> cuisines) {
+        this.cuisines.clear();
+        addCuisines(cuisines);
+    }
+
     public Set<RecipeProperty> getProperties() {
         return Collections.unmodifiableSet(properties);
     }
 
     public void addProperties(Collection<RecipeProperty> properties) {
         this.properties.addAll(properties);
+    }
+
+    public void updateProperties(Collection<RecipeProperty> properties) {
+        this.properties.clear();
+        addProperties(properties);
     }
 
     @Override

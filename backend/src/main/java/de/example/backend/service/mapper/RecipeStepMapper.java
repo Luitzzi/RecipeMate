@@ -10,6 +10,8 @@ import de.example.backend.entity.recipe.PrepareStepEntity;
 import de.example.backend.entity.recipe.StoveStepEntity;
 import org.mapstruct.*;
 
+import java.util.List;
+
 @Mapper
 public abstract class RecipeStepMapper
         implements AbstractMapper<RecipeStepEntity, RecipeStepDTO> {
@@ -27,6 +29,12 @@ public abstract class RecipeStepMapper
             case OvenStepDTO ovenStep -> mapOvenStep(ovenStep);
             default -> throw new IllegalArgumentException("Unknown step class");
         };
+    }
+
+    public List<RecipeStepEntity> toEntities(List<RecipeStepDTO> dtos) {
+        return dtos.stream()
+                .map(this::toEntity)
+                .toList();
     }
 
     @Mapping(target = "id", ignore = true)

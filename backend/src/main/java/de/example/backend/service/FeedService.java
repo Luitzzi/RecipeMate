@@ -78,7 +78,7 @@ public class FeedService {
                 .map(RecipeSummaryProjection::coverImageKey)
                 .filter(Objects::nonNull)
                 .toList();
-        Map<String, String> coverImageUrls = imageStorageService.createDownloadUrls(coverImageKeys, subject);
+        Map<String, String> coverImageUrls = imageStorageService.getDownloadUrls(coverImageKeys, subject);
 
         return PageUiDTO.from(recipes.map(recipe -> toSummaryUiDTO(recipe, coverImageUrls)));
     }

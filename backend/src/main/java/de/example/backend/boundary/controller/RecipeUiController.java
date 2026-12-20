@@ -82,4 +82,13 @@ public class RecipeUiController {
                 .toUri();
         return ResponseEntity.created(location).body(created);
     }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update a recipe")
+    public RecipeUiDTO update(
+            @PathVariable Long id,
+            @RequestBody @Valid RecipeUiDTO recipeUiDTO) {
+        UserEntity user = userService.getCurrentUser();
+        return recipeService.update(id, recipeUiDTO, user);
+    }
 }

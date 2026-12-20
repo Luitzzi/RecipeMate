@@ -43,6 +43,7 @@ public class RecipeIngredientEntity {
     @MapsId("ingredientId")
     private IngredientEntity ingredient;
 
+    @Setter(AccessLevel.NONE)
     @Nullable
     @PositiveOrZero
     private BigDecimal amount;
@@ -52,15 +53,30 @@ public class RecipeIngredientEntity {
     @Column(nullable = false)
     private Unit unit;
 
-    @Setter(AccessLevel.PACKAGE) // Only RecipeBE sets the position
+    @Setter(AccessLevel.PACKAGE) // Only RecipeBE or update sets the position
     @Column(nullable = false)
     private Integer position;
 
-    // Only RecipeEntity creates its ingredients, so recipe and position stay consistent
-    RecipeIngredientEntity(RecipeEntity recipe, IngredientEntity ingredient, @Nullable BigDecimal amount, Unit unit) {
+    private void setAmount(@Nullable BigDecimal amount) {
+        if (amount != null && amount.compareTo(BigDecimal.ZERO) < 0)
+            throw new IllegalArgumentException("Amount must be positive or zero");
+        this.amount = amount;
+    }
+
+    public void update(@Nullable BigDecimal amount, Unit unit, int position) {
+        setAmount(amount);
+        setUnit(unit);
+        setPosition(position);
+    }
+
+    // Only RecipeEntity creates its ingredients, so recipe stays consistent.
+    // The position must already be final, otherwise reindex afterwards.
+    RecipeIngredientEntity(RecipeEntity recipe, IngredientEntity ingredient,
+                           @Nullable BigDecimal amount, Unit unit, int position) {
         this.recipe = recipe;
         this.ingredient = ingredient;
         this.amount = amount;
         this.unit = unit;
+        this.position = position;
     }
 }

@@ -61,7 +61,7 @@ public class ImageAccessTest {
 
     @Test
     void createDownloadUrl_returnsUrlForOwnImage() {
-        ImageUrlUiDTO url = imageStorageService.createDownloadUrl(ownKey, owner);
+        ImageUrlUiDTO url = imageStorageService.getDownloadUrl(ownKey, owner);
 
         assertThat(url.getKey()).isEqualTo(ownKey);
         assertThat(url.getUrl()).isNotBlank();
@@ -69,7 +69,7 @@ public class ImageAccessTest {
 
     @Test
     void createDownloadUrl_rejectsImageOfOtherUser() {
-        assertThatThrownBy(() -> imageStorageService.createDownloadUrl(ownKey, otherUser))
+        assertThatThrownBy(() -> imageStorageService.getDownloadUrl(ownKey, otherUser))
                 .isInstanceOf(NoAccessException.class);
     }
 
@@ -83,15 +83,40 @@ public class ImageAccessTest {
         entityManager.flush();
         entityManager.clear();
 
-        assertThat(imageStorageService.createDownloadUrl(ownKey, owner).getKey()).isEqualTo(ownKey);
-        assertThatThrownBy(() -> imageStorageService.createDownloadUrl(ownKey, otherUser))
+        assertThat(imageStorageService.getDownloadUrl(ownKey, owner).getKey()).isEqualTo(ownKey);
+        assertThatThrownBy(() -> imageStorageService.getDownloadUrl(ownKey, otherUser))
                 .isInstanceOf(NoAccessException.class);
     }
 
     @Test
     void createDownloadUrl_rejectsUnknownKey() {
-        assertThatThrownBy(() -> imageStorageService.createDownloadUrl("users/unknown/key", owner))
+        assertThatThrownBy(() -> imageStorageService.getDownloadUrl("users/unknown/key", owner))
                 .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void getSortedDownloadUrls_returnsUrlsInRequestOrder() {
+        String secondKey = imageStorageService.createUploadUrl("image/png", owner).getKey();
+        String thirdKey = imageStorageService.createUploadUrl("image/png", owner).getKey();
+        entityManager.flush();
+        entityManager.clear();
+        List<String> keys = List.of(thirdKey, ownKey, secondKey);
+
+        List<ImageUrlUiDTO> urls = imageStorageService.getSortedDownloadUrls(keys, owner);
+
+        assertThat(urls).extracting(ImageUrlUiDTO::getKey).containsExactlyElementsOf(keys);
+        assertThat(urls).extracting(ImageUrlUiDTO::getUrl).allSatisfy(url -> assertThat(url).isNotBlank());
+    }
+
+    @Test
+    void getSortedDownloadUrls_rejectsImageOfOtherUser() {
+        assertThatThrownBy(() -> imageStorageService.getSortedDownloadUrls(List.of(ownKey), otherUser))
+                .isInstanceOf(NoAccessException.class);
+    }
+
+    @Test
+    void getSortedDownloadUrls_returnsNothingForNoKeys() {
+        assertThat(imageStorageService.getSortedDownloadUrls(List.of(), owner)).isEmpty();
     }
 
     private UserEntity persistUser() {

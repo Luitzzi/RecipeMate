@@ -3,28 +3,45 @@ package de.example.backend.service;
 import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
+import de.example.backend.boundary.dto.recipe.ui.RecipeIngredientUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.folder.FolderEntity;
+import de.example.backend.entity.image.ImageEntity;
+import de.example.backend.entity.recipe.RecipeStepEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
+import de.example.backend.entity.recipe.IngredientEntityWithAmount;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.recipe.RecipeIngredientEntity;
 import de.example.backend.repository.FolderRepository;
 import de.example.backend.repository.RecipeRepository;
 import de.example.backend.repository.query.RecipeQueries;
 import de.example.backend.service.exception.NotFoundException;
+import de.example.backend.service.image_storage.ImageStorageService;
+import de.example.backend.service.mapper.IngredientMapper;
 import de.example.backend.service.mapper.RecipeMapper;
+import de.example.backend.service.mapper.RecipeStepMapper;
 import jakarta.annotation.Nullable;
 import jakarta.transaction.Transactional;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.SetUtils;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 @Slf4j
 @Service
@@ -42,6 +59,9 @@ public class RecipeService {
     private final FolderRepository folderRepository;
 
     private final AccessGuard accessGuard;
+    private final RecipeStepMapper recipeStepMapper;
+    private final IngredientMapper ingredientMapper;
+    private final ImageStorageService imageStorageService;
 
     public List<RecipeUiDTO> getAll(UserEntity subject) {
         return recipeQueries.findAllViewableBy(subject).stream()
@@ -132,7 +152,8 @@ public class RecipeService {
         List<RecipeUiDTO> created = new ArrayList<>();
         for (RecipeUiDTO recipe : recipes) {
             RecipeEntity recipeEntity = recipeMapper.toEntity(recipe, owner, recipe.getSourceUrl(), imageUploader);
-            ingredientService.createAll(filterCreatedCustomIngredients(recipeEntity.getIngredients()));
+            List<IngredientEntity> customIngredients = filterCreatedCustomIngredients(recipeEntity.getIngredients());
+            ingredientService.createAll(customIngredients);
             created.add(recipeMapper.toUiDTO(recipeRepository.persist(recipeEntity)));
         }
         return created;
@@ -154,10 +175,150 @@ public class RecipeService {
                 .forEach(ingredient -> accessGuard.assertCanView(ingredient, subject));
     }
 
+    private void assertCanViewIngredients(List<IngredientEntity> ingredients, UserEntity subject) {
+        ingredients.forEach(ingredient -> accessGuard.assertCanView(ingredient, subject));
+    }
+
     private List<IngredientEntity> filterCreatedCustomIngredients(List<RecipeIngredientEntity> recipeIngredients) {
-        return recipeIngredients.stream()
-                .map(RecipeIngredientEntity::getIngredient)
+        Stream<IngredientEntity> ingredientStream = recipeIngredients.stream()
+                .map(RecipeIngredientEntity::getIngredient);
+        return filterCreatedCustomIngredients(ingredientStream);
+    }
+
+
+    private List<IngredientEntity> filterCreatedCustomIngredients(Stream<IngredientEntity> ingredients) {
+        return ingredients
                 .filter(ingredient -> ingredient.getId() == null)
                 .toList();
+    }
+
+    @Transactional
+    public RecipeUiDTO update(
+            Long recipeId,
+            @Valid RecipeUiDTO recipeUiDTO, UserEntity user
+    ) {
+        RecipeEntity toUpdate = recipeRepository.findById(recipeId)
+                .orElseThrow();
+        accessGuard.assertCanModify(toUpdate, user);
+
+        updateDetails(toUpdate, recipeUiDTO);
+        List<RecipeStepEntity> steps = recipeStepMapper.toEntities(recipeUiDTO.getSteps());
+        toUpdate.updateSteps(steps);
+        updateIngredients(toUpdate, recipeUiDTO.getIngredients(), user);
+        updateImages(toUpdate, recipeUiDTO.getImageKeys(), user);
+
+        return recipeMapper.toUiDTO(toUpdate);
+    }
+
+    /**
+     * Updates the fields of the recipe. Owner, source url and creation time stay unchanged.
+     */
+    private void updateDetails(RecipeEntity toUpdate, RecipeUiDTO recipeUiDTO) {
+        toUpdate.setTitle(recipeUiDTO.getTitle());
+        toUpdate.setDescription(recipeUiDTO.getDescription());
+        toUpdate.setCookTimeInMinutes(recipeUiDTO.getCookTimeInMinutes());
+        toUpdate.setDifficulty(recipeUiDTO.getDifficulty());
+        toUpdate.setDiet(recipeUiDTO.getDiet());
+        toUpdate.setNote(recipeUiDTO.getNote());
+        toUpdate.setLanguage(recipeUiDTO.getLanguage());
+        toUpdate.updateCuisines(recipeUiDTO.getCuisines());
+        toUpdate.updateProperties(recipeUiDTO.getProperties());
+    }
+
+    public void updateIngredients(RecipeEntity toUpdate, List<RecipeIngredientUiDTO> recipeIngredientUiDTOS, UserEntity owner) {
+        List<IngredientEntity> ingredients = recipeIngredientUiDTOS.stream()
+                .map(RecipeIngredientUiDTO::getIngredient)
+                .map(ingredient -> ingredientMapper.toEntity(ingredient, owner))
+                .toList();
+        assertCanViewIngredients(ingredients, owner);
+        List<IngredientEntity> newCustomIngredients = filterCreatedCustomIngredients(ingredients.stream());
+        ingredientService.createAll(newCustomIngredients);
+
+        toUpdate.retainIngredients(new HashSet<>(ingredients));
+        List<IngredientEntityWithAmount> ingredientEntitiesWithAmount =
+                mergeToEntitiesWithAmount(recipeIngredientUiDTOS, ingredients);
+        toUpdate.updateIngredients(ingredientEntitiesWithAmount);
+    }
+
+    private List<IngredientEntityWithAmount> mergeToEntitiesWithAmount(
+            List<RecipeIngredientUiDTO> amounts,
+            List<IngredientEntity> entities
+    ) {
+        if (amounts.size() != entities.size())
+            throw new IllegalArgumentException("Both lists must have the same size");
+
+        List<IngredientEntityWithAmount> entitiesWithAmount = new ArrayList<>();
+        for (int i = 0; i < amounts.size(); i++) {
+            RecipeIngredientUiDTO value = amounts.get(i);
+            IngredientEntity entity = entities.get(i);
+            IngredientEntityWithAmount entityWithAmount = new IngredientEntityWithAmount(
+                    entity, value.getAmount(), value.getUnit()
+            );
+            entitiesWithAmount.add(entityWithAmount);
+        }
+        return entitiesWithAmount;
+    }
+
+    private void updateImages(RecipeEntity toUpdate, List<String> imageKeys, UserEntity user) {
+        Set<String> newImageKeys = new HashSet<>(imageKeys);
+        Map<String, ImageEntity> prevImagesByKey = toUpdate.getImages().stream()
+                .collect(Collectors.toMap(
+                        ImageEntity::getKey,
+                        Function.identity()
+                ));
+
+        removeDeletedImages(toUpdate, newImageKeys, prevImagesByKey);
+        addNewImages(toUpdate, newImageKeys, prevImagesByKey, user);
+        sortImages(toUpdate, imageKeys);
+    }
+
+    private void removeDeletedImages(
+            RecipeEntity toUpdate,
+            Set<String> newImageKeys,
+            Map<String, ImageEntity> prevImagesByKey
+    ) {
+        List<String> removedKeys = prevImagesByKey.keySet().stream()
+                .filter(key -> !newImageKeys.contains(key))
+                .toList();
+        removedKeys.forEach(toUpdate::removeImage);
+        prevImagesByKey.keySet().removeAll(removedKeys);
+    }
+
+    private void addNewImages(
+            RecipeEntity toUpdate,
+            Set<String> newImageKeys,
+            Map<String, ImageEntity> prevImagesByKey,
+            UserEntity user
+    ) {
+        List<String> newImages = new ArrayList<>(SetUtils
+                .difference(newImageKeys, prevImagesByKey.keySet()));
+        List<ImageEntity> newImageEntities = imageStorageService
+                .loadReservedImages(newImages, user);
+        toUpdate.addImages(newImageEntities);
+    }
+
+    /**
+     * Sorts the images in toUpdate in the order of ordered Keys.
+     * Precondition:
+     * - All images with keys in orderedKeys are set active and added to toUpdate
+     *
+     * @param toUpdate
+     * @param orderedKeys
+     */
+    private void sortImages(
+            RecipeEntity toUpdate,
+            List<String> orderedKeys
+    ) {
+        Map<String, Integer> positionsByKey = new HashMap<>();
+        for (int position = 0; position < orderedKeys.size(); position++) {
+            String key = orderedKeys.get(position);
+            positionsByKey.put(key, position);
+        }
+        List<ImageEntity> sorted = toUpdate.releaseImages().stream()
+                .sorted(Comparator.comparing(image ->
+                        positionsByKey.get(image.getKey())))
+                .toList();
+        recipeRepository.flush(); // Updates the recipe and deletes all image references
+        toUpdate.restoreImages(sorted);
     }
 }
