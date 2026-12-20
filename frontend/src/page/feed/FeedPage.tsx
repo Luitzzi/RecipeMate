@@ -5,6 +5,7 @@ import { useApi } from "#/api/apiContext.ts";
 import { useFetchOnce } from "#/common/hooks/useFetchOnce.ts";
 import { FeedHero } from "#/page/feed/FeedHero.tsx";
 import { FeedRow } from "#/page/feed/FeedRow.tsx";
+import { WeekPreview } from "#/page/meal-prepping/WeekPreview.tsx";
 import { tokens } from "#/theme/tokens.ts";
 
 export default function FeedPage() {
@@ -58,7 +59,8 @@ export default function FeedPage() {
     >
       <FeedHero />
 
-      {/* TODO OSA: "Deine Woche" preview, needs a meal plan endpoint */}
+      {/* Loads on its own, so it is shown even if the sections fail or are empty */}
+      <WeekPreview />
 
       {renderSections()}
     </Flex>
