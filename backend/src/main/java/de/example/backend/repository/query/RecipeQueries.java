@@ -79,7 +79,7 @@ public class RecipeQueries {
      * @param properties The recipes must have all of them. Empty for no restriction.
      */
     public Page<RecipeSummaryProjection> findSummaryPageViewableWithProperties(UserEntity subject,
-            Set<RecipeProperty> properties, Pageable pageable) {
+                                                                               Set<RecipeProperty> properties, Pageable pageable) {
         Predicate criteria = Expressions.allOf(
                 OwnedEntity.viewableBy(ENTITY.owner, subject),
                 hasAllProperties(properties));
@@ -126,7 +126,6 @@ public class RecipeQueries {
      */
     public List<String> findTop50DistinctTitlesStartingWithAndLowDistanceTo(String prefix, UserEntity subject) {
         return queryFactory.select(ENTITY.title)
-                .distinct()
                 .from(ENTITY)
                 .where(viewableAndTitleStartsWith(prefix, subject))
                 .groupBy(ENTITY.title)

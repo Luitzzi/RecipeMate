@@ -16,6 +16,7 @@ import {
 import { toRecipeFilterUiDTO } from "#/page/recipe_search/utils/recipeFilterMapper.ts";
 import type { RecipeSearchFormValues } from "#/page/recipe_search/utils/recipeSearchFormUtils.ts";
 import { tokens } from "#/theme/tokens.ts";
+import { useEffectOnce } from "#/common/hooks/useEffectOnce.ts";
 
 const RESULTS_PER_PAGE = 20;
 
@@ -47,6 +48,20 @@ export const RecipeSearchPage = () => {
     searchRecipes(filter, page).catch(() =>
       notify.error({ title: "Die Suche ist fehlgeschlagen" }),
     );
+
+  // If the search is accessed via a folder
+  // set the folderId in the filters and search
+  useEffectOnce(() => {
+    if (folderId === undefined) return;
+    const filter: RecipeFilterUiDTO = {
+      folderId: folderId,
+      ingredientIds: [],
+      cuisines: [],
+      properties: [],
+    };
+    setSearchedFilter(filter);
+    searchRecipesWithErrorHandling(filter, 0);
+  });
 
   const handleSearch = (values: RecipeSearchFormValues) => {
     const filter = { ...toRecipeFilterUiDTO(values), folderId };

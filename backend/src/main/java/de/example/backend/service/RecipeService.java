@@ -28,6 +28,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -47,6 +48,8 @@ import java.util.stream.Stream;
 @Service
 @RequiredArgsConstructor
 public class RecipeService {
+
+    public static Long OWN_RECIPES_FOLDER_ID = -1L;
 
     private final RecipeMapper recipeMapper;
 
@@ -71,12 +74,22 @@ public class RecipeService {
 
     public PageUiDTO<RecipeUiDTO> filter(RecipeFilterUiDTO filter, UserEntity user, Pageable pageable) {
         if (filter.getFolderId() != null) {
+            if (filter.getFolderId().equals(OWN_RECIPES_FOLDER_ID)) {
+                return getOwnRecipes(user, pageable);
+            }
+
             FolderEntity folder = folderRepository.findById(filter.getFolderId())
                     .orElseThrow(() -> new NotFoundException("Folder with ID " + filter.getFolderId()));
             accessGuard.assertCanView(folder, user);
         }
-        return PageUiDTO.from(recipeQueries.findPageViewableMatchingFilter(filter, user, pageable)
-                .map(recipeMapper::toUiDTO));
+        Page<RecipeEntity> recipeEntities = recipeQueries
+                .findPageViewableMatchingFilter(filter, user, pageable);
+        return PageUiDTO.from(recipeEntities.map(recipeMapper::toUiDTO));
+    }
+
+    private PageUiDTO<RecipeUiDTO> getOwnRecipes(UserEntity user, Pageable pageable) {
+        Page<RecipeEntity> recipeEntities = recipeRepository.findAllByOwner(user, pageable);
+        return PageUiDTO.from(recipeEntities.map(recipeMapper::toUiDTO));
     }
 
     public List<String> getRecipeTitles(String prefix, UserEntity owner) {
