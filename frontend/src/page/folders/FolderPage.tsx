@@ -34,7 +34,7 @@ export const FolderPage = () => {
   const [folders, setFolders] = useState<FolderUiDTO[]>([]);
 
   const [fetchFolders, folderPage, loading, loadError] = useMutation(
-    (page: number) => api.folderApi.getAll({ page, size: 20 }),
+    (page: number) => api.folder.getAll({ page, size: 20 }),
   );
   const hasMore = !!folderPage && folderPage.page + 1 < folderPage.totalPages;
 

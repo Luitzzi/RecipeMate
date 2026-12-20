@@ -36,7 +36,7 @@ export const useRecipeCornerActions = (
   const [modalOpen, setModalOpen] = useState(false);
 
   const addToFolder = (folder: FolderUiDTO) =>
-    api.folderApi
+    api.folder
       .addRecipe(folder.id!, recipeIdToAdd!)
       .then(() =>
         notify.success({
@@ -55,8 +55,8 @@ export const useRecipeCornerActions = (
   const deleteOrRemove = (recipe: Pick<RecipeUiDTO, "id" | "editable">) => {
     const editable = recipe.editable === true;
     const request = editable
-      ? api.recipeApi.delete(recipe.id!)
-      : api.folderApi.removeRecipe(folderId!, recipe.id!);
+      ? api.recipe.delete(recipe.id!)
+      : api.folder.removeRecipe(folderId!, recipe.id!);
     return request
       .then(() => {
         notify.success({

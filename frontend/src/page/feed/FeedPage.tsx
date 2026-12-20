@@ -13,9 +13,7 @@ export default function FeedPage() {
   const screens = Grid.useBreakpoint();
 
   // The backend defines the sections and omits empty ones
-  const [sections, loading, error] = useFetchOnce(() =>
-    api.feedApi.getSections(),
-  );
+  const [sections, loading, error] = useFetchOnce(() => api.feed.getSections());
 
   // Blocks of the page are separated like the page frame's gutter
   const blockGap = screens.md

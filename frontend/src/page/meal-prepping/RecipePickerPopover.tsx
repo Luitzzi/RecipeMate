@@ -43,13 +43,13 @@ export const RecipePickerPopover = ({
 
   // Every day has its own picker, so nothing is loaded before it is opened
   const [wasOpened, setWasOpened] = useState(false);
-  const { recipeApi } = useApi();
+  const api = useApi();
   const titlePrefix = search.trim();
   const debouncedTitlePrefix = useDebouncedValue(titlePrefix, 300);
   const [suggestions, loading, error] = useFetch(
     async () =>
       wasOpened
-        ? recipeApi.getRecipeSuggestions({ titlePrefix: debouncedTitlePrefix })
+        ? api.recipe.getRecipeSuggestions({ titlePrefix: debouncedTitlePrefix })
         : undefined,
     [wasOpened, debouncedTitlePrefix],
   );

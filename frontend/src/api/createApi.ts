@@ -12,14 +12,14 @@ import {
 } from "#/generated/interface-api.ts";
 
 export const createApi = (httpClient: HttpClient) => ({
-  chatApi: new ChatUiControllerClient(httpClient),
-  folderApi: new FolderUiControllerClient(httpClient),
-  imageApi: new ImageUiControllerClient(httpClient),
-  ingredientApi: new IngredientUiControllerClient(httpClient),
-  recipeApi: new RecipeUiControllerClient(httpClient),
-  userApi: new UserUiControllerClient(httpClient),
-  mealPrepApi: new MealPrepUiControllerClient(httpClient),
-  feedApi: new FeedUiControllerClient(httpClient),
+  chat: new ChatUiControllerClient(httpClient),
+  folder: new FolderUiControllerClient(httpClient),
+  image: new ImageUiControllerClient(httpClient),
+  ingredient: new IngredientUiControllerClient(httpClient),
+  recipe: new RecipeUiControllerClient(httpClient),
+  user: new UserUiControllerClient(httpClient),
+  mealPrep: new MealPrepUiControllerClient(httpClient),
+  feed: new FeedUiControllerClient(httpClient),
   recipeRating: new RecipeRatingUiControllerClient(httpClient),
 });
 

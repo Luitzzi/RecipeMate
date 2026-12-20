@@ -55,7 +55,7 @@ export const RecipeCreationForm = ({
   initialValues,
 }: RecipeCreationFormProps) => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
-  const { ingredientApi, recipeApi } = useApi();
+  const api = useApi();
   const notify = useNotification();
   const navigate = useNavigate();
   const { requiredDiet, chooseDiet } = useDietSelection(form);
@@ -71,8 +71,8 @@ export const RecipeCreationForm = ({
     const resultingRecipe = toRecipeUiDTO(formValues);
     if (id !== undefined) {
       const save = copyOnSave
-        ? recipeApi.copyAndModify(id, resultingRecipe, { folderId: folderId! })
-        : recipeApi.update(id, resultingRecipe);
+        ? api.recipe.copyAndModify(id, resultingRecipe, { folderId: folderId! })
+        : api.recipe.update(id, resultingRecipe);
       save
         .then((updatedRecipe) => {
           notify.success({
@@ -86,7 +86,7 @@ export const RecipeCreationForm = ({
           notify.error({ title: "Rezept-Modifizierung fehlgeschlagen" }),
         );
     } else {
-      recipeApi
+      api.recipe
         .create(resultingRecipe)
         .then((createdRecipe) => {
           notify.success({ title: "Rezept wurde erfolgreich erstellt" });
@@ -172,7 +172,7 @@ export const RecipeCreationForm = ({
       </Flex>
 
       <SectionHeader title={"Ingredients"} />
-      <IngredientSelectionList form={form} ingredientClient={ingredientApi} />
+      <IngredientSelectionList form={form} ingredientClient={api.ingredient} />
 
       <SectionHeader title={"Preferences"} />
       <Flex vertical gap={tokens.gap.small}>

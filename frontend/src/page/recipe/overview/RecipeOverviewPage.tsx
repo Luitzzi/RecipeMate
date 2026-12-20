@@ -22,7 +22,7 @@ export const RecipeOverviewPage = () => {
   const api = useApi();
 
   const [recipe, loading, error] = useFetch(
-    () => api.recipeApi.get(Number(id)),
+    () => api.recipe.get(Number(id)),
     [id],
   );
   const ratings = useRecipeRatings(Number(id), recipe?.averageRating);

@@ -32,7 +32,7 @@ type SearchedFolder = { id: number; name?: string };
 
 export const RecipeSearchPage = () => {
   const { t } = useTranslation("recipeSearch");
-  const { recipeApi } = useApi();
+  const api = useApi();
   const notify = useNotification();
   const [form] = Form.useForm<RecipeSearchFormValues>();
 
@@ -57,7 +57,7 @@ export const RecipeSearchPage = () => {
 
   const [searchRecipes, resultPage, searching, searchError] = useMutation(
     (filter: RecipeFilterUiDTO, page: number) =>
-      recipeApi.filter(filter, { page, size: RESULTS_PER_PAGE }),
+      api.recipe.filter(filter, { page, size: RESULTS_PER_PAGE }),
   );
 
   const searchRecipesWithErrorHandling = (

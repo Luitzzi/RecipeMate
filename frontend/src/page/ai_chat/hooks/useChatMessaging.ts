@@ -46,7 +46,7 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
   };
 
   const startChat = async () => {
-    const id = await api.chatApi.createChat();
+    const id = await api.chat.createChat();
     setChatId(id);
     return id;
   };
@@ -60,7 +60,7 @@ export const useChatMessaging = (currentView: CurrentViewUiDTO | undefined) => {
         images: images.map(({ image }) => image),
         currentView: currentView!,
       } satisfies IncomingChatMessageUiDTO;
-      return api.chatApi.answerMessage(id, request);
+      return api.chat.answerMessage(id, request);
     },
   );
 

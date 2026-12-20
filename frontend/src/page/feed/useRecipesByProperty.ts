@@ -28,7 +28,7 @@ export const useRecipesByProperty = (property: RecipeProperty) => {
     setLoading(true);
     setError(undefined);
     try {
-      const page = await api.recipeApi.filter(
+      const page = await api.recipe.filter(
         { properties: [property], ingredientIds: [], cuisines: [] },
         { page: nextPage, size: PAGE_SIZE },
       );

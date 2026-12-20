@@ -22,7 +22,7 @@ export const useImageUrls = () => {
     const last = requestedAt.current.get(imageKey);
     if (!last || Date.now() - last > CACHE_VALIDITY_MS) {
       requestedAt.current.set(imageKey, Date.now());
-      api.imageApi
+      api.image
         .getDownloadUrl({ key: imageKey })
         .then(({ url }) => setUrls((prev) => ({ ...prev, [imageKey]: url })))
         .catch(() => undefined);

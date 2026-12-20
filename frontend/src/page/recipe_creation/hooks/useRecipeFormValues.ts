@@ -18,16 +18,16 @@ export type RecipeFormData = {
  * Undefined until loaded.
  */
 export const useRecipeFormValues = (recipeId: number | undefined) => {
-  const { recipeApi, imageApi } = useApi();
+  const api = useApi();
 
   return useFetch(async (): Promise<RecipeFormData> => {
     if (recipeId === undefined)
       return { initialValues: getEmptyRecipeForm(), copyOnSave: false };
 
-    const recipe = await recipeApi.get(recipeId);
+    const recipe = await api.recipe.get(recipeId);
     const imageUrls =
       recipe.imageKeys.length > 0
-        ? await imageApi.getSortedDownloadUrls(recipe.imageKeys)
+        ? await api.image.getSortedDownloadUrls(recipe.imageKeys)
         : [];
     return {
       initialValues: toRecipeCreationFormValues(recipe, imageUrls),

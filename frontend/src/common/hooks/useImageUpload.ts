@@ -16,7 +16,7 @@ export const useImageUpload = () => {
   const notify = useNotification();
 
   const [uploadImage] = useMutation(async (file: File) => {
-    const { key, url } = await api.imageApi.getUploadUrl({
+    const { key, url } = await api.image.getUploadUrl({
       contentType: file.type,
     });
     await putFile(url, file);
