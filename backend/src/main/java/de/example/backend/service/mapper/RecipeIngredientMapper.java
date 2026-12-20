@@ -9,7 +9,7 @@ import org.mapstruct.Context;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
-@Mapper(uses = { IngredientMapper.class })
+@Mapper(uses = {IngredientMapper.class})
 public abstract class RecipeIngredientMapper {
 
     public abstract RecipeIngredientUiDTO toUiDTO(RecipeIngredientEntity recipeIngredient, @Context Language language);

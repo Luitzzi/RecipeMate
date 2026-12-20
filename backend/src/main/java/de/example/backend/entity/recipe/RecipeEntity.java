@@ -37,7 +37,7 @@ public class RecipeEntity implements OwnedEntity {
     private Long id;
 
     @Setter(AccessLevel.NONE)
-    @OneToMany(cascade = { CascadeType.PERSIST, CascadeType.MERGE })
+    @OneToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     @JoinTable(name = "recipe_images", joinColumns = @JoinColumn(name = "recipe_id"), inverseJoinColumns = @JoinColumn(name = "image_id", unique = true))
     @OrderColumn(name = "position")
     @NotNull
@@ -164,11 +164,16 @@ public class RecipeEntity implements OwnedEntity {
         return Collections.unmodifiableList(ingredients);
     }
 
-    public void addIngredient(IngredientEntity ingredient, BigDecimal amount, Unit unit, int position) {
+    public void addIngredient(
+            IngredientEntity ingredient,
+            BigDecimal amount, Unit unit, int position
+    ) {
         if (containsIngredient(ingredient))
             throw new IllegalArgumentException("Ingredient " + ingredient.getId() + " is already part of the recipe");
 
-        ingredients.add(position, new RecipeIngredientEntity(this, ingredient, amount, unit));
+        ingredients.add(
+                position,
+                new RecipeIngredientEntity(this, ingredient, amount, unit));
         reindex(ingredients, RecipeIngredientEntity::setPosition);
     }
 
