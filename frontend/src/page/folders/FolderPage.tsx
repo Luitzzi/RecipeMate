@@ -61,9 +61,10 @@ export const FolderPage = () => {
     reloadFolders();
   });
 
-  const navigateToSearchForFolder = (folderId: number) => {
+  // The name is passed on, so the search can show which folder it searches
+  const navigateToSearchForFolder = (folderId: number, folderName: string) => {
     navigate(`/recipe-search`, {
-      state: { path: "folder", filter: { folderId: folderId } },
+      state: { path: "folder", filter: { folderId, folderName } },
     });
   };
 
@@ -112,7 +113,12 @@ export const FolderPage = () => {
         <MediaCard
           title={t("allRecipes.title")}
           meta={[{ text: t("allRecipes.meta"), icon: <FolderOutlined /> }]}
-          onClick={() => navigateToSearchForFolder(OWN_RECIPES_FOLDER_ID)}
+          onClick={() =>
+            navigateToSearchForFolder(
+              OWN_RECIPES_FOLDER_ID,
+              t("allRecipes.title"),
+            )
+          }
         />
         {folders.map((folder) => (
           <FolderCard
@@ -120,7 +126,8 @@ export const FolderPage = () => {
             folder={folder}
             imageUrl={getImageUrl(folder.imageKey)}
             onOpen={(folder) => {
-              if (folder.id !== undefined) navigateToSearchForFolder(folder.id);
+              if (folder.id !== undefined)
+                navigateToSearchForFolder(folder.id, folder.name);
             }}
             onEdit={folderActions.openEdit}
             onDelete={folderActions.confirmDelete}

@@ -35,17 +35,19 @@ import {
 import { tokens } from "#/theme/tokens.ts";
 
 export type RecipeSearchBoxProps = {
+  /** Owned by the page, so it can reset single filters */
+  form: FormInstance<RecipeSearchFormValues>;
   onSearch: (values: RecipeSearchFormValues) => void;
   searching: boolean;
 };
 
 export const RecipeSearchBox = ({
+  form,
   onSearch,
   searching,
 }: RecipeSearchBoxProps) => {
   const { ingredientApi, recipeApi } = useApi();
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
-  const [form] = Form.useForm<RecipeSearchFormValues>();
   const filterByFolder: boolean | undefined = Form.useWatch(
     RECIPE_SEARCH_FORM_VALUES_FIELDS.filterByFolder,
     form,
