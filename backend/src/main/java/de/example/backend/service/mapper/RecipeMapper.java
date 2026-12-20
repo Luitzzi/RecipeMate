@@ -111,7 +111,7 @@ public abstract class RecipeMapper {
         return recipeEntity;
     }
 
-    private <T extends RecipeIngredientDTO> void addIngredients(
+    private <T extends RecipeIngredientValuesDTO> void addIngredients(
             RecipeEntity recipeEntity,
             List<T> recipeIngredientDTOs,
             Function<T, IngredientEntity> resolveIngredient) {
