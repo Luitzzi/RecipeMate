@@ -25,7 +25,6 @@
   "toShoppingList": "Auf die Liste",
   "preview": {
     "title": "Deine Woche",
-    "description": "Geplante Gerichte für die nächsten Tage",
     "openPlanner": "Zum Meal Prep",
     "today": "Heute · {{day}}",
     "nothingPlanned": "Noch nichts geplant",
