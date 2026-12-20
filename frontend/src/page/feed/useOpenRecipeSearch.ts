@@ -5,7 +5,8 @@ import type { RecipeFilterUiDTO } from "#/generated/interface-api.ts";
 /**
  * Opens the recipe search with a prefilled filter, passed as navigation state
  * (same shape as the FolderPage uses).
- * The search page does not apply the passed state yet, see recipe_search/search-state-idea.md.
+ * The search page applies the title and starts the search. The other fields are not applied yet,
+ * see recipe_search/search-state-idea.md.
  */
 export const useOpenRecipeSearch = () => {
   const navigate = useNavigate();

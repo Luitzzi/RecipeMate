@@ -21,7 +21,10 @@ import {
   getActiveFilters,
 } from "#/page/recipe_search/utils/activeFilters.ts";
 import { toRecipeFilterUiDTO } from "#/page/recipe_search/utils/recipeFilterMapper.ts";
-import type { RecipeSearchFormValues } from "#/page/recipe_search/utils/recipeSearchFormUtils.ts";
+import {
+  RECIPE_SEARCH_FORM_VALUES_FIELDS,
+  type RecipeSearchFormValues,
+} from "#/page/recipe_search/utils/recipeSearchFormUtils.ts";
 import { tokens } from "#/theme/tokens.ts";
 
 const RESULTS_PER_PAGE = 20;
@@ -39,7 +42,7 @@ export const RecipeSearchPage = () => {
   // Navigation state: FeedPage and FolderPage set the path, FolderPage also the folder
   const navigationState = useLocation().state as {
     path?: RecipeSearchPath;
-    filter?: { folderId?: number; folderName?: string };
+    filter?: { folderId?: number; folderName?: string; title?: string };
   } | null;
 
   // The folder the search is limited to. Removing its tag removes the limit.
@@ -97,7 +100,14 @@ export const RecipeSearchPage = () => {
 
   // If the search is accessed via a folder, search its recipes right away
   useEffectOnce(() => {
-    if (folder) runSearch(undefined, folder.id);
+    const title = navigationState?.filter?.title;
+    if (title) {
+      // E.g. the feed search: the title is set in the form and the search starts with the form's values
+      form.setFieldValue(RECIPE_SEARCH_FORM_VALUES_FIELDS.title, title);
+      runSearch(form.getFieldsValue(true), folder?.id);
+    } else if (folder) {
+      runSearch(undefined, folder.id);
+    }
   });
 
   const handleSearch = (values: RecipeSearchFormValues) =>
