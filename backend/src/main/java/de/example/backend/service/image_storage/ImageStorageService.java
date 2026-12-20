@@ -36,6 +36,8 @@ import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -103,6 +105,45 @@ public class ImageStorageService {
                         .key(key)
                         .contentType(contentType),
                 RequestBody.fromBytes(data));
+        return key;
+    }
+
+    /**
+     * Copies images the user can view, e.g. the images of a public recipe.
+     * Each copy is a new reserved image of the user, so it is attached like an upload.
+     * Copies that are never attached are removed by the garbage collector.
+     *
+     * @return Key of the copy by key of the original, in the order of the keys
+     * @throws NotFoundException                                      If an image does not exist
+     * @throws de.example.backend.service.exception.NoAccessException If the user cannot view an image
+     */
+    public Map<String, String> copyImages(Collection<String> keys, UserEntity user) {
+        Set<String> distinctKeys = new LinkedHashSet<>(keys);
+        if (distinctKeys.isEmpty())
+            return Map.of();
+
+        Set<ImageEntity> images = imageRepository.findAllByKeyIn(distinctKeys);
+        if (images.size() != distinctKeys.size())
+            throw new NotFoundException("Images " + distinctKeys);
+        images.forEach(image -> accessGuard.assertCanView(image, user));
+
+        Map<String, String> copiedKeys = new LinkedHashMap<>();
+        distinctKeys.forEach(key -> {
+            String copiedImageKey = copyImage(key, user);
+            copiedKeys.put(key, copiedImageKey);
+        });
+        return copiedKeys;
+    }
+
+    private String copyImage(String sourceKey, UserEntity user) {
+        String key = createKey(user);
+        // Reserve first: if the copy fails, the garbage collection removes the row
+        persistReservedImage(key, user);
+        s3Client.copyObject(request -> request
+                .sourceBucket(bucketName)
+                .sourceKey(sourceKey)
+                .destinationBucket(bucketName)
+                .destinationKey(key));
         return key;
     }
 

@@ -110,7 +110,10 @@ public class RecipeService {
         return recipeRepository.findById(id)
                 .map(recipe -> {
                     accessGuard.assertCanView(recipe, subject);
-                    return recipeMapper.toUiDTO(recipe);
+                    RecipeUiDTO recipeUiDTO = recipeMapper.toUiDTO(recipe);
+                    // Only reported to the UI, which decides between update and copy
+                    recipeUiDTO.setEditable(recipe.isEditableBy(subject));
+                    return recipeUiDTO;
                 });
     }
 
@@ -132,7 +135,11 @@ public class RecipeService {
 
     @Transactional
     public RecipeUiDTO create(RecipeUiDTO recipeUiDTO, UserEntity owner) {
-        RecipeEntity recipeEntity = recipeMapper.toEntity(recipeUiDTO, owner, null);
+        return createRecipe(recipeUiDTO, owner, null);
+    }
+
+    private RecipeUiDTO createRecipe(RecipeUiDTO recipeUiDTO, UserEntity owner, @Nullable String sourceUrl) {
+        RecipeEntity recipeEntity = recipeMapper.toEntity(recipeUiDTO, owner, sourceUrl);
         assertCanViewIngredients(recipeEntity, owner);
         List<IngredientEntity> customIngredients = filterCreatedCustomIngredients(recipeEntity.getIngredients());
         ingredientService.createAll(customIngredients);
@@ -203,6 +210,34 @@ public class RecipeService {
         return ingredients
                 .filter(ingredient -> ingredient.getId() == null)
                 .toList();
+    }
+
+    /**
+     * Creates a new recipe of the user from the changes of the DTO, based on a recipe the user can view,
+     * e.g. a public one. The original stays unchanged.
+     * The images of the original that are still part of the DTO are copied, so both recipes own their images.
+     * Other image keys must be reserved images of the user, like in {@link #create}.
+     */
+    @Transactional
+    public RecipeUiDTO copyAndModify(Long recipeId, RecipeUiDTO recipeUiDTO, UserEntity user) {
+        RecipeEntity original = recipeRepository.findById(recipeId)
+                .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
+        accessGuard.assertCanView(original, user);
+
+        Set<String> originalImageKeys = original.getImages().stream()
+                .map(ImageEntity::getKey)
+                .collect(Collectors.toSet());
+        List<String> imageKeysToCopy = recipeUiDTO.getImageKeys().stream()
+                .filter(originalImageKeys::contains)
+                .toList();
+        Map<String, String> copiedImageKeys = imageStorageService.copyImages(imageKeysToCopy, user);
+        List<String> updatedImageKeys = recipeUiDTO.getImageKeys().stream()
+                .map(key -> copiedImageKeys.getOrDefault(key, key))
+                .toList();
+        recipeUiDTO.setImageKeys(updatedImageKeys);
+
+        recipeUiDTO.setId(null);
+        return createRecipe(recipeUiDTO, user, original.getSourceUrl());
     }
 
     @Transactional

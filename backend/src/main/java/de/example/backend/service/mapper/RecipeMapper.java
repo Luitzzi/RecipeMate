@@ -40,6 +40,7 @@ public abstract class RecipeMapper {
     }
 
     @Mapping(target = "imageKeys", source = "images")
+    @Mapping(target = "editable", ignore = true)
     protected abstract RecipeUiDTO toUiDTO(RecipeEntity entity, @Context Language language);
 
     // Image keys are only for new images, existing ones can not be reused

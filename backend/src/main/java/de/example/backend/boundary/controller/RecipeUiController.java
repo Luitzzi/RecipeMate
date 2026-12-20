@@ -83,6 +83,21 @@ public class RecipeUiController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @PostMapping("/{id}/copy")
+    @Operation(summary = "Create a copy of a recipe with the changes of the DTO. The copy belongs to the current user")
+    public ResponseEntity<RecipeUiDTO> copyAndModify(
+            @PathVariable Long id,
+            @RequestBody @Valid RecipeUiDTO recipeUiDTO) {
+        UserEntity user = userService.getCurrentUser();
+        RecipeUiDTO copy = recipeService.copyAndModify(id, recipeUiDTO, user);
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentContextPath()
+                .path("/api/recipies/{id}")
+                .buildAndExpand(copy.getId())
+                .toUri();
+        return ResponseEntity.created(location).body(copy);
+    }
+
     @PutMapping("/{id}")
     @Operation(summary = "Update a recipe")
     public RecipeUiDTO update(

@@ -19,6 +19,13 @@ public class RecipeUiDTO extends RecipeDTO {
     @Nullable
     private Long id;
 
+    /**
+     * Whether the current user can modify the recipe, otherwise only copy it.
+     * Only set if a single recipe is loaded, ignored in requests.
+     */
+    @Nullable
+    private Boolean editable;
+
     // Note: The order of the list defines the position
     @NotNull
     private List<@Valid @NotNull RecipeIngredientUiDTO> ingredients = new ArrayList<>();

@@ -41,11 +41,14 @@ import { tokens } from "#/theme/tokens.ts";
 export type RecipeCreationFormProps = {
   /** Id of the recipe to edit, undefined to create a new one */
   id: number | undefined;
+  /** Saving creates a copy of the recipe for the user instead of updating it */
+  copyOnSave?: boolean;
   initialValues: RecipeCreationFormValues;
 };
 
 export const RecipeCreationForm = ({
   id,
+  copyOnSave = false,
   initialValues,
 }: RecipeCreationFormProps) => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
@@ -64,10 +67,16 @@ export const RecipeCreationForm = ({
     const formValues = form.getFieldsValue(true);
     const resultingRecipe = toRecipeUiDTO(formValues);
     if (id !== undefined) {
-      recipeApi
-        .update(id, resultingRecipe)
+      const save = copyOnSave
+        ? recipeApi.copyAndModify(id, resultingRecipe)
+        : recipeApi.update(id, resultingRecipe);
+      save
         .then((updatedRecipe) => {
-          notify.success({ title: "Rezept wurde erfolgreich modifiziert" });
+          notify.success({
+            title: copyOnSave
+              ? "Eine eigene Kopie des Rezepts wurde erstellt"
+              : "Rezept wurde erfolgreich modifiziert",
+          });
           navigate("/recipe/" + updatedRecipe.id);
         })
         .catch(() =>
