@@ -43,12 +43,15 @@ export type RecipeCreationFormProps = {
   id: number | undefined;
   /** Saving creates a copy of the recipe for the user instead of updating it */
   copyOnSave?: boolean;
+  /** The folder in which the copy replaces the recipe. Required if `copyOnSave` is set. */
+  folderId?: number;
   initialValues: RecipeCreationFormValues;
 };
 
 export const RecipeCreationForm = ({
   id,
   copyOnSave = false,
+  folderId,
   initialValues,
 }: RecipeCreationFormProps) => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
@@ -68,7 +71,7 @@ export const RecipeCreationForm = ({
     const resultingRecipe = toRecipeUiDTO(formValues);
     if (id !== undefined) {
       const save = copyOnSave
-        ? recipeApi.copyAndModify(id, resultingRecipe)
+        ? recipeApi.copyAndModify(id, resultingRecipe, { folderId: folderId! })
         : recipeApi.update(id, resultingRecipe);
       save
         .then((updatedRecipe) => {

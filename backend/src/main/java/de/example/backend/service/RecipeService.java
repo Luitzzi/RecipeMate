@@ -29,6 +29,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.SetUtils;
 import org.springframework.data.domain.Page;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 
@@ -65,6 +66,10 @@ public class RecipeService {
     private final RecipeStepMapper recipeStepMapper;
     private final IngredientMapper ingredientMapper;
     private final ImageStorageService imageStorageService;
+    private final FolderService folderService;
+
+    @Value("${app.frontend-url}")
+    private String frontendUrl;
 
     public List<RecipeUiDTO> getAll(UserEntity subject) {
         return recipeQueries.findAllViewableBy(subject).stream()
@@ -214,15 +219,20 @@ public class RecipeService {
 
     /**
      * Creates a new recipe of the user from the changes of the DTO, based on a recipe the user can view,
-     * e.g. a public one. The original stays unchanged.
+     * e.g. a public one. The original stays unchanged, but the copy replaces it in the given folder.
+     * The source url of the copy links to the original.
      * The images of the original that are still part of the DTO are copied, so both recipes own their images.
      * Other image keys must be reserved images of the user, like in {@link #create}.
      */
     @Transactional
-    public RecipeUiDTO copyAndModify(Long recipeId, RecipeUiDTO recipeUiDTO, UserEntity user) {
+    public RecipeUiDTO copyAndModify(Long recipeId, RecipeUiDTO recipeUiDTO, Long folderId, UserEntity user) {
         RecipeEntity original = recipeRepository.findById(recipeId)
                 .orElseThrow(() -> new NotFoundException("Recipe with ID " + recipeId));
         accessGuard.assertCanView(original, user);
+        // Checked before the images are copied, so a wrong folder does not leave copies behind
+        FolderEntity folder = folderRepository.findById(folderId)
+                .orElseThrow(() -> new NotFoundException("Folder with ID " + folderId));
+        accessGuard.assertCanModify(folder, user);
 
         Set<String> originalImageKeys = original.getImages().stream()
                 .map(ImageEntity::getKey)
@@ -237,7 +247,10 @@ public class RecipeService {
         recipeUiDTO.setImageKeys(updatedImageKeys);
 
         recipeUiDTO.setId(null);
-        return createRecipe(recipeUiDTO, user, original.getSourceUrl());
+        RecipeUiDTO copy = createRecipe(recipeUiDTO, user, frontendUrl + "/recipe/" + recipeId);
+        folderService.removeRecipe(folderId, recipeId, user);
+        folderService.addRecipe(folderId, copy.getId(), user);
+        return copy;
     }
 
     @Transactional

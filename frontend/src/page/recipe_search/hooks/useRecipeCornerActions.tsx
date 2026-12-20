@@ -21,7 +21,11 @@ export type RecipeSearchPath = "feed" | "folder";
  * The corner action of a recipe card depends on where the search was opened:
  * from the feed a recipe can be added to a folder, from a folder it can be edited and deleted.
  */
-export const useRecipeCornerActions = (path: RecipeSearchPath) => {
+export const useRecipeCornerActions = (
+  path: RecipeSearchPath,
+  /** The folder the recipes are shown in. Editing a recipe of someone else replaces it there. */
+  folderId?: number,
+) => {
   const { t } = useTranslation(["common", "folders"]);
   const api = useApi();
   const navigate = useNavigate();
@@ -67,7 +71,8 @@ export const useRecipeCornerActions = (path: RecipeSearchPath) => {
               key: "edit",
               icon: <EditOutlined />,
               label: t("buttons.edit"),
-              onClick: () => navigate("/edit/" + recipe.id),
+              onClick: () =>
+                navigate("/edit/" + recipe.id, { state: { folderId } }),
             },
             {
               key: "delete",

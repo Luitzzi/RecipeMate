@@ -41,7 +41,6 @@ export const RecipeSearchPage = () => {
     path?: RecipeSearchPath;
     filter?: { folderId?: number; folderName?: string };
   } | null;
-  const recipeActions = useRecipeCornerActions(navigationState?.path ?? "feed");
 
   // The folder the search is limited to. Removing its tag removes the limit.
   const [folder, setFolder] = useState<SearchedFolder | undefined>(() => {
@@ -50,6 +49,10 @@ export const RecipeSearchPage = () => {
       ? undefined
       : { id: folderId, name: navigationState?.filter?.folderName };
   });
+  const recipeActions = useRecipeCornerActions(
+    navigationState?.path ?? "feed",
+    folder?.id,
+  );
   // Changing the page must keep the searched filter, even if the form was edited since
   const [searchedFilter, setSearchedFilter] = useState<RecipeFilterUiDTO>();
   // The form values of the last search, shown as removable tags
