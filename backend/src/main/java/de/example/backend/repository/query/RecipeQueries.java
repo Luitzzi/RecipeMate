@@ -1,6 +1,8 @@
 package de.example.backend.repository.query;
 
+import com.querydsl.core.types.OrderSpecifier;
 import com.querydsl.core.types.Predicate;
+import com.querydsl.core.types.Projections;
 import com.querydsl.core.types.dsl.BooleanExpression;
 import com.querydsl.core.types.dsl.Expressions;
 import com.querydsl.jpa.JPAExpressions;
@@ -9,6 +11,7 @@ import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.folder.QFolderEntity;
+import de.example.backend.entity.image.QImageEntity;
 import de.example.backend.entity.recipe.Cuisine;
 import de.example.backend.entity.recipe.Diet;
 import de.example.backend.entity.recipe.RecipeEntity;
@@ -25,6 +28,7 @@ import org.springframework.util.StringUtils;
 import de.example.backend.entity.recipe.QRecipeEntity;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.Set;
 
 @Component
@@ -34,6 +38,22 @@ public class RecipeQueries {
     private final JPAQueryFactory queryFactory;
 
     private final QRecipeEntity ENTITY = QRecipeEntity.recipeEntity;
+
+    public Optional<RecipeEntity> findRandomPublic() {
+        return Optional.ofNullable(queryFactory.selectFrom(ENTITY)
+                .where(ENTITY.owner.isNull())
+                .orderBy(Expressions.numberTemplate(Double.class, "random()").asc())
+                .fetchFirst());
+    }
+
+    /**
+     * Own and public recipes of the subject.
+     */
+    public List<RecipeEntity> findAllViewableBy(UserEntity subject) {
+        return queryFactory.selectFrom(ENTITY)
+                .where(OwnedEntity.viewableBy(ENTITY.owner, subject))
+                .fetch();
+    }
 
     /**
      * Ordered from newest to oldest. The sort of the pageable is not applied.
@@ -50,6 +70,42 @@ public class RecipeQueries {
                 .fetch();
 
         return PageableExecutionUtils.getPage(recipes, pageable, () -> getTotalCount(viewableAndFilterCriteria));
+    }
+
+    /**
+     * Loads compact recipes the subject can view (own and public) without ingredients and steps,
+     * ordered from newest to oldest. The sort of the pageable is not applied.
+     *
+     * @param properties The recipes must have all of them. Empty for no restriction.
+     */
+    public Page<RecipeSummaryProjection> findSummaryPageViewableWithProperties(UserEntity subject,
+                                                                               Set<RecipeProperty> properties, Pageable pageable) {
+        Predicate criteria = Expressions.allOf(
+                OwnedEntity.viewableBy(ENTITY.owner, subject),
+                hasAllProperties(properties));
+        QImageEntity coverImage = new QImageEntity("coverImage");
+
+        List<RecipeSummaryProjection> recipes = queryFactory
+                .select(Projections.constructor(RecipeSummaryProjection.class,
+                        ENTITY.id,
+                        ENTITY.title,
+                        ENTITY.cookTimeInMinutes,
+                        ENTITY.difficulty,
+                        ENTITY.diet,
+                        coverImage.key,
+                        ENTITY.averageRating))
+                .from(ENTITY)
+                // The cover image is the image at position 0 of the ordered image list.
+                // Joining only that position keeps one row per recipe.
+                .leftJoin(ENTITY.images, coverImage)
+                .on(Expressions.numberTemplate(Integer.class, "index({0})", coverImage).eq(0))
+                .where(criteria)
+                .orderBy(ENTITY.createdAt.desc(), ENTITY.id.desc())
+                .offset(pageable.getOffset())
+                .limit(pageable.getPageSize())
+                .fetch();
+
+        return PageableExecutionUtils.getPage(recipes, pageable, () -> getTotalCount(criteria));
     }
 
     public Long getTotalCount(Predicate viewableAndFilterCriteria) {
@@ -72,19 +128,40 @@ public class RecipeQueries {
     public List<String> findTop50DistinctTitlesStartingWithAndLowDistanceTo(String prefix, UserEntity subject) {
         return queryFactory.select(ENTITY.title)
                 .from(ENTITY)
-                .where(ENTITY.title.startsWithIgnoreCase(prefix),
-                        OwnedEntity.viewableBy(ENTITY.owner, subject))
+                .where(viewableAndTitleStartsWith(prefix, subject))
                 .groupBy(ENTITY.title)
-                .orderBy(ENTITY.title.length().asc(),
-                        ENTITY.title.asc())
+                .orderBy(lowDistanceToPrefix())
                 .limit(50)
                 .fetch();
+    }
+
+    /**
+     * Same search as {@link #findTop50DistinctTitlesStartingWithAndLowDistanceTo}, but returns the recipes.
+     * Recipes with the same title are all part of the result.
+     */
+    public List<RecipeEntity> findTop50StartingWithAndLowDistanceTo(String prefix, UserEntity subject) {
+        return queryFactory.selectFrom(ENTITY)
+                .where(viewableAndTitleStartsWith(prefix, subject))
+                .orderBy(lowDistanceToPrefix())
+                .limit(50)
+                .fetch();
+    }
+
+    private Predicate viewableAndTitleStartsWith(String prefix, UserEntity subject) {
+        return Expressions.allOf(
+                ENTITY.title.startsWithIgnoreCase(prefix),
+                OwnedEntity.viewableBy(ENTITY.owner, subject));
+    }
+
+    // All matches start with the prefix, so a shorter title is closer to it
+    private OrderSpecifier<?>[] lowDistanceToPrefix() {
+        return new OrderSpecifier<?>[]{ENTITY.title.length().asc(), ENTITY.title.asc()};
     }
 
     private Predicate canBeViewedByAndMatchesFilter(RecipeFilterUiDTO filter, UserEntity subject) {
         return Expressions.allOf(
                 OwnedEntity.viewableBy(ENTITY.owner, subject),
-                titleEqualsExactly(filter.getTitle()),
+                titleContains(filter.getTitle()),
                 languageEquals(filter.getLanguage()),
                 dietMatchesSearchedDiet(filter.getDiet()),
                 cookTimeIsAtMost(filter.getMaxCookTimeInMinutes()),
@@ -96,8 +173,8 @@ public class RecipeQueries {
     }
 
     @Nullable
-    private BooleanExpression titleEqualsExactly(@Nullable String title) {
-        return StringUtils.hasText(title) ? ENTITY.title.eq(title) : null;
+    private BooleanExpression titleContains(@Nullable String title) {
+        return StringUtils.hasText(title) ? ENTITY.title.containsIgnoreCase(title.strip()) : null;
     }
 
     @Nullable

@@ -3,6 +3,7 @@ package de.example.backend.service.mapper;
 import de.example.backend.boundary.dto.admin.AdminRecipeUiDTO;
 import de.example.backend.boundary.dto.recipe.*;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
+import de.example.backend.boundary.dto.recipe.ai.RecipeSummaryAiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.image.ImageEntity;
@@ -41,6 +42,7 @@ public abstract class RecipeMapper {
     }
 
     @Mapping(target = "imageKeys", source = "images")
+    @Mapping(target = "editable", ignore = true)
     protected abstract RecipeUiDTO toUiDTO(RecipeEntity entity, @Context Language language);
 
     public abstract AdminRecipeUiDTO toAdminUiDTO(RecipeEntity entity);
@@ -49,6 +51,8 @@ public abstract class RecipeMapper {
     @Mapping(target = "imageKeys", ignore = true)
     protected abstract RecipeAiDTO toAiDTO(RecipeEntity entity, @Context Language language);
 
+    public abstract RecipeSummaryAiDTO toSummaryAiDTO(RecipeEntity entity);
+
     /**
      * Maps a RecipeUiDTO to a RecipeEntity
      * Important aspects:
@@ -56,12 +60,21 @@ public abstract class RecipeMapper {
      * - SourceUrl should only be managed by the backend.
      */
     public RecipeEntity toEntity(RecipeUiDTO dto, @Nullable UserEntity owner, @Nullable String existingSourceUrl) {
+        return toEntity(dto, owner, existingSourceUrl, owner);
+    }
+
+    /**
+     * @param imageUploader User that uploaded the images of the DTO. Differs from the owner for public recipes
+     *                      (owner = null), whose images are uploaded by a user.
+     */
+    public RecipeEntity toEntity(RecipeUiDTO dto, @Nullable UserEntity owner, @Nullable String existingSourceUrl,
+                                 @Nullable UserEntity imageUploader) {
         RecipeEntity recipeEntity = toCommonEntity(dto, owner);
         recipeEntity.setId(dto.getId());
         addIngredients(recipeEntity, dto.getIngredients(),
                 ingredient -> ingredientMapper.toEntity(ingredient.getIngredient(), owner));
         recipeEntity.setSourceUrl(existingSourceUrl);
-        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), owner);
+        List<ImageEntity> images = imageStorageService.loadReservedImages(dto.getImageKeys(), imageUploader);
         recipeEntity.setImages(images);
         return recipeEntity;
     }
@@ -90,7 +103,8 @@ public abstract class RecipeMapper {
      */
     private RecipeEntity toCommonEntity(RecipeDTO dto, @Nullable UserEntity owner) {
         RecipeEntity recipeEntity = new RecipeEntity();
-        addSteps(recipeEntity, dto.getSteps());
+        List<RecipeStepEntity> steps = recipeStepMapper.toEntities(dto.getSteps());
+        recipeEntity.addSteps(steps);
         recipeEntity.addCuisines(dto.getCuisines());
         recipeEntity.addProperties(dto.getProperties());
 
@@ -105,7 +119,7 @@ public abstract class RecipeMapper {
         return recipeEntity;
     }
 
-    private <T extends RecipeIngredientDTO> void addIngredients(
+    private <T extends RecipeIngredientValuesDTO> void addIngredients(
             RecipeEntity recipeEntity,
             List<T> recipeIngredientDTOs,
             Function<T, IngredientEntity> resolveIngredient) {
@@ -116,17 +130,6 @@ public abstract class RecipeMapper {
                     recipeIngredientDTO.getAmount(),
                     recipeIngredientDTO.getUnit(),
                     position);
-            position++;
-        }
-    }
-
-    private void addSteps(
-            RecipeEntity recipeEntity,
-            List<RecipeStepDTO> stepDTOs) {
-        int position = 0;
-        for (RecipeStepDTO stepDTO : stepDTOs) {
-            RecipeStepEntity stepEntity = recipeStepMapper.toEntity(stepDTO);
-            recipeEntity.addStep(stepEntity, position);
             position++;
         }
     }

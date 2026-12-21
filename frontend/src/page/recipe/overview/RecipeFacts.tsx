@@ -3,26 +3,34 @@ import {
   DashboardOutlined,
   GlobalOutlined,
   HeartOutlined,
+  StarOutlined,
 } from "@ant-design/icons";
 import { Card, Col, Flex, Row, Tag, Typography } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 import type { RecipeUiDTO } from "#/generated/interface-api.ts";
-import {
-  isKnownDifficulty,
-  useRecipeFormats,
-} from "#/page/recipe/recipeLabels.ts";
+import { isKnownDifficulty } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
 
 type FactCardProps = {
   icon: ReactNode;
   label: string;
   value: string;
+  onClick?: () => void;
 };
 
-const FactCard = ({ icon, label, value }: FactCardProps) => (
-  <Card size="small" style={{ height: "100%" }}>
+const FactCard = ({ icon, label, value, onClick }: FactCardProps) => (
+  <Card
+    size="small"
+    style={{ height: "100%" }}
+    hoverable={!!onClick}
+    onClick={onClick}
+    role={onClick ? "button" : undefined}
+    tabIndex={onClick ? 0 : undefined}
+    onKeyDown={(event) => event.key === "Enter" && onClick?.()}
+  >
     <Flex vertical align="center" style={{ textAlign: "center" }}>
       <span
         style={{ color: tokens.color.primary, fontSize: tokens.fontSize.large }}
@@ -37,12 +45,20 @@ const FactCard = ({ icon, label, value }: FactCardProps) => (
 
 type RecipeFactsProps = {
   recipe: RecipeUiDTO;
+  averageRating?: number;
+  ratingCount: number;
+  onRatingClick: () => void;
 };
 
-/** Cuisine, diet and difficulty of a recipe followed by its tags and cook time. */
-export const RecipeFacts = ({ recipe }: RecipeFactsProps) => {
+/** Cuisine, diet, difficulty and rating of a recipe followed by its tags and cook time. */
+export const RecipeFacts = ({
+  recipe,
+  averageRating,
+  ratingCount,
+  onRatingClick,
+}: RecipeFactsProps) => {
   const { formatMinutes } = useRecipeFormats();
-  const { t: tOverview } = useTranslation("recipeOverview");
+  const { t: tOverview, i18n } = useTranslation("recipeOverview");
   const { t: tDifficulties } = useTranslation("enums");
 
   const getDifficultyLabel = (difficulty: number) =>
@@ -55,28 +71,44 @@ export const RecipeFacts = ({ recipe }: RecipeFactsProps) => {
       .map((cuisine) => tDifficulties(`cuisine.${cuisine}`))
       .join(", ") || "–";
 
+  const rating =
+    averageRating == null
+      ? "–"
+      : `${averageRating.toLocaleString(i18n.language, {
+          minimumFractionDigits: 1,
+          maximumFractionDigits: 1,
+        })} (${ratingCount})`;
+
   return (
     <Flex vertical gap={tokens.gap.medium}>
       <Row gutter={tokens.gap.small}>
-        <Col span={8}>
+        <Col span={6}>
           <FactCard
             icon={<GlobalOutlined />}
             label={tOverview("facts.cuisine")}
             value={cuisines}
           />
         </Col>
-        <Col span={8}>
+        <Col span={6}>
           <FactCard
             icon={<HeartOutlined />}
             label={tOverview("facts.diet")}
             value={tDifficulties(`diet.${recipe.diet}`)}
           />
         </Col>
-        <Col span={8}>
+        <Col span={6}>
           <FactCard
             icon={<DashboardOutlined />}
             label={tOverview("facts.difficulty")}
             value={getDifficultyLabel(recipe.difficulty)}
+          />
+        </Col>
+        <Col span={6}>
+          <FactCard
+            icon={<StarOutlined />}
+            label={tOverview("facts.rating")}
+            value={rating}
+            onClick={onRatingClick}
           />
         </Col>
       </Row>

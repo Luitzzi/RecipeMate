@@ -1,16 +1,14 @@
-import { Button, Card, Dropdown, type MenuProps, Space } from "antd";
+import { Card, Space } from "antd";
 import { type ReactNode, useState } from "react";
 
+import {
+  type CardAction,
+  CardActionButton,
+} from "#/common/components/CardActionButton.tsx";
 import { ImageWithFallback } from "#/common/components/ImageWithFallback.tsx";
 import { tokens } from "#/theme/tokens.ts";
 
-export type MediaCardAction = {
-  key?: string;
-  icon: ReactNode;
-  onClick?: () => void;
-  // If set, the action opens a dropdown menu with these items
-  menu?: MenuProps["items"];
-};
+export type MediaCardAction = CardAction;
 
 export type MediaCardMeta = {
   key?: string;
@@ -91,38 +89,14 @@ export const MediaCard = ({
           }}
           orientation="vertical"
         >
-          {actions.map((action, index) => {
-            const button = (
-              <Button
-                key={action.key ?? index}
-                icon={action.icon}
-                onClick={(e) => {
-                  e.stopPropagation();
-                  action.onClick?.();
-                }}
-                shape="circle"
-                onMouseEnter={() => setHovered(false)}
-                onMouseLeave={() => setHovered(true)}
-              />
-            );
-
-            return action.menu ? (
-              <Dropdown
-                key={action.key ?? index}
-                trigger={["click"]}
-                placement={"bottomRight"}
-                menu={{
-                  items: action.menu,
-                  // Prevent menu clicks from bubbling to the card through the portal
-                  onClick: ({ domEvent }) => domEvent.stopPropagation(),
-                }}
-              >
-                {button}
-              </Dropdown>
-            ) : (
-              button
-            );
-          })}
+          {actions.map((action, index) => (
+            <CardActionButton
+              key={action.key ?? index}
+              action={action}
+              onMouseEnter={() => setHovered(false)}
+              onMouseLeave={() => setHovered(true)}
+            />
+          ))}
         </Space>
       </div>
 

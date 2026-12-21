@@ -39,6 +39,7 @@ export const tokens = {
     gutter: { mobile: spacing.medium, desktop: 32 },
     frameMargin: 32,
     maxWidth: 1200,
+    tabBarHeight: 85,
   },
 
   color: {
@@ -60,6 +61,13 @@ export const tokens = {
       subtle: "#FAFAFA",
     },
     border: borderColor,
+    /** Categorical colors of the diets, from antd's color palettes. */
+    diet: {
+      vegan: "#237804",
+      vegetarian: "#52C41A",
+      pescatarian: "#FAAD14",
+      omnivore: "#F5222D",
+    },
     /** Neutral fill for inactive indicators (e.g. an empty badge). */
     fill: "#F0F0F0",
   },
@@ -97,7 +105,7 @@ export const tokens = {
 
   borderWidth,
   /** Complete border for frames, e.g. `style={{ border: tokens.border }}`. */
-  border: `${borderWidth}px solid ${borderColor.subtle}`,
+  border: `${borderWidth}px solid ${borderColor.default}`,
 
   shadow: {
     raised:

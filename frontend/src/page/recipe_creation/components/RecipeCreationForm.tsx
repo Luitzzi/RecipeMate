@@ -5,17 +5,16 @@ import {
   Form,
   Input,
   InputNumber,
-  Radio,
   Select,
   Upload,
   type UploadFile,
 } from "antd";
+import { useNavigate } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
 import {
   CUISINE_OPTIONS,
-  DIET_OPTIONS,
   RECIPE_PROPERTY_OPTIONS,
 } from "#/common/enumOptions.ts";
 import { useImageUpload } from "#/common/hooks/useImageUpload.ts";
@@ -24,8 +23,10 @@ import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_AMOUNT,
 } from "#/common/imageUploadUtils.ts";
+import { DietSelect } from "#/page/recipe_creation/components/DietSelect.tsx";
 import { IngredientSelectionList } from "#/page/recipe_creation/components/IngredientSelectionList.tsx";
 import { StepsList } from "#/page/recipe_creation/components/StepsList.tsx";
+import { useDietSelection } from "#/page/recipe_creation/hooks/useDietSelection.ts";
 import {
   CATEGORY_VALUES_FIELDS,
   RECIPE_CREATION_FORM_FIELDS,
@@ -36,13 +37,28 @@ import {
   toRecipeUiDTO,
 } from "#/page/recipe_creation/utils/recipeMapper.ts";
 import { tokens } from "#/theme/tokens.ts";
-import { useNavigate } from "react-router";
 
-export const RecipeCreationForm = () => {
+export type RecipeCreationFormProps = {
+  /** Id of the recipe to edit, undefined to create a new one */
+  id: number | undefined;
+  /** Saving creates a copy of the recipe for the user instead of updating it */
+  copyOnSave?: boolean;
+  /** The folder in which the copy replaces the recipe. Required if `copyOnSave` is set. */
+  folderId?: number;
+  initialValues: RecipeCreationFormValues;
+};
+
+export const RecipeCreationForm = ({
+  id,
+  copyOnSave = false,
+  folderId,
+  initialValues,
+}: RecipeCreationFormProps) => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
-  const { ingredient, recipe } = useApi();
+  const api = useApi();
   const notify = useNotification();
   const navigate = useNavigate();
+  const { requiredDiet, chooseDiet } = useDietSelection(form);
 
   const images: UploadFile[] =
     Form.useWatch(RECIPE_CREATION_FORM_FIELDS.images, form) ?? [];
@@ -52,28 +68,41 @@ export const RecipeCreationForm = () => {
 
   const saveRecipe = () => {
     const formValues = form.getFieldsValue(true);
-    const recipeToCreate = toRecipeUiDTO(formValues);
-    recipe
-      .create(recipeToCreate)
-      .then((createdRecipe) => {
-        notify.success({ title: "Rezept wurde erfolgreich erstellt" });
-        navigate("/recipe/" + createdRecipe.id);
-      })
-      .catch(() => notify.error({ title: "Rezept-Erstellung fehlgeschlagen" }));
+    const resultingRecipe = toRecipeUiDTO(formValues);
+    if (id !== undefined) {
+      const save = copyOnSave
+        ? api.recipe.copyAndModify(id, resultingRecipe, { folderId: folderId! })
+        : api.recipe.update(id, resultingRecipe);
+      save
+        .then((updatedRecipe) => {
+          notify.success({
+            title: copyOnSave
+              ? "Eine eigene Kopie des Rezepts wurde erstellt"
+              : "Rezept wurde erfolgreich modifiziert",
+          });
+          navigate("/recipe/" + updatedRecipe.id);
+        })
+        .catch(() =>
+          notify.error({ title: "Rezept-Modifizierung fehlgeschlagen" }),
+        );
+    } else {
+      api.recipe
+        .create(resultingRecipe)
+        .then((createdRecipe) => {
+          notify.success({ title: "Rezept wurde erfolgreich erstellt" });
+          navigate("/recipe/" + createdRecipe.id);
+        })
+        .catch(() =>
+          notify.error({ title: "Rezept-Erstellung fehlgeschlagen" }),
+        );
+    }
   };
 
   return (
     <Form
       form={form}
       layout={"vertical"}
-      initialValues={
-        {
-          images: [],
-          ingredients: [],
-          steps: [],
-          categories: { cuisine: [], properties: [] },
-        } satisfies RecipeCreationFormValues
-      }
+      initialValues={initialValues}
       onFinish={saveRecipe}
       onFinishFailed={() =>
         notify.error({
@@ -143,7 +172,7 @@ export const RecipeCreationForm = () => {
       </Flex>
 
       <SectionHeader title={"Ingredients"} />
-      <IngredientSelectionList form={form} ingredientClient={ingredient} />
+      <IngredientSelectionList form={form} ingredientClient={api.ingredient} />
 
       <SectionHeader title={"Preferences"} />
       <Flex vertical gap={tokens.gap.small}>
@@ -155,26 +184,26 @@ export const RecipeCreationForm = () => {
           rules={[{ required: true, message: "Select a diet" }]}
           style={{ marginBottom: 0 }}
         >
-          <Radio.Group options={DIET_OPTIONS} />
+          <DietSelect requiredDiet={requiredDiet} onChoose={chooseDiet} />
         </Form.Item>
 
         <Flex gap={tokens.gap.small}>
           <Form.Item
             name={RECIPE_CREATION_FORM_FIELDS.cookTimeInMinutes}
             rules={[{ required: true, message: "Insert a cook time" }]}
-            style={{ marginBottom: 0 }}
+            style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
           >
             <InputNumber
               placeholder={"Cook time"}
               min={0}
-              style={{ width: tokens.width.numberField }}
+              style={{ width: "100%" }}
             />
           </Form.Item>
 
           <Form.Item
             name={RECIPE_CREATION_FORM_FIELDS.difficulty}
             rules={[{ required: true, message: "Select a difficulty" }]}
-            style={{ marginBottom: 0 }}
+            style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
           >
             <Select placeholder={"Difficulty"} options={DIFFICULTY_OPTIONS} />
           </Form.Item>

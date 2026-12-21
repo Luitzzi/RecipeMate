@@ -1,4 +1,4 @@
-import { Button, Card, Divider, Flex, Form, Skeleton } from "antd";
+import { Button, Card, Divider, Flex, Form, Skeleton, Switch } from "antd";
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 

@@ -52,6 +52,7 @@ public abstract class UserMapper {
     public void updateEntity(UserUiDTO dto, UserEntity entity) {
         entity.setDiet(dto.getDiet());
         entity.setCookingSkill(dto.getCookingSkill());
+        entity.setNewsletterEnabled(dto.getNewsletterEnabled());
         entity.replacePreferredCuisines(dto.getPreferredCuisines());
         entity.replaceAllergens(dto.getAllergens());
 

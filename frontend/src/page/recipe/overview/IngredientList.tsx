@@ -1,8 +1,8 @@
 import { Flex, Typography } from "antd";
 import { useTranslation } from "react-i18next";
 
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 import type { RecipeIngredientUiDTO } from "#/generated/interface-api.ts";
-import { useRecipeFormats } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
 
 type IngredientListProps = {

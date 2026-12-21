@@ -7,6 +7,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.io.ByteArrayResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
@@ -36,6 +37,12 @@ public class EmailService {
 
     @Async("mailTaskExecutor")
     public CompletableFuture<Void> sendTemplateMail(String to, String subject, String template, Map<String, Object> variables, Locale locale) {
+        return sendTemplateMail(to, subject, template, variables, locale, Map.of());
+    }
+
+    @Async("mailTaskExecutor")
+    public CompletableFuture<Void> sendTemplateMail(String to, String subject, String template, Map<String, Object> variables, Locale locale,
+                                                    Map<String, InlineImage> inlineImages) {
         MailEntity mailEntity = createAuditRecord(to, subject, template, variables, locale);
 
         Context context = new Context(locale, variables);
@@ -48,6 +55,11 @@ public class EmailService {
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(html, true);
+            // Inline resources must be added after the text
+            for (Map.Entry<String, InlineImage> inlineImage : inlineImages.entrySet()) {
+                helper.addInline(inlineImage.getKey(),
+                        new ByteArrayResource(inlineImage.getValue().data()), inlineImage.getValue().contentType());
+            }
         } catch (MessagingException e) {
             markFailed(mailEntity, e);
             throw new MailSendFailedException(e);

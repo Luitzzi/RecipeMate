@@ -1,7 +1,10 @@
+import type { UploadFile } from "antd";
+
 import { toSelectOptions } from "#/common/components/input/SelectOption.ts";
 import {
   Diet,
   HeatLevel,
+  type ImageUrlUiDTO,
   type IngredientUiDTO,
   Language,
   OvenMode,
@@ -15,6 +18,7 @@ import {
 import type {
   IngredientFormValues,
   RecipeCreationFormValues,
+  UploadedImageResponse,
 } from "#/page/recipe_creation/utils/recipeCreationFormUtils.ts";
 
 export const toRecipeUiDTO = (
@@ -36,6 +40,45 @@ export const toRecipeUiDTO = (
   cuisines: formValues.categories.cuisine,
   properties: formValues.categories.properties,
   language: Language.EN, // TODO LGE/FDA: Retrieve language from the context
+});
+
+export const toRecipeCreationFormValues = (
+  recipe: RecipeUiDTO,
+  imageUrls: ImageUrlUiDTO[],
+): RecipeCreationFormValues => ({
+  title: recipe.title,
+  description: recipe.description,
+  cookTimeInMinutes: recipe.cookTimeInMinutes,
+  difficulty: recipe.difficulty,
+  note: recipe.note,
+  sourceUrl: recipe.sourceUrl,
+  images: imageUrls.map((image) => toUploadedImage(image)),
+  ingredients: recipe.ingredients.map(toIngredientFormValues),
+  categories: {
+    diet: recipe.diet,
+    cuisine: recipe.cuisines,
+    properties: recipe.properties,
+  },
+  steps: recipe.steps,
+});
+
+// Looks like a finished upload, so `toRecipeUiDTO` keeps the image via its response key
+const toUploadedImage = (
+  image: ImageUrlUiDTO,
+): UploadFile<UploadedImageResponse> => ({
+  uid: image.key,
+  name: image.key,
+  status: "done",
+  url: image.url,
+  response: { key: image.key },
+});
+
+const toIngredientFormValues = (
+  recipeIngredient: RecipeIngredientUiDTO,
+): IngredientFormValues => ({
+  ingredient: recipeIngredient.ingredient,
+  amount: recipeIngredient.amount,
+  unit: recipeIngredient.unit,
 });
 
 const toRecipeIngredient = (

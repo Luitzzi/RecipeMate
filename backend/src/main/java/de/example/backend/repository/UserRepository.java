@@ -8,6 +8,7 @@ import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.UUID;
 
 public interface UserRepository extends JpaRepository<UserEntity, UUID> {
@@ -19,6 +20,8 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
      */
     Page<UserEntity> findAllByOrderByUsernameAscIdAsc(Pageable pageable);
 
+    List<UserEntity> findAllByNewsletterEnabledTrueAndEmailIsNotNull();
+
     /**
      * Creates the user or updates its username and email in one atomic statement.
      * Parallel requests of a new user therefore cannot insert the same id twice.
@@ -29,8 +32,8 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
      */
     @Modifying
     @Query(value = """
-            INSERT INTO users (id, diet, username, email)
-            SELECT :id, :diet, :username, :email
+            INSERT INTO users (id, diet, newsletter_enabled, username, email)
+            SELECT :id, :diet, false, :username, :email
             WHERE NOT EXISTS (SELECT 1 FROM deleted_accounts WHERE id = :id)
             ON CONFLICT (id) DO UPDATE
                 SET username = EXCLUDED.username, email = EXCLUDED.email

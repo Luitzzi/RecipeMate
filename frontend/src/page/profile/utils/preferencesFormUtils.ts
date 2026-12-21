@@ -4,13 +4,16 @@ import {
   Cuisine,
   Diet,
   type IngredientUiDTO,
-  Language,
   type UserUiDTO,
 } from "#/generated/interface-api.ts";
 
 export type PreferencesFormValues = Pick<
   UserUiDTO,
-  "diet" | "cookingSkill" | "preferredCuisines" | "allergens"
+  | "diet"
+  | "cookingSkill"
+  | "preferredCuisines"
+  | "allergens"
+  | "newsletterEnabled"
 > & {
   // The select works with ids, the DTO with whole ingredients
   dislikedIngredientIds: number[];
@@ -22,6 +25,7 @@ export const PREFERENCES_FORM_FIELDS = {
   preferredCuisines: "preferredCuisines",
   allergens: "allergens",
   dislikedIngredientIds: "dislikedIngredientIds",
+  newsletterEnabled: "newsletterEnabled",
 } as const satisfies Record<
   keyof PreferencesFormValues,
   keyof PreferencesFormValues
@@ -103,14 +107,12 @@ export const CUISINES = keysOf<Cuisine>({
   [Cuisine.OTHER]: true,
 });
 
-export const toApiLanguage = (i18nLanguage?: string): Language =>
-  i18nLanguage?.startsWith("en") ? Language.EN : Language.DE;
-
 export const toFormValues = (dto: UserUiDTO): PreferencesFormValues => ({
   diet: dto.diet,
   cookingSkill: dto.cookingSkill,
   preferredCuisines: dto.preferredCuisines,
   allergens: dto.allergens,
+  newsletterEnabled: dto.newsletterEnabled,
   dislikedIngredientIds: dto.dislikedIngredients.flatMap((i) =>
     i.id === undefined ? [] : [i.id],
   ),

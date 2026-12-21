@@ -67,6 +67,12 @@ public class UserEntity {
     @Enumerated(EnumType.STRING)
     private CookingSkill cookingSkill;
 
+    /**
+     * If true, the user receives the weekly newsletter with a random recipe.
+     */
+    @Column(nullable = false)
+    private boolean newsletterEnabled = false;
+
     @Setter(AccessLevel.NONE)
     @ElementCollection
     @CollectionTable(
@@ -115,6 +121,15 @@ public class UserEntity {
         if (onboardingCompletedAt == null) {
             onboardingCompletedAt = completedAt;
         }
+    }
+
+    /**
+     * For seeded users, which have no Keycloak token synced yet. The sync overwrites username and email on login.
+     */
+    public UserEntity(UUID id, String username, String email) {
+        this.id = id;
+        this.username = username;
+        this.email = email;
     }
 
     public Set<Cuisine> getPreferredCuisines() {

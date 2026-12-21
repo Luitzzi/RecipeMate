@@ -5,6 +5,7 @@ import { CurrentAccountProvider } from "#/common/account/CurrentAccountProvider.
 import { Navigation } from "#/common/components/Navigation.tsx";
 import { AiChat } from "#/page/ai_chat/AiChat.tsx";
 import { OnboardingWizard } from "#/page/profile/components/OnboardingWizard.tsx";
+import { AiChatOpenProvider } from "#/page/ai_chat/AiChatOpenProvider.tsx";
 import { tokens } from "#/theme/tokens.ts";
 
 const { Content } = Layout;
@@ -20,6 +21,7 @@ export const RootLayout = () => {
 
   return (
     <CurrentAccountProvider>
+      <AiChatOpenProvider>
       <Layout
         style={{
           minHeight: "100vh",
@@ -65,6 +67,7 @@ export const RootLayout = () => {
         <AiChat />
         <OnboardingWizard />
       </Layout>
+      </AiChatOpenProvider>
     </CurrentAccountProvider>
   );
 };

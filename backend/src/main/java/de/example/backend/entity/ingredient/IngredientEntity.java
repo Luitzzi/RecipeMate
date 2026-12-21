@@ -2,6 +2,7 @@ package de.example.backend.entity.ingredient;
 
 import de.example.backend.entity.Language;
 import de.example.backend.entity.authz.OwnedEntity;
+import de.example.backend.entity.recipe.Diet;
 import de.example.backend.entity.recipe.RecipeIngredientEntity;
 import de.example.backend.entity.user.UserEntity;
 import jakarta.annotation.Nullable;
@@ -36,6 +37,22 @@ public class IngredientEntity implements OwnedEntity {
     @Nullable
     @Enumerated(EnumType.STRING)
     private IngredientType type;
+
+    /**
+     * The most restrictive diet this ingredient is part of, null if unknown (custom ingredients).
+     */
+    @Nullable
+    @Enumerated(EnumType.STRING)
+    private Diet dietInfo;
+
+    /**
+     * The allergens the ingredient contains, empty if none or unknown (custom ingredients).
+     */
+    @ElementCollection
+    @CollectionTable(name = "ingredient_allergens", joinColumns = @JoinColumn(name = "ingredient_id"))
+    @Enumerated(EnumType.STRING)
+    @Column(name = "allergen", nullable = false)
+    private Set<Allergen> allergens = EnumSet.noneOf(Allergen.class);
 
     // Ingredients are either standing data seeded into the database,
     // or the user creates a custom ingredient only he should see

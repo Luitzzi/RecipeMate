@@ -69,6 +69,13 @@ export const CATEGORY_VALUES_FIELDS = {
   properties: "properties",
 } as const satisfies Record<keyof CategoryValues, keyof CategoryValues>;
 
+export const getEmptyRecipeForm = (): RecipeCreationFormValues => ({
+  images: [],
+  ingredients: [],
+  steps: [],
+  categories: { diet: Diet.VEGAN, cuisine: [], properties: [] },
+});
+
 export const getEmptyIngredient = (): IngredientFormValues => ({
   ingredient: {},
   unit: Unit.GRAM,

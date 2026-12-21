@@ -2,7 +2,11 @@ import { Button, Flex, Result, Spin } from "antd";
 import { type ReactNode, useEffect, useState } from "react";
 import { hasAuthParams, useAuth } from "react-oidc-context";
 
-import { markLoginWorking, restartLogin } from "#/auth/userManager.ts";
+import {
+  loginRedirectArgs,
+  markLoginWorking,
+  restartLogin,
+} from "#/auth/userManager.ts";
 
 /**
  * Renders the app only for logged-in users.
@@ -23,7 +27,7 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
     !hasAuthParams();
 
   useEffect(() => {
-    if (mustLogin) void auth.signinRedirect();
+    if (mustLogin) void auth.signinRedirect(loginRedirectArgs());
   }, [mustLogin, auth]);
 
   useEffect(() => {
@@ -53,7 +57,7 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
 
   if (!auth.isAuthenticated || auth.error) {
     return (
-      <Flex justify="center" align="center" style={{ minHeight: "100vh" }}>
+      <Flex justify="center" align="center" style={{ minHeight: "100dvh" }}>
         <Spin size="large" />
       </Flex>
     );

@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="de">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title th:text="${title}">Rezept</title>
+</head>
+
+<body style="margin: 0; padding: 0; background-color: #F5F5F5; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif; font-size: 14px; color: #212121;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background-color: #F5F5F5;">
+    <tr>
+        <td align="center" style="padding: 24px 16px;">
+            <table role="presentation" width="600" cellpadding="0" cellspacing="0" border="0"
+                   style="width: 100%; max-width: 600px; background-color: #FFFFFF; border: 1px solid #F0F0F0; border-radius: 8px;">
+                <tr>
+                    <td style="padding: 24px;">
+
+                        <p style="margin: 0 0 8px 0; font-size: 12px; color: #1677FF; font-weight: 600; text-transform: uppercase; letter-spacing: 1px;">
+                            Dein Rezept der Woche
+                        </p>
+                        <h1 style="margin: 0 0 16px 0; font-size: 24px; line-height: 32px; color: #212121;"
+                            th:text="${title}">Titel</h1>
+
+                        <!-- Image (optional) -->
+                        <a th:if="${hasImage}" th:href="${recipeUrl}" style="text-decoration: none;">
+                            <img src="cid:recipe-image" th:alt="${title}" width="552"
+                                 style="display: block; width: 100%; max-width: 552px; height: auto; margin-bottom: 16px; border-radius: 8px; border: 0;"/>
+                        </a>
+
+                        <p style="margin: 0 0 24px 0; font-size: 14px; line-height: 22px; color: #595959;"
+                           th:text="${description}">Beschreibung</p>
+
+                        <!-- Facts -->
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                               style="margin-bottom: 16px;">
+                            <tr>
+                                <td width="33%" valign="top" style="padding-right: 4px;">
+                                    <div style="border: 1px solid #F0F0F0; border-radius: 8px; padding: 8px; text-align: center;">
+                                        <div style="font-size: 12px; color: #595959;">Küche</div>
+                                        <div style="font-size: 14px; font-weight: 600;" th:text="${cuisines}">
+                                            Italienisch
+                                        </div>
+                                    </div>
+                                </td>
+                                <td width="33%" valign="top" style="padding: 0 4px;">
+                                    <div style="border: 1px solid #F0F0F0; border-radius: 8px; padding: 8px; text-align: center;">
+                                        <div style="font-size: 12px; color: #595959;">Ernährung</div>
+                                        <div style="font-size: 14px; font-weight: 600;" th:text="${diet}">Omnivor</div>
+                                    </div>
+                                </td>
+                                <td width="33%" valign="top" style="padding-left: 4px;">
+                                    <div style="border: 1px solid #F0F0F0; border-radius: 8px; padding: 8px; text-align: center;">
+                                        <div style="font-size: 12px; color: #595959;">Schwierigkeit</div>
+                                        <div style="font-size: 14px; font-weight: 600;" th:text="${difficulty}">Mittel
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Tags and cook time -->
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+                               style="margin-bottom: 24px;">
+                            <tr>
+                                <td valign="middle">
+                                    <span th:each="property : ${properties}"
+                                          th:text="${property}"
+                                          style="display: inline-block; margin: 0 8px 4px 0; padding: 0 8px; font-size: 12px; line-height: 20px; color: #1677FF; background-color: #E6F4FF; border: 1px solid #91CAFF; border-radius: 4px;">Tag</span>
+                                </td>
+                                <td valign="middle" align="right"
+                                    style="white-space: nowrap; font-weight: 600; padding-left: 8px;">
+                                    <span style="color: #1677FF;">&#9201;</span>
+                                    <span th:text="${cookTime}">30 Min.</span>
+                                </td>
+                            </tr>
+                        </table>
+
+                        <!-- Link to the recipe -->
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="center">
+                            <tr>
+                                <td align="center" style="background-color: #1677FF; border-radius: 6px;">
+                                    <a th:href="${recipeUrl}"
+                                       style="display: inline-block; padding: 8px 24px; font-size: 14px; line-height: 24px; font-weight: 600; color: #FFFFFF; text-decoration: none;">
+                                        Rezept ansehen
+                                    </a>
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+            </table>
+            <p style="margin: 16px 0 0 0; font-size: 12px; line-height: 20px; color: #8C8C8C;">
+                Du erhältst diese E-Mail, weil du den Newsletter aktiviert hast.<br/>
+                <a th:href="${unsubscribeUrl}" style="color: #8C8C8C; text-decoration: underline;">Vom Newsletter
+                    abmelden</a>
+            </p>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

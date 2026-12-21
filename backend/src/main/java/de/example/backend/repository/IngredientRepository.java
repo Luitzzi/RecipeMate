@@ -11,9 +11,10 @@ import java.util.Optional;
 public interface IngredientRepository extends JpaRepository<IngredientEntity, Long>,
         PersistFragment<IngredientEntity> {
 
-    List<IngredientEntity> findAllByCreatedByNull();
-
     List<IngredientEntity> findAllByCreatedBy(UserEntity createdBy);
 
     Optional<IngredientEntity> findByIdAndCreatedByNull(Long id);
+
+    List<IngredientEntity> findAllByCreatedByNull();
+
 }

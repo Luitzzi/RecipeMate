@@ -1,5 +1,4 @@
 import {
-  AutoComplete,
   Button,
   Checkbox,
   Collapse,
@@ -22,12 +21,11 @@ import {
   LANGUAGE_OPTIONS,
   RECIPE_PROPERTY_OPTIONS,
 } from "#/common/enumOptions.ts";
-import { useDebouncedValue } from "#/common/hooks/useDebouncedValue.ts";
-import { useFetch } from "#/common/hooks/useFetch.ts";
 import { useFetchOnce } from "#/common/hooks/useFetchOnce.ts";
 import { normalizeString } from "#/common/normalizeString.ts";
 import { type IngredientUiDTO, Language } from "#/generated/interface-api.ts";
 import { DIFFICULTY_OPTIONS } from "#/page/recipe_creation/utils/recipeMapper.ts";
+import { RecipeTitleAutoComplete } from "#/page/recipe_search/components/RecipeTitleAutoComplete.tsx";
 import {
   RECIPE_SEARCH_FORM_VALUES_FIELDS,
   type RecipeSearchFormValues,
@@ -35,6 +33,7 @@ import {
 import { tokens } from "#/theme/tokens.ts";
 
 export type RecipeSearchBoxProps = {
+  /** Owned by the page, so it can reset single filters */
   form: FormInstance<RecipeSearchFormValues>;
   onSearch: (values: RecipeSearchFormValues) => void;
   searching: boolean;
@@ -45,37 +44,15 @@ export const RecipeSearchBox = ({
   onSearch,
   searching,
 }: RecipeSearchBoxProps) => {
-  const { ingredient, recipe } = useApi();
+  const api = useApi();
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
   const filterByFolder: boolean | undefined = Form.useWatch(
     RECIPE_SEARCH_FORM_VALUES_FIELDS.filterByFolder,
     form,
   );
 
-  const titleFilter: string | undefined = Form.useWatch(
-    RECIPE_SEARCH_FORM_VALUES_FIELDS.title,
-    form,
-  );
-  const debouncedTitleFilter = useDebouncedValue(titleFilter, 300);
-  const [recipeTitles] = useFetch(
-    () =>
-      recipe.getRecipeTitles({
-        titlePrefix: debouncedTitleFilter ?? "",
-      }),
-    [debouncedTitleFilter],
-  );
-  const titleOptions = useMemo(
-    () =>
-      toSelectOptions(
-        recipeTitles ?? [],
-        (title) => title,
-        (title) => title,
-      ),
-    [recipeTitles],
-  );
-
   const [ingredients, ingredientsLoading] = useFetchOnce(() =>
-    ingredient.getAllStandingDataIngredients({
+    api.ingredient.getAllStandingDataIngredients({
       language: Language.DE,
     }),
   );
@@ -131,17 +108,7 @@ export const RecipeSearchBox = ({
                     name={RECIPE_SEARCH_FORM_VALUES_FIELDS.title}
                     style={{ flex: 1, minWidth: 0, marginBottom: 0 }}
                   >
-                    <AutoComplete
-                      allowClear
-                      placeholder={"Title"}
-                      options={titleOptions}
-                      showSearch={{
-                        filterOption: (input, option) =>
-                          normalizeString(option?.value ?? "").includes(
-                            normalizeString(input),
-                          ),
-                      }}
-                    />
+                    <RecipeTitleAutoComplete allowClear placeholder={"Title"} />
                   </Form.Item>
                   <Form.Item
                     name={RECIPE_SEARCH_FORM_VALUES_FIELDS.language}

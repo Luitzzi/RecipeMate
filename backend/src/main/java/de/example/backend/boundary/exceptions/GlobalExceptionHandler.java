@@ -2,11 +2,14 @@ package de.example.backend.boundary.exceptions;
 
 import de.example.backend.service.exception.AlreadyExistsException;
 import de.example.backend.service.exception.NoAccessException;
+import de.example.backend.service.exception.InvalidMealPlanException;
 import de.example.backend.service.exception.NotFoundException;
+import de.example.backend.service.exception.feed.InvalidFeedSectionException;
 import de.example.backend.service.exception.RateLimitExceededException;
 import de.example.backend.service.exception.image.InvalidImageException;
 import de.example.backend.service.exception.ingredient.InvalidIngredientException;
 import de.example.backend.service.exception.mail.MailSendFailedException;
+import de.example.backend.service.exception.shoppinglist.InvalidShoppingListItemException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -132,6 +135,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         return problem;
     }
 
+    @ExceptionHandler(InvalidShoppingListItemException.class)
+    ProblemDetail handleInvalidShoppingListItem(InvalidShoppingListItemException ex) {
+        log.warn("Invalid shopping list item request", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Invalid shopping list item");
+        return problem;
+    }
+
     @ExceptionHandler(MailSendFailedException.class)
     ProblemDetail handleMailSendFailed(MailSendFailedException ex) {
         log.error("Mail could not be sent", ex);
@@ -145,6 +156,14 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         log.warn("Rate limit exceeded");
         ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.TOO_MANY_REQUESTS);
         problem.setTitle("Rate limit exceeded");
+        return problem;
+    }
+
+    @ExceptionHandler(InvalidMealPlanException.class)
+    ProblemDetail handleInvalidMealPlan(InvalidMealPlanException ex) {
+        log.warn("Invalid meal plan request", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, ex.getMessage());
+        problem.setTitle("Invalid meal plan");
         return problem;
     }
 }

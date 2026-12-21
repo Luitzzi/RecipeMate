@@ -23,12 +23,15 @@ export const StoveStepInputs = ({
             message: "Select the heat level",
           },
         ]}
-        style={{ marginBottom: 0 }}
+        style={{
+          flex: `1 1 ${tokens.width.selectField}px`,
+          marginBottom: 0,
+        }}
       >
         <Select
           placeholder={"Heat level"}
           options={HEAT_LEVEL_OPTIONS}
-          style={{ width: tokens.width.selectField }}
+          style={{ width: "100%" }}
         />
       </Form.Item>
     </>

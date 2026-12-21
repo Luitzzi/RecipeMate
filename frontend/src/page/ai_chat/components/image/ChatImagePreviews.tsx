@@ -2,9 +2,9 @@ import { Button, Flex } from "antd";
 import { X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
-import { ChatImageThumbnail } from "#/page/ai_chat/components/ChatImageThumbnail.tsx";
 import type { SelectedChatImage } from "#/page/ai_chat/hooks/useChatImages.ts";
 import { tokens } from "#/theme/tokens.ts";
+import { ChatImageThumbnail } from "##/src/page/ai_chat/components/image/ChatImageThumbnail.tsx";
 
 type Props = {
   images: SelectedChatImage[];

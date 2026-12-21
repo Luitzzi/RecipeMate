@@ -5,16 +5,17 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 
 import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.folder.FolderUiDTO;
+import de.example.backend.boundary.dto.folder.ai.FolderAiDTO;
 import de.example.backend.entity.folder.FolderEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.repository.FolderRepository;
 import de.example.backend.repository.RecipeRepository;
-import de.example.backend.repository.query.FolderQueries;
 import de.example.backend.service.exception.AlreadyExistsException;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.mapper.FolderMapper;
@@ -27,14 +28,13 @@ import lombok.extern.slf4j.Slf4j;
 public class FolderService {
 
     private final FolderRepository folderRepository;
-    private final FolderQueries folderQueries;
     private final FolderMapper folderMapper;
 
     private final RecipeRepository recipeRepository;
     private final AccessGuard accessGuard;
 
     private void assertFolderNameUnique(String name, UserEntity subject) {
-        if (folderQueries.existsByNameAndOwner(name, subject))
+        if (folderRepository.existsByNameAndOwner(name, subject))
             throw new AlreadyExistsException("Folder with name '" + name + "'");
     }
 
@@ -49,8 +49,21 @@ public class FolderService {
 
     @Transactional(readOnly = true)
     public PageUiDTO<FolderUiDTO> getPage(UserEntity subject, Pageable pageable) {
-        return PageUiDTO.from(folderQueries.getPageOfOwner(subject, pageable)
+        Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        return PageUiDTO.from(folderRepository.findAllByOwnerOrderByNameAsc(subject, unsorted)
                 .map(folderMapper::toDTO));
+    }
+
+    /**
+     * All of the user's folders for Mate, unpaginated. There is no "public
+     * folder" concept ({@link FolderEntity#getOwner()} is never null), so
+     * "owned by subject" is the complete access rule.
+     */
+    @Transactional(readOnly = true)
+    public List<FolderAiDTO> getAllForAi(UserEntity subject) {
+        return folderRepository.findAllByOwner(subject).stream()
+                .map(folderMapper::toAiDTO)
+                .toList();
     }
 
     @Transactional
@@ -103,6 +116,17 @@ public class FolderService {
 
         folder.addRecipe(recipe);
         folderRepository.persist(folder);
+    }
+
+    /**
+     * Removes a recipe from all folders of the user, e.g. because it is deleted.
+     */
+    @Transactional
+    public void removeRecipeFromFolders(RecipeEntity recipe, UserEntity subject) {
+        folderRepository.findAllByRecipesIdAndOwner(recipe.getId(), subject).forEach(folder -> {
+            accessGuard.assertCanModify(folder, subject);
+            folder.removeRecipe(recipe);
+        });
     }
 
     @Transactional
