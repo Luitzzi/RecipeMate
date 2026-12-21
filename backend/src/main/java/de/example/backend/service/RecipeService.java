@@ -35,9 +35,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -250,7 +250,7 @@ public class RecipeService {
      * Recipes of one user for the admin overview, newest first.
      * Only reachable for admins (see SecurityConfig), therefore no AccessGuard.
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public PageUiDTO<AdminRecipeUiDTO> getPageOfOwnerForAdmin(UUID ownerId, Pageable pageable) {
         // Unsorted on purpose: the order is fixed in the repository method
         Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
@@ -261,7 +261,7 @@ public class RecipeService {
     /**
      * Number of recipes per owner. Owners without recipes are missing in the map.
      */
-    @Transactional(readOnly = true)
+    @Transactional
     public Map<UUID, Long> countByOwners(Collection<UUID> ownerIds) {
         if (ownerIds.isEmpty()) {
             return Map.of();

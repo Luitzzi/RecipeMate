@@ -18,14 +18,13 @@
       "saved": "Vorlieben gespeichert",
       "saveFailed": "Speichern fehlgeschlagen",
       "loadFailed": "Laden der Vorlieben fehlgeschlagen",
-      "dislikedIngredients": "Abgelehnte Zutaten",
-      "newsletterEnabled": "Wöchentlicher Newsletter",
-      "newsletterEnabledHelp": "Jeden Montag erhältst du eine E-Mail mit einem zufälligen Rezept."
-      "dislikedIngredients": "Abgelehnte Zutaten",
       "dietRequired": "Bitte wähle eine Ernährungsform",
       "multipleHint": "Wähle so viele aus, wie du magst",
       "dislikedIngredientsHint": "Mate vermeidet diese Zutaten in Vorschlägen",
-      "dislikedIngredientsPlaceholder": "Zutaten suchen"
+      "dislikedIngredientsPlaceholder": "Zutaten suchen",
+      "dislikedIngredients": "Abgelehnte Zutaten",
+      "newsletterEnabled": "Wöchentlicher Newsletter",
+      "newsletterEnabledHelp": "Jeden Montag erhältst du eine E-Mail mit einem zufälligen Rezept."
     },
     "info": {
       "logout": "Abmelden",

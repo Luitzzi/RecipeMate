@@ -1,4 +1,4 @@
-import { Button, Card, Divider, Flex, Form, Skeleton, Switch } from "antd";
+import { Button, Card, Divider, Flex, Form, Skeleton } from "antd";
 import { SlidersHorizontal } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
@@ -8,6 +8,7 @@ import {
   CuisinesField,
   DietField,
   DislikedIngredientsField,
+  NewsletterField,
 } from "#/page/profile/components/PreferenceFields.tsx";
 import { usePreferences } from "#/page/profile/hooks/usePreferences.ts";
 import type { PreferencesFormValues } from "#/page/profile/utils/preferencesFormUtils.ts";
@@ -56,6 +57,8 @@ export const PreferencesForm = () => {
             ingredients={ingredients}
             loading={ingredientsLoading}
           />
+          <Divider />
+          <NewsletterField />
           <Flex justify="end">
             <Button type={"primary"} htmlType={"submit"} loading={saving}>
               {t("buttons.save")}

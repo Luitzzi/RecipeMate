@@ -5,9 +5,9 @@ import { useApi } from "#/api/apiContext.ts";
 import { useFetchOnce } from "#/common/hooks/useFetchOnce.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
+import { toApiLanguage } from "#/common/toApiLanguage.ts";
 import {
   type PreferencesFormValues,
-  toApiLanguage,
   toFormValues,
   toUserUiDTO,
 } from "#/page/profile/utils/preferencesFormUtils.ts";

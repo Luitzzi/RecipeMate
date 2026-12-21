@@ -1,4 +1,4 @@
-import { Form, Select, Tag } from "antd";
+import { Form, Select, Switch, Tag } from "antd";
 import { useTranslation } from "react-i18next";
 
 import type { IngredientUiDTO } from "#/generated/interface-api.ts";
@@ -121,6 +121,20 @@ export const DislikedIngredientsField = ({
           label: ingredient.name,
         }))}
       />
+    </Form.Item>
+  );
+};
+
+export const NewsletterField = () => {
+  const { t } = useTranslation();
+  return (
+    <Form.Item
+      name={PREFERENCES_FORM_FIELDS.newsletterEnabled}
+      label={t("profile.preferences.newsletterEnabled")}
+      extra={t("profile.preferences.newsletterEnabledHelp")}
+      valuePropName={"checked"}
+    >
+      <Switch />
     </Form.Item>
   );
 };

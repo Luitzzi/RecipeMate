@@ -11,7 +11,6 @@ import { AdminUsersPage } from "#/page/admin/AdminUsersPage.tsx";
 import FeedPage from "#/page/feed/FeedPage.tsx";
 import { MealPreppingPage } from "#/page/meal-prepping/MealPreppingPage.tsx";
 import { ProfilePage } from "#/page/profile/ProfilePage.tsx";
-import { ProfilePage } from "#/page/profile/ProfilePage.tsx";
 import { RecipeOverviewPage } from "#/page/recipe/overview/RecipeOverviewPage.tsx";
 import { RecipeCreationPage } from "#/page/recipe_creation/RecipeCreationPage.tsx";
 import { RecipeSearchPage } from "#/page/recipe_search/RecipeSearchPage.tsx";
@@ -45,8 +44,11 @@ const createRouter = () =>
         <Route path={"/meal-prepping"} element={<MealPreppingPage />} />
         <Route path={"/shopping-list"} element={<ShoppingListPage />} />
         <Route path={"/profile"} element={<ProfilePage />} />
-      <Route path={"/admin"} element={<AdminUsersPage />} />
-      <Route path={"/admin/users/:userId"} element={<AdminUserRecipesPage />} />
+        <Route path={"/admin"} element={<AdminUsersPage />} />
+        <Route
+          path={"/admin/users/:userId"}
+          element={<AdminUserRecipesPage />}
+        />
 
         <Route path={"/test"} element={<TestPage />} />
         <Route path={"/docs"} element={<DocsPage />} />

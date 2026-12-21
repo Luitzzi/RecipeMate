@@ -21,6 +21,8 @@ public interface RecipeRepository extends JpaRepository<RecipeEntity, Long>, Per
 
     Page<RecipeEntity> findAllByOwner(UserEntity user, Pageable pageable);
 
+    List<RecipeEntity> findAllByOwner(UserEntity user);
+
     /**
      * Recipes of one user for the admin overview, newest first. The sort of the request is not applied.
      */
