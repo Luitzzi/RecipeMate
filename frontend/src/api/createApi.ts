@@ -1,6 +1,5 @@
 import {
   ChatUiControllerClient,
-  FeedUiControllerClient,
   FolderUiControllerClient,
   type HttpClient,
   ImageUiControllerClient,
@@ -10,7 +9,6 @@ import {
   RecipeUiControllerClient,
   ShoppingListUiControllerClient,
   UserUiControllerClient,
-  type HttpClient,
   FeedUiControllerClient,
 } from "#/generated/interface-api.ts";
 

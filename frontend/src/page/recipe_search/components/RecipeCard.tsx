@@ -9,8 +9,8 @@ import {
 import { ImageWithFallback } from "#/common/components/ImageWithFallback.tsx";
 import { DIET_COLORS, DIET_ICONS } from "#/common/dietDisplay.ts";
 import type { RecipeProperty, RecipeUiDTO } from "#/generated/interface-api.ts";
-import { useRecipeFormats } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 
 const VISIBLE_PROPERTIES = 2;
 const IMAGE_ASPECT_RATIO = "4 / 3";

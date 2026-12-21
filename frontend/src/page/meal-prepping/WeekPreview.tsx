@@ -6,14 +6,13 @@ import { useNavigate } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
 import { useFetch } from "#/common/hooks/useFetch.ts";
-import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 import type { MealPlanDayPreviewUiDTO } from "#/generated/interface-api.ts";
 import {
   startOfWeek,
   toDateKey,
 } from "#/page/meal-prepping/utils/mealPlanDates.ts";
-import { useRecipeFormats } from "#/page/recipe/recipeLabels.ts";
 import { tokens } from "#/theme/tokens.ts";
+import { useRecipeFormats } from "#/common/hooks/useRecipeFormats.ts";
 
 /** Monday to Sunday. */
 const DAYS_PER_WEEK = 7;
