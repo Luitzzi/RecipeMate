@@ -4,7 +4,9 @@ import de.example.backend.boundary.dto.chat.ai.ImageAnalysisAiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeValidationAiDTO;
 import de.example.backend.service.chat.advisor.CurrentViewAdvisor;
 import de.example.backend.service.chat.advisor.ImageAnalysisAdvisor;
+import de.example.backend.service.chat.tool.FolderTools;
 import de.example.backend.service.chat.tool.RecipeTools;
+import de.example.backend.service.chat.tool.SearchTools;
 import de.example.backend.service.chat.tool.UnitTools;
 import org.springframework.ai.anthropic.AnthropicChatOptions;
 import org.springframework.ai.chat.client.ChatClient;
@@ -46,7 +48,8 @@ public class AiChatConfig {
     @Bean
     public ChatClient mateChatClient(
             ChatClient.Builder builder, ChatMemory chatMemory,
-            UnitTools unitTools, RecipeTools recipeTools
+            UnitTools unitTools, RecipeTools recipeTools,
+            SearchTools searchTools, FolderTools folderTools
     ) {
         return builder
                 // Set the system prompt for the chat client.
@@ -66,7 +69,9 @@ public class AiChatConfig {
                 // Tools (can be called by the LLM)
                 .defaultTools(
                         unitTools,
-                        recipeTools)
+                        recipeTools,
+                        searchTools,
+                        folderTools)
                 .build();
     }
 
