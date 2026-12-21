@@ -1,0 +1,36 @@
+{
+  "nav": "Admin",
+  "forbidden": {
+    "title": "Kein Zugriff",
+    "description": "Diese Seite ist nur für Administratoren."
+  },
+  "users": {
+    "title": "Benutzer",
+    "description": "Alle registrierten Benutzer und ihre Rezepte",
+    "loadFailed": "Laden der Benutzer fehlgeschlagen",
+    "unknownName": "Unbekannter Benutzer",
+    "openRecipes": "Rezepte anzeigen",
+    "onboardingDone": "Eingerichtet",
+    "onboardingOpen": "Nicht eingerichtet",
+    "columns": {
+      "user": "Benutzer",
+      "recipes": "Rezepte",
+      "onboarding": "Vorlieben"
+    }
+  },
+  "recipes": {
+    "title": "Rezepte von {{name}}",
+    "titleLoading": "Rezepte",
+    "back": "Alle Benutzer",
+    "empty": "Dieser Benutzer hat noch keine Rezepte",
+    "loadFailed": "Laden der Rezepte fehlgeschlagen",
+    "minutes_one": "{{count}} Min.",
+    "minutes_other": "{{count}} Min.",
+    "columns": {
+      "title": "Rezept",
+      "diet": "Ernährung",
+      "cookTime": "Zeit",
+      "difficulty": "Schwierigkeit"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 package de.example.backend.service.mapper;
 
+import de.example.backend.boundary.dto.admin.AdminUserUiDTO;
 import de.example.backend.boundary.dto.ingredient.IngredientUiDTO;
 import de.example.backend.boundary.dto.user.UserAccountUiDTO;
 import de.example.backend.boundary.dto.user.UserUiDTO;
@@ -22,7 +23,27 @@ public abstract class UserMapper {
 
     public abstract UserUiDTO toUiDTO(UserEntity entity, @Context Language language);
 
-    public abstract UserAccountUiDTO toAccountUiDTO(UserEntity entity);
+    /**
+     * The admin flag comes from the token (Keycloak role), not from the database.
+     */
+    public UserAccountUiDTO toAccountUiDTO(UserEntity entity, boolean admin) {
+        UserAccountUiDTO dto = new UserAccountUiDTO();
+        dto.setId(entity.getId());
+        dto.setUsername(entity.getUsername());
+        dto.setEmail(entity.getEmail());
+        dto.setAdmin(admin);
+        dto.setOnboardingCompleted(entity.isOnboardingCompleted());
+        return dto;
+    }
+
+    public AdminUserUiDTO toAdminUiDTO(UserEntity entity, long recipeCount) {
+        return new AdminUserUiDTO(
+                entity.getId(),
+                entity.getUsername(),
+                entity.getEmail(),
+                recipeCount,
+                entity.isOnboardingCompleted());
+    }
 
     /**
      * Applies the preferences of the DTO to an existing user.

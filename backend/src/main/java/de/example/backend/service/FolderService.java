@@ -143,4 +143,17 @@ public class FolderService {
         folderRepository.persist(folder);
     }
 
+    /**
+     * Deletes all folders of the owner (account deletion). Their images are detached and thereby marked as deleted.
+     */
+    @Transactional
+    public void deleteAllOwnedBy(UserEntity owner) {
+        List<FolderEntity> folders = folderRepository.findAllByOwner(owner);
+        for (FolderEntity folder : folders) {
+            accessGuard.assertCanModify(folder, owner);
+            folder.setImage(null);
+        }
+        folderRepository.deleteAll(folders);
+        log.info("Deleted {} folders of user {}", folders.size(), owner.getId());
+    }
 }

@@ -1,0 +1,36 @@
+{
+  "nav": "Admin",
+  "forbidden": {
+    "title": "No access",
+    "description": "This page is only available to administrators."
+  },
+  "users": {
+    "title": "Users",
+    "description": "All registered users and their recipes",
+    "loadFailed": "Loading the users failed",
+    "unknownName": "Unknown user",
+    "openRecipes": "Show recipes",
+    "onboardingDone": "Set up",
+    "onboardingOpen": "Not set up",
+    "columns": {
+      "user": "User",
+      "recipes": "Recipes",
+      "onboarding": "Preferences"
+    }
+  },
+  "recipes": {
+    "title": "Recipes of {{name}}",
+    "titleLoading": "Recipes",
+    "back": "All users",
+    "empty": "This user has no recipes yet",
+    "loadFailed": "Loading the recipes failed",
+    "minutes_one": "{{count}} min",
+    "minutes_other": "{{count}} min",
+    "columns": {
+      "title": "Recipe",
+      "diet": "Diet",
+      "cookTime": "Time",
+      "difficulty": "Difficulty"
+    }
+  }
+}

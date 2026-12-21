@@ -1,6 +1,7 @@
 package de.example.backend.service;
 
 import de.example.backend.boundary.dto.PageUiDTO;
+import de.example.backend.boundary.dto.admin.AdminRecipeUiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeSummaryAiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
@@ -36,9 +37,13 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -239,6 +244,50 @@ public class RecipeService {
         return ingredients
                 .filter(ingredient -> ingredient.getId() == null)
                 .toList();
+    }
+
+    /**
+     * Recipes of one user for the admin overview, newest first.
+     * Only reachable for admins (see SecurityConfig), therefore no AccessGuard.
+     */
+    @Transactional
+    public PageUiDTO<AdminRecipeUiDTO> getPageOfOwnerForAdmin(UUID ownerId, Pageable pageable) {
+        // Unsorted on purpose: the order is fixed in the repository method
+        Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        return PageUiDTO.from(recipeRepository.findAllByOwnerIdOrderByIdDesc(ownerId, unsorted)
+                .map(recipeMapper::toAdminUiDTO));
+    }
+
+    /**
+     * Number of recipes per owner. Owners without recipes are missing in the map.
+     */
+    @Transactional
+    public Map<UUID, Long> countByOwners(Collection<UUID> ownerIds) {
+        if (ownerIds.isEmpty()) {
+            return Map.of();
+        }
+        return recipeRepository.countByOwnerIds(ownerIds).stream()
+                .collect(Collectors.toMap(
+                        RecipeRepository.RecipeCountByOwner::getOwnerId,
+                        RecipeRepository.RecipeCountByOwner::getRecipeCount));
+    }
+
+    /**
+     * Deletes all recipes of the owner (account deletion). Their images are detached and thereby marked as deleted,
+     * steps and ingredient entries are deleted by cascade, folder entries by the foreign key.
+     */
+    @Transactional
+    public void deleteAllOwnedBy(UserEntity owner) {
+        List<RecipeEntity> recipes = recipeRepository.findAllByOwner(owner);
+        for (RecipeEntity recipe : recipes) {
+            accessGuard.assertCanModify(recipe, owner);
+            recipe.getImages().stream()
+                    .map(ImageEntity::getKey)
+                    .toList()
+                    .forEach(recipe::removeImage);
+        }
+        recipeRepository.deleteAll(recipes);
+        log.info("Deleted {} recipes of user {}", recipes.size(), owner.getId());
     }
 
     /**

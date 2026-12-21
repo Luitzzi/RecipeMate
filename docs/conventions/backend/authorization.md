@@ -76,6 +76,23 @@ own. It implements `AccessControlledEntity` directly and **delegates to its pare
 - `ImageStorageService#loadReservedImages` (attach new images) is a query on the uploader and therefore the query form of the
   rule for **unattached** images.
 
+## Roles (admin)
+
+Besides the per entity rules there is one role: the Keycloak realm role `admin` (test user `admin` / `admin`).
+
+| Where              | What                                                                                                  |
+|--------------------|-------------------------------------------------------------------------------------------------------|
+| Keycloak           | Realm role `admin`, sent in the token claim `realm_access.roles`                                      |
+| `SecurityConfig`   | Maps the realm roles to authorities (`admin` → `ROLE_ADMIN`). `/api/admin/**` requires `ROLE_ADMIN` |
+| `AdminUiController`| Read-only overviews (all users, recipes of a user). The only endpoints that bypass `AccessGuard`      |
+| `UserAccountUiDTO` | `admin` flag for the frontend (menu entry, `AdminOnly`). The frontend check is only for display      |
+
+- Access by role is granted **only** at the URL level in `SecurityConfig`. Never grant or deny access based on the
+  role inside a service (`UserService#isCurrentUserAdmin` only reports the flag to the frontend).
+- Admin endpoints are read-only. An admin cannot open or change other users' recipes through the normal endpoints:
+  `AccessGuard` treats an admin like every other user.
+- New admin features go under `/api/admin/**`, so they are covered by the same rule.
+
 ## Lists and queries
 
 The guard works on a loaded entity. For lists, filtering after loading breaks paging and counts, so the rule is applied

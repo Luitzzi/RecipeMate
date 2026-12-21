@@ -9,7 +9,7 @@ import lombok.Setter;
 import java.util.UUID;
 
 /**
- * Account data of a user. Managed in Keycloak, read-only here.
+ * Account data of a user. Username, email and roles are managed in Keycloak, read-only here.
  */
 @Getter
 @Setter
@@ -24,4 +24,14 @@ public class UserAccountUiDTO {
 
     @Nullable
     private String email;
+
+    /**
+     * The user has the Keycloak realm role "admin" and may open the admin pages.
+     */
+    private boolean admin;
+
+    /**
+     * false: the frontend shows the preferences wizard.
+     */
+    private boolean onboardingCompleted;
 }

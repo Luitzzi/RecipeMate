@@ -9,6 +9,7 @@ import jakarta.annotation.Nullable;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
@@ -98,8 +99,28 @@ public class UserEntity {
             inverseJoinColumns = @JoinColumn(name = "ingredient_id"))
     private Set<IngredientEntity> dislikedIngredients = new HashSet<>();
 
+    /**
+     * When the user finished or skipped the preferences wizard. null: the wizard is shown on the next visit.
+     */
+    @Nullable
+    @Setter(AccessLevel.NONE)
+    private Instant onboardingCompletedAt;
+
     public UserEntity(UUID id) {
         this.id = id;
+    }
+
+    public boolean isOnboardingCompleted() {
+        return onboardingCompletedAt != null;
+    }
+
+    /**
+     * Marks the wizard as done. Keeps the first timestamp if called again.
+     */
+    public void completeOnboarding(Instant completedAt) {
+        if (onboardingCompletedAt == null) {
+            onboardingCompletedAt = completedAt;
+        }
     }
 
     /**

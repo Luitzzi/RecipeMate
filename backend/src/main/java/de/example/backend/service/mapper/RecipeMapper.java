@@ -1,5 +1,6 @@
 package de.example.backend.service.mapper;
 
+import de.example.backend.boundary.dto.admin.AdminRecipeUiDTO;
 import de.example.backend.boundary.dto.recipe.*;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeSummaryAiDTO;
@@ -43,6 +44,8 @@ public abstract class RecipeMapper {
     @Mapping(target = "imageKeys", source = "images")
     @Mapping(target = "editable", ignore = true)
     protected abstract RecipeUiDTO toUiDTO(RecipeEntity entity, @Context Language language);
+
+    public abstract AdminRecipeUiDTO toAdminUiDTO(RecipeEntity entity);
 
     // Image keys are only for new images, existing ones can not be reused
     @Mapping(target = "imageKeys", ignore = true)

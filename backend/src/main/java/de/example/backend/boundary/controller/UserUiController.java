@@ -9,14 +9,13 @@ import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/users/me")
 @RequiredArgsConstructor
-@Tag(name = "Users", description = "Read and update the profile of the current user")
+@Tag(name = "Users", description = "Read, update and delete the profile of the current user")
 public class UserUiController {
 
     private final UserService userService;
@@ -25,6 +24,19 @@ public class UserUiController {
     @Operation(summary = "Get the account (username, email) of the current user")
     public UserAccountUiDTO getAccount() {
         return userService.getCurrentAccount();
+    }
+
+    @PostMapping("/onboarding/complete")
+    @Operation(summary = "Mark the preferences wizard as finished or skipped")
+    public UserAccountUiDTO completeOnboarding() {
+        return userService.completeOnboarding(userService.getCurrentUserId());
+    }
+
+    @DeleteMapping
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    @Operation(summary = "Delete the current user with all its data and its Keycloak account")
+    public void deleteAccount() {
+        userService.deleteAccount(userService.getCurrentUserId());
     }
 
     @GetMapping("/preferences")

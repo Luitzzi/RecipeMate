@@ -6,6 +6,8 @@ import {
   RouterProvider,
 } from "react-router";
 
+import { AdminUserRecipesPage } from "#/page/admin/AdminUserRecipesPage.tsx";
+import { AdminUsersPage } from "#/page/admin/AdminUsersPage.tsx";
 import FeedPage from "#/page/feed/FeedPage.tsx";
 import { MealPreppingPage } from "#/page/meal-prepping/MealPreppingPage.tsx";
 import { ProfilePage } from "#/page/profile/ProfilePage.tsx";
@@ -42,6 +44,11 @@ const createRouter = () =>
         <Route path={"/meal-prepping"} element={<MealPreppingPage />} />
         <Route path={"/shopping-list"} element={<ShoppingListPage />} />
         <Route path={"/profile"} element={<ProfilePage />} />
+        <Route path={"/admin"} element={<AdminUsersPage />} />
+        <Route
+          path={"/admin/users/:userId"}
+          element={<AdminUserRecipesPage />}
+        />
 
         <Route path={"/test"} element={<TestPage />} />
         <Route path={"/docs"} element={<DocsPage />} />

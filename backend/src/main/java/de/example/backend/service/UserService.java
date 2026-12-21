@@ -1,8 +1,13 @@
 package de.example.backend.service;
 
+import java.time.Instant;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.oauth2.core.oidc.StandardClaimNames;
@@ -11,13 +16,20 @@ import org.springframework.security.oauth2.server.resource.authentication.JwtAut
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import de.example.backend.boundary.dto.PageUiDTO;
+import de.example.backend.boundary.dto.admin.AdminUserUiDTO;
 import de.example.backend.boundary.dto.user.UserAccountUiDTO;
+import de.example.backend.config.SecurityConfig;
 import de.example.backend.boundary.dto.user.UserUiDTO;
 import de.example.backend.entity.Language;
 import de.example.backend.entity.recipe.Diet;
+import de.example.backend.entity.user.DeletedAccountEntity;
 import de.example.backend.entity.user.UserEntity;
+import de.example.backend.repository.DeletedAccountRepository;
 import de.example.backend.repository.UserRepository;
 import de.example.backend.service.exception.user.UserNotFoundException;
+import de.example.backend.service.image_storage.ImageStorageService;
+import de.example.backend.service.keycloak.KeycloakAdminClient;
 import de.example.backend.service.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -40,7 +52,13 @@ public class UserService {
             UUID.fromString("00000000-0000-0000-0000-000000000002"), "testuser2", "test2@example.com");
 
     private final UserRepository userRepository;
+    private final DeletedAccountRepository deletedAccountRepository;
     private final UserMapper userMapper;
+    private final FolderService folderService;
+    private final RecipeService recipeService;
+    private final IngredientService ingredientService;
+    private final ImageStorageService imageStorageService;
+    private final KeycloakAdminClient keycloakAdminClient;
 
     @Transactional
     public void createTestUsersIfMissing() {
@@ -94,7 +112,72 @@ public class UserService {
      */
     @Transactional(readOnly = true)
     public UserAccountUiDTO getCurrentAccount() {
-        return userMapper.toAccountUiDTO(load(getCurrentUserId()));
+        return userMapper.toAccountUiDTO(load(getCurrentUserId()), isCurrentUserAdmin());
+    }
+
+    /**
+     * Whether the token of the logged-in user contains the Keycloak realm role "admin".
+     */
+    public boolean isCurrentUserAdmin() {
+        String adminAuthority = "ROLE_" + SecurityConfig.ADMIN_ROLE;
+        return SecurityContextHolder.getContext().getAuthentication().getAuthorities().stream()
+                .anyMatch(authority -> adminAuthority.equals(authority.getAuthority()));
+    }
+
+    /**
+     * The user finished or skipped the preferences wizard, it is not shown again.
+     */
+    @Transactional
+    public UserAccountUiDTO completeOnboarding(UUID userId) {
+        UserEntity user = load(userId);
+        user.completeOnboarding(Instant.now());
+        return userMapper.toAccountUiDTO(user, isCurrentUserAdmin());
+    }
+
+    /**
+     * Deletes the user with all its data and at the end the Keycloak account.
+     * If Keycloak fails, the transaction is rolled back and nothing is deleted.
+     */
+    @Transactional
+    public void deleteAccount(UUID userId) {
+        UserEntity user = load(userId);
+        folderService.deleteAllOwnedBy(user);
+        recipeService.deleteAllOwnedBy(user);
+        ingredientService.deleteAllCustomOf(user);
+        imageStorageService.deleteAllOf(user);
+        userRepository.delete(user);
+        // otherwise the still valid token would create the user again
+        deletedAccountRepository.persist(new DeletedAccountEntity(userId, Instant.now()));
+        // flush before Keycloak, so DB errors happen first
+        userRepository.flush();
+        keycloakAdminClient.deleteUser(userId);
+        log.info("Deleted user {} with all its data", userId);
+    }
+
+    /**
+     * All users with their number of recipes, for the admin overview.
+     * Only reachable for admins (see SecurityConfig).
+     */
+    @Transactional(readOnly = true)
+    public PageUiDTO<AdminUserUiDTO> getPageForAdmin(Pageable pageable) {
+        // Unsorted on purpose: the order is fixed in the repository method
+        Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        Page<UserEntity> users = userRepository.findAllByOrderByUsernameAscIdAsc(unsorted);
+        Map<UUID, Long> recipeCounts = recipeService.countByOwners(
+                users.getContent().stream().map(UserEntity::getId).toList());
+        return PageUiDTO.from(users.map(user ->
+                userMapper.toAdminUiDTO(user, recipeCounts.getOrDefault(user.getId(), 0L))));
+    }
+
+    /**
+     * One user for the admin overview of its recipes.
+     * Only reachable for admins (see SecurityConfig).
+     */
+    @Transactional(readOnly = true)
+    public AdminUserUiDTO getForAdmin(UUID userId) {
+        UserEntity user = load(userId);
+        long recipeCount = recipeService.countByOwners(List.of(userId)).getOrDefault(userId, 0L);
+        return userMapper.toAdminUiDTO(user, recipeCount);
     }
 
     @Transactional

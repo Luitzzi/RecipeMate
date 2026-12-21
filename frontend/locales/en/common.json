@@ -18,15 +18,27 @@
       "saved": "Preferences saved",
       "saveFailed": "Saving failed",
       "loadFailed": "Loading the preferences failed",
+      "dietRequired": "Please choose a diet",
+      "multipleHint": "Select as many as you like",
+      "dislikedIngredientsHint": "Mate avoids these ingredients in suggestions",
+      "dislikedIngredientsPlaceholder": "Search ingredients",
       "dislikedIngredients": "Disliked ingredients",
       "newsletterEnabled": "Weekly newsletter",
       "newsletterEnabledHelp": "Every Monday you receive an email with a random recipe."
     },
     "info": {
-      "title": "Personal details",
-      "username": "Username",
-      "email": "Email",
-      "logout": "Log out"
+      "logout": "Log out",
+      "adminRole": "Administrator",
+      "managedByKeycloak": "Username and email are managed in your login account"
+    },
+    "deleteAccount": {
+      "title": "Delete account",
+      "description": "Deletes your account with all recipes, folders and images. This cannot be undone.",
+      "button": "Delete account",
+      "confirmTitle": "Really delete your account?",
+      "confirmContent": "All your recipes, folders, images and preferences are deleted permanently, together with your login.",
+      "confirmOk": "Delete permanently",
+      "failed": "Deleting the account failed"
     }
   },
   "enums": {

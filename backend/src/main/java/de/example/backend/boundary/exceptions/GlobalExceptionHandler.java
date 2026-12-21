@@ -24,6 +24,7 @@ import com.anthropic.errors.AnthropicException;
 import com.anthropic.errors.AnthropicServiceException;
 
 import de.example.backend.service.exception.chat.ChatResponseFailedException;
+import de.example.backend.service.exception.user.AccountDeletionFailedException;
 import de.example.backend.service.exception.user.UserNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
@@ -60,6 +61,15 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
     ProblemDetail handleUserNotFound(UserNotFoundException ex) {
         ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.NOT_FOUND, ex.getMessage());
         problem.setTitle("User not found");
+        return problem;
+    }
+
+    @ExceptionHandler(AccountDeletionFailedException.class)
+    ProblemDetail handleAccountDeletionFailed(AccountDeletionFailedException ex) {
+        log.error("Account deletion failed", ex);
+        ProblemDetail problem = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_GATEWAY,
+                "The account could not be deleted. Please try again later.");
+        problem.setTitle("Account deletion failed");
         return problem;
     }
 

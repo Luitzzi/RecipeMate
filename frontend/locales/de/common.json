@@ -18,15 +18,27 @@
       "saved": "Vorlieben gespeichert",
       "saveFailed": "Speichern fehlgeschlagen",
       "loadFailed": "Laden der Vorlieben fehlgeschlagen",
+      "dietRequired": "Bitte wähle eine Ernährungsform",
+      "multipleHint": "Wähle so viele aus, wie du magst",
+      "dislikedIngredientsHint": "Mate vermeidet diese Zutaten in Vorschlägen",
+      "dislikedIngredientsPlaceholder": "Zutaten suchen",
       "dislikedIngredients": "Abgelehnte Zutaten",
       "newsletterEnabled": "Wöchentlicher Newsletter",
       "newsletterEnabledHelp": "Jeden Montag erhältst du eine E-Mail mit einem zufälligen Rezept."
     },
     "info": {
-      "title": "Persönliche Daten",
-      "username": "Benutzername",
-      "email": "E-Mail",
-      "logout": "Abmelden"
+      "logout": "Abmelden",
+      "adminRole": "Administrator",
+      "managedByKeycloak": "Benutzername und E-Mail werden in deinem Login-Konto verwaltet"
+    },
+    "deleteAccount": {
+      "title": "Account löschen",
+      "description": "Löscht deinen Account mit allen Rezepten, Ordnern und Bildern. Das kann nicht rückgängig gemacht werden.",
+      "button": "Account löschen",
+      "confirmTitle": "Account wirklich löschen?",
+      "confirmContent": "Alle deine Rezepte, Ordner, Bilder und Vorlieben werden endgültig gelöscht, zusammen mit deinem Login.",
+      "confirmOk": "Endgültig löschen",
+      "failed": "Löschen des Accounts fehlgeschlagen"
     }
   },
   "enums": {

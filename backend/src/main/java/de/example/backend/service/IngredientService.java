@@ -15,6 +15,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.Resource;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.Collection;
@@ -96,5 +97,17 @@ public class IngredientService {
         if (!allergens.isBlank())
             Arrays.stream(allergens.split(";")).map(Allergen::valueOf).forEach(result::add);
         return result;
+    }
+
+    /**
+     * Deletes the custom ingredients of the user (account deletion).
+     * Custom ingredients are only visible to their creator, so only the user's own recipes used them.
+     * Delete those recipes first.
+     */
+    @Transactional
+    public void deleteAllCustomOf(UserEntity user) {
+        List<IngredientEntity> customIngredients = ingredientRepository.findAllByCreatedBy(user);
+        ingredientRepository.deleteAll(customIngredients);
+        log.info("Deleted {} custom ingredients of user {}", customIngredients.size(), user.getId());
     }
 }
