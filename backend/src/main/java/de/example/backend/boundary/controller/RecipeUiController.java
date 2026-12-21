@@ -82,4 +82,38 @@ public class RecipeUiController {
                 .toUri();
         return ResponseEntity.created(location).body(created);
     }
+
+    @PostMapping("/{id}/copy")
+    @Operation(summary = "Create a copy of a recipe with the changes of the DTO. The copy belongs to the current user "
+            + "and replaces the recipe in the folder")
+    public ResponseEntity<RecipeUiDTO> copyAndModify(
+            @PathVariable Long id,
+            @RequestParam Long folderId,
+            @RequestBody @Valid RecipeUiDTO recipeUiDTO) {
+        UserEntity user = userService.getCurrentUser();
+        RecipeUiDTO copy = recipeService.copyAndModify(id, recipeUiDTO, folderId, user);
+        URI location = ServletUriComponentsBuilder
+                .fromCurrentContextPath()
+                .path("/api/recipies/{id}")
+                .buildAndExpand(copy.getId())
+                .toUri();
+        return ResponseEntity.created(location).body(copy);
+    }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "Delete a recipe of the current user. Recipes of others can only be removed from a folder")
+    public ResponseEntity<Void> delete(@PathVariable Long id) {
+        UserEntity user = userService.getCurrentUser();
+        recipeService.delete(id, user);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/{id}")
+    @Operation(summary = "Update a recipe")
+    public RecipeUiDTO update(
+            @PathVariable Long id,
+            @RequestBody @Valid RecipeUiDTO recipeUiDTO) {
+        UserEntity user = userService.getCurrentUser();
+        return recipeService.update(id, recipeUiDTO, user);
+    }
 }

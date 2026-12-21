@@ -98,5 +98,12 @@
       "MOLLUSCS": "Molluscs",
       "LACTOSE": "Lactose"
     }
+  },
+  "recipeCard": {
+    "folder": "Folder",
+    "rating": "Rating",
+    "difficulty": "Difficulty",
+    "spiciness": "Spiciness",
+    "menu": "More"
   }
 }

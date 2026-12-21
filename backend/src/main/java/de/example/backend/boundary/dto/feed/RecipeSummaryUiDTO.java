@@ -24,4 +24,8 @@ public class RecipeSummaryUiDTO {
     /* Presigned download url of the first recipe image. Null if the recipe has no image. */
     @Nullable
     private final String coverImageUrl;
+
+    /* Average of all ratings (1-5). Null if the recipe is not rated yet. */
+    @Nullable
+    private final Float averageRating;
 }

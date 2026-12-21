@@ -12,5 +12,6 @@ public record RecipeSummaryProjection(
         Integer cookTimeInMinutes,
         Integer difficulty,
         Diet diet,
-        @Nullable String coverImageKey) {
+        @Nullable String coverImageKey,
+        @Nullable Float averageRating) {
 }

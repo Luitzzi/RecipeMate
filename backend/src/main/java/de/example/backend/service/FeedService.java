@@ -28,7 +28,9 @@ import java.util.Set;
 public class FeedService {
 
     // TODO OSA: Add a FAVORITES section as soon as favorites exist in the data model
-    /** Sections of the feed, top to bottom. */
+    /**
+     * Sections of the feed, top to bottom.
+     */
     private static final List<FeedSection> SECTIONS = List.of(
             FeedSection.recent(),
             FeedSection.property(RecipeProperty.BREAKFAST),
@@ -63,7 +65,7 @@ public class FeedService {
      * @throws InvalidFeedSectionException If the property does not match the type
      */
     public PageUiDTO<RecipeSummaryUiDTO> getSectionPage(FeedSectionType type, @Nullable RecipeProperty property,
-            UserEntity subject, Pageable pageable) {
+                                                        UserEntity subject, Pageable pageable) {
         return getPage(FeedSection.of(type, property), subject, pageable);
     }
 
@@ -76,7 +78,7 @@ public class FeedService {
                 .map(RecipeSummaryProjection::coverImageKey)
                 .filter(Objects::nonNull)
                 .toList();
-        Map<String, String> coverImageUrls = imageStorageService.createDownloadUrls(coverImageKeys, subject);
+        Map<String, String> coverImageUrls = imageStorageService.getDownloadUrls(coverImageKeys, subject);
 
         return PageUiDTO.from(recipes.map(recipe -> toSummaryUiDTO(recipe, coverImageUrls)));
     }
@@ -90,7 +92,8 @@ public class FeedService {
                 recipe.cookTimeInMinutes(),
                 recipe.difficulty(),
                 recipe.diet(),
-                coverImageUrl);
+                coverImageUrl,
+                recipe.averageRating());
     }
 
     private record FeedSection(FeedSectionType type, @Nullable RecipeProperty property) {
@@ -115,7 +118,9 @@ public class FeedService {
             return new FeedSection(type, property);
         }
 
-        /** Properties the recipes of the section must have. Empty for RECENT, so it contains all recipes. */
+        /**
+         * Properties the recipes of the section must have. Empty for RECENT, so it contains all recipes.
+         */
         Set<RecipeProperty> properties() {
             return property != null ? Set.of(property) : Set.of();
         }

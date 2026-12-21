@@ -21,6 +21,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 @Slf4j
@@ -64,6 +65,11 @@ public class IngredientService {
         return ingredientRepository.persistAll(ingredients);
     }
 
+    /**
+     * Create all ingredients from a CSV file.
+     *
+     * @return Amount of created ingredients
+     */
     public int importStandingDataIngredients(Resource ingredientsCsv) {
         List<IngredientEntity> ingredients = StandingDataCsvReader.readRows(ingredientsCsv, 5).stream()
                 .map(this::toStandingDataIngredient)

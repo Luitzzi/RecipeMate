@@ -21,7 +21,7 @@ public class RecipeAiDTO extends RecipeDTO {
 
     @NotNull
     @JsonPropertyDescription("The order of the list defines the position")
-    private List<@Valid @NotNull RecipeIngredientAiDTO> ingredients = new ArrayList<>();
+    private List<@Valid @NotNull RecipeIngredientAiValuesDTO> ingredients = new ArrayList<>();
 
     // Ingredients are referenced by name, so duplicates can not be detected via the
     // ingredient id

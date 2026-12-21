@@ -1,24 +1,10 @@
 import { Button, Flex } from "antd";
-import { Carrot, Drumstick, Fish, type LucideIcon, Vegan } from "lucide-react";
 
+import { DIET_COLORS, DIET_ICONS } from "#/common/dietDisplay.ts";
 import { DIET_OPTIONS } from "#/common/enumOptions.ts";
 import { Diet } from "#/generated/interface-api.ts";
 import { isStricterDiet } from "#/page/recipe_creation/utils/dietUtils.ts";
 import { tokens } from "#/theme/tokens.ts";
-
-const DIET_ICONS: Record<Diet, LucideIcon> = {
-  [Diet.VEGAN]: Vegan,
-  [Diet.VEGETARIAN]: Carrot,
-  [Diet.PESCATARIAN]: Fish,
-  [Diet.OMNIVORE]: Drumstick,
-};
-
-const DIET_COLORS: Record<Diet, string> = {
-  [Diet.VEGAN]: tokens.color.diet.vegan,
-  [Diet.VEGETARIAN]: tokens.color.diet.vegetarian,
-  [Diet.PESCATARIAN]: tokens.color.diet.pescatarian,
-  [Diet.OMNIVORE]: tokens.color.diet.omnivore,
-};
 
 export type DietSelectProps = {
   // value, onChange and id are injected by the surrounding Form.Item

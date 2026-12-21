@@ -41,6 +41,7 @@ public abstract class RecipeMapper {
     }
 
     @Mapping(target = "imageKeys", source = "images")
+    @Mapping(target = "editable", ignore = true)
     protected abstract RecipeUiDTO toUiDTO(RecipeEntity entity, @Context Language language);
 
     // Image keys are only for new images, existing ones can not be reused
@@ -99,7 +100,8 @@ public abstract class RecipeMapper {
      */
     private RecipeEntity toCommonEntity(RecipeDTO dto, @Nullable UserEntity owner) {
         RecipeEntity recipeEntity = new RecipeEntity();
-        addSteps(recipeEntity, dto.getSteps());
+        List<RecipeStepEntity> steps = recipeStepMapper.toEntities(dto.getSteps());
+        recipeEntity.addSteps(steps);
         recipeEntity.addCuisines(dto.getCuisines());
         recipeEntity.addProperties(dto.getProperties());
 
@@ -114,7 +116,7 @@ public abstract class RecipeMapper {
         return recipeEntity;
     }
 
-    private <T extends RecipeIngredientDTO> void addIngredients(
+    private <T extends RecipeIngredientValuesDTO> void addIngredients(
             RecipeEntity recipeEntity,
             List<T> recipeIngredientDTOs,
             Function<T, IngredientEntity> resolveIngredient) {
@@ -125,17 +127,6 @@ public abstract class RecipeMapper {
                     recipeIngredientDTO.getAmount(),
                     recipeIngredientDTO.getUnit(),
                     position);
-            position++;
-        }
-    }
-
-    private void addSteps(
-            RecipeEntity recipeEntity,
-            List<RecipeStepDTO> stepDTOs) {
-        int position = 0;
-        for (RecipeStepDTO stepDTO : stepDTOs) {
-            RecipeStepEntity stepEntity = recipeStepMapper.toEntity(stepDTO);
-            recipeEntity.addStep(stepEntity, position);
             position++;
         }
     }

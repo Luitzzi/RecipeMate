@@ -9,6 +9,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.Collection;
+import java.util.List;
+
 @RestController
 @RequestMapping("/api/images")
 @Tag(name = "Image storage", description = "Request upload and download urls")
@@ -31,6 +34,14 @@ public class ImageUiController {
     public ImageUrlUiDTO getDownloadUrl(
             @RequestParam String key) {
         UserEntity user = userService.getCurrentUser();
-        return imageStorageService.createDownloadUrl(key, user);
+        return imageStorageService.getDownloadUrl(key, user);
+    }
+
+    @PostMapping("/downloadUrls")
+    @Operation(summary = "Get multiple download urls sorted by imageKeys.")
+    public List<ImageUrlUiDTO> getSortedDownloadUrls(
+            @RequestBody List<String> imageKeys) {
+        UserEntity user = userService.getCurrentUser();
+        return imageStorageService.getSortedDownloadUrls(imageKeys, user);
     }
 }

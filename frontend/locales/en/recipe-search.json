@@ -1,0 +1,13 @@
+{
+  "results": "Results",
+  "resultsInFolder": "Results in \"{{name}}\"",
+  "found_one": "{{count}} recipe found",
+  "found_other": "{{count}} recipes found",
+  "filters": {
+    "folder": "Folder: {{name}}",
+    "folderUnknown": "Folder",
+    "title": "Title: {{title}}",
+    "language": "Language: {{language}}",
+    "maxCookTime": "Up to {{minutes}} min"
+  }
+}

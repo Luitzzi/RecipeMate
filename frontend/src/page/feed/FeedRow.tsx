@@ -7,8 +7,9 @@ import {
   FeedSectionType,
   type FeedSectionUiDTO,
 } from "#/generated/interface-api.ts";
-import { FeedRecipeCard } from "#/page/feed/FeedRecipeCard.tsx";
 import { useFeedSectionPages } from "#/page/feed/useFeedSectionPages.ts";
+import { RecipeCard } from "#/page/recipe_search/components/RecipeCard.tsx";
+import { useRecipeCornerActions } from "#/page/recipe_search/hooks/useRecipeCornerActions.tsx";
 import { tokens } from "#/theme/tokens.ts";
 import { FolderOutlined } from "@ant-design/icons";
 import { MediaCard } from "#/common/components/MediaCard.tsx";
@@ -17,6 +18,9 @@ import { ChefHat } from "lucide-react";
 
 /** Distance to the end of the row at which the next page is loaded. */
 const LOAD_MORE_THRESHOLD_PX = 400;
+
+// TODO: No design token exists for this value yet. Taken from the former feed card.
+const CARD_WIDTH = 240;
 
 type FeedRowProps = {
   section: FeedSectionUiDTO;
@@ -32,6 +36,8 @@ export const FeedRow = ({ section }: FeedRowProps) => {
   const { t: tEnums } = useTranslation("enums");
 
   const navigate = useNavigate();
+  // In the feed the corner action of a card adds the recipe to a folder
+  const recipeActions = useRecipeCornerActions("feed");
 
   const { recipes, loading, error, hasMore, loadNext } =
     useFeedSectionPages(section);
@@ -85,7 +91,14 @@ export const FeedRow = ({ section }: FeedRowProps) => {
         gap={tokens.gap.large}
       >
         {recipes.map((recipe) => (
-          <FeedRecipeCard key={recipe.id} recipe={recipe} />
+          <div key={recipe.id} style={{ flex: `0 0 ${CARD_WIDTH}px` }}>
+            <RecipeCard
+              recipe={recipe}
+              imageUrl={recipe.coverImageUrl}
+              action={recipeActions.getAction(recipe)}
+              onClick={() => navigate(`/recipe/${recipe.id}`)}
+            />
+          </div>
         ))}
 
         {loading && (
@@ -94,6 +107,7 @@ export const FeedRow = ({ section }: FeedRowProps) => {
           </Flex>
         )}
       </Flex>
+      {recipeActions.Modal}
     </div>
   );
 };

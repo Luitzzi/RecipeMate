@@ -118,6 +118,17 @@ public class FolderService {
         folderRepository.persist(folder);
     }
 
+    /**
+     * Removes a recipe from all folders of the user, e.g. because it is deleted.
+     */
+    @Transactional
+    public void removeRecipeFromFolders(RecipeEntity recipe, UserEntity subject) {
+        folderRepository.findAllByRecipesIdAndOwner(recipe.getId(), subject).forEach(folder -> {
+            accessGuard.assertCanModify(folder, subject);
+            folder.removeRecipe(recipe);
+        });
+    }
+
     @Transactional
     public void removeRecipe(Long folderId, Long recipeId, UserEntity subject) {
         FolderEntity folder = folderRepository.findById(folderId)

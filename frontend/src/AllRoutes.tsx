@@ -38,6 +38,7 @@ const createRouter = () =>
         />
         <Route path={"/recipe-search"} element={<RecipeSearchPage />} />
         <Route path={"/recipe-creation"} element={<RecipeCreationPage />} />
+        <Route path={"/edit/:id"} element={<RecipeCreationPage />} />
         <Route path={"/meal-prepping"} element={<MealPreppingPage />} />
         <Route path={"/shopping-list"} element={<ShoppingListPage />} />
         <Route path={"/profile"} element={<ProfilePage />} />

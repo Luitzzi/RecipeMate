@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public abstract class RecipeIngredientDTO {
+public abstract class RecipeIngredientValuesDTO {
 
     @Nullable
     @PositiveOrZero

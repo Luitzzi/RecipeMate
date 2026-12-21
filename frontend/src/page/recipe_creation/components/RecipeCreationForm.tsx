@@ -9,6 +9,7 @@ import {
   Upload,
   type UploadFile,
 } from "antd";
+import { useNavigate } from "react-router";
 
 import { useApi } from "#/api/apiContext.ts";
 import { SectionHeader } from "#/common/components/SectionHeader.tsx";
@@ -36,12 +37,25 @@ import {
   toRecipeUiDTO,
 } from "#/page/recipe_creation/utils/recipeMapper.ts";
 import { tokens } from "#/theme/tokens.ts";
-import { useNavigate } from "react-router";
-import { Diet } from "#/generated/interface-api.ts";
 
-export const RecipeCreationForm = () => {
+export type RecipeCreationFormProps = {
+  /** Id of the recipe to edit, undefined to create a new one */
+  id: number | undefined;
+  /** Saving creates a copy of the recipe for the user instead of updating it */
+  copyOnSave?: boolean;
+  /** The folder in which the copy replaces the recipe. Required if `copyOnSave` is set. */
+  folderId?: number;
+  initialValues: RecipeCreationFormValues;
+};
+
+export const RecipeCreationForm = ({
+  id,
+  copyOnSave = false,
+  folderId,
+  initialValues,
+}: RecipeCreationFormProps) => {
   const [form] = Form.useForm<RecipeCreationFormValues>();
-  const { ingredient, recipe } = useApi();
+  const api = useApi();
   const notify = useNotification();
   const navigate = useNavigate();
   const { requiredDiet, chooseDiet } = useDietSelection(form);
@@ -54,28 +68,41 @@ export const RecipeCreationForm = () => {
 
   const saveRecipe = () => {
     const formValues = form.getFieldsValue(true);
-    const recipeToCreate = toRecipeUiDTO(formValues);
-    recipe
-      .create(recipeToCreate)
-      .then((createdRecipe) => {
-        notify.success({ title: "Rezept wurde erfolgreich erstellt" });
-        navigate("/recipe/" + createdRecipe.id);
-      })
-      .catch(() => notify.error({ title: "Rezept-Erstellung fehlgeschlagen" }));
+    const resultingRecipe = toRecipeUiDTO(formValues);
+    if (id !== undefined) {
+      const save = copyOnSave
+        ? api.recipe.copyAndModify(id, resultingRecipe, { folderId: folderId! })
+        : api.recipe.update(id, resultingRecipe);
+      save
+        .then((updatedRecipe) => {
+          notify.success({
+            title: copyOnSave
+              ? "Eine eigene Kopie des Rezepts wurde erstellt"
+              : "Rezept wurde erfolgreich modifiziert",
+          });
+          navigate("/recipe/" + updatedRecipe.id);
+        })
+        .catch(() =>
+          notify.error({ title: "Rezept-Modifizierung fehlgeschlagen" }),
+        );
+    } else {
+      api.recipe
+        .create(resultingRecipe)
+        .then((createdRecipe) => {
+          notify.success({ title: "Rezept wurde erfolgreich erstellt" });
+          navigate("/recipe/" + createdRecipe.id);
+        })
+        .catch(() =>
+          notify.error({ title: "Rezept-Erstellung fehlgeschlagen" }),
+        );
+    }
   };
 
   return (
     <Form
       form={form}
       layout={"vertical"}
-      initialValues={
-        {
-          images: [],
-          ingredients: [],
-          steps: [],
-          categories: { diet: Diet.VEGAN, cuisine: [], properties: [] },
-        } satisfies RecipeCreationFormValues
-      }
+      initialValues={initialValues}
       onFinish={saveRecipe}
       onFinishFailed={() =>
         notify.error({
@@ -145,7 +172,7 @@ export const RecipeCreationForm = () => {
       </Flex>
 
       <SectionHeader title={"Ingredients"} />
-      <IngredientSelectionList form={form} ingredientClient={ingredient} />
+      <IngredientSelectionList form={form} ingredientClient={api.ingredient} />
 
       <SectionHeader title={"Preferences"} />
       <Flex vertical gap={tokens.gap.small}>

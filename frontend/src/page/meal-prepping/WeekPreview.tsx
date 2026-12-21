@@ -26,14 +26,14 @@ const DAY_CARD_MIN_WIDTH = 152;
  */
 export const WeekPreview = () => {
   const { t } = useTranslation("mealPrepping");
-  const { mealPrepping } = useApi();
+  const api = useApi();
   const navigate = useNavigate();
   // Desktop shows the whole week in equal columns, mobile scrolls horizontally
   const wide = !!Grid.useBreakpoint().md;
 
   const [days, loading, error] = useFetch(
     () =>
-      mealPrepping.getPreview({
+      api.mealPrep.getPreview({
         from: toDateKey(startOfWeek(dayjs())),
         days: DAYS_PER_WEEK,
       }),

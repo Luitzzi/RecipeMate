@@ -98,5 +98,12 @@
       "MOLLUSCS": "Weichtiere",
       "LACTOSE": "Laktose"
     }
+  },
+  "recipeCard": {
+    "folder": "Ordner",
+    "rating": "Bewertung",
+    "difficulty": "Schwierigkeit",
+    "spiciness": "Schärfe",
+    "menu": "Mehr"
   }
 }

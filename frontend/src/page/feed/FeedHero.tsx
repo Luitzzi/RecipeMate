@@ -1,11 +1,13 @@
 import { Button, Flex, Grid, Input, Typography } from "antd";
-import { Search, Sparkles } from "lucide-react";
+import { Search, SlidersHorizontal, Sparkles } from "lucide-react";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAiChatOpen } from "#/page/ai_chat/aiChatOpenContext.ts";
 import { AssistantCard } from "#/page/feed/AssistantCard.tsx";
 import { QuickFilters } from "#/page/feed/QuickFilters.tsx";
 import { useOpenRecipeSearch } from "#/page/feed/useOpenRecipeSearch.ts";
+import { RecipeTitleAutoComplete } from "#/page/recipe_search/components/RecipeTitleAutoComplete.tsx";
 import { tokens } from "#/theme/tokens.ts";
 
 const greetingKey = (hour: number) => {
@@ -23,12 +25,13 @@ export const FeedHero = () => {
   const screens = Grid.useBreakpoint();
   const { setOpen } = useAiChatOpen();
   const openRecipeSearch = useOpenRecipeSearch();
+  const [title, setTitle] = useState("");
 
   const wide = !!screens.md;
 
   const search = (value: string) => {
-    const title = value.trim();
-    openRecipeSearch(title ? { title } : {});
+    const trimmed = value.trim();
+    openRecipeSearch(trimmed ? { title: trimmed } : {});
   };
 
   return (
@@ -59,18 +62,41 @@ export const FeedHero = () => {
           )}
         </Flex>
 
-        <Input
-          size="large"
-          allowClear
-          placeholder={t("hero.searchPlaceholder")}
-          prefix={
-            <Search
-              size={tokens.iconSize.medium}
-              color={tokens.color.text.tertiary}
+        <Flex gap={tokens.gap.small}>
+          <RecipeTitleAutoComplete
+            size="large"
+            style={{ flex: 1, minWidth: 0 }}
+            value={title}
+            onChange={setTitle}
+            // A suggestion is searched right away. Enter without a selected suggestion searches the typed title.
+            onSelect={search}
+            defaultActiveFirstOption={false}
+            onKeyDown={(event) => {
+              if (event.key === "Enter" && !event.defaultPrevented)
+                search(title);
+            }}
+          >
+            <Input
+              size="large"
+              allowClear
+              placeholder={t("hero.searchPlaceholder")}
+              prefix={
+                <Search
+                  size={tokens.iconSize.medium}
+                  color={tokens.color.text.tertiary}
+                />
+              }
             />
-          }
-          onPressEnter={(event) => search(event.currentTarget.value)}
-        />
+          </RecipeTitleAutoComplete>
+          <Button
+            size="large"
+            icon={<SlidersHorizontal size={tokens.iconSize.medium} />}
+            aria-label={t("hero.openSearch")}
+            onClick={() => openRecipeSearch({})}
+          >
+            {wide && t("hero.openSearch")}
+          </Button>
+        </Flex>
 
         <QuickFilters />
       </Flex>
