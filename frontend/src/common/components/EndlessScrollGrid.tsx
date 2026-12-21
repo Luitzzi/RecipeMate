@@ -1,12 +1,27 @@
-import { Empty, Flex, Spin } from "antd";
+import { Empty, Flex, Grid, Spin } from "antd";
 import { Children, type ReactNode, useEffect, useRef } from "react";
 
 import { tokens } from "#/theme/tokens.ts";
 
+type Breakpoint = "xs" | "sm" | "md" | "lg" | "xl";
+
+/** Columns per antd breakpoint, like shopping pages: cards fill their column, so their size only resets at these breakpoints. */
+const DEFAULT_COLUMNS: Record<Breakpoint, number> = {
+  xs: 2,
+  sm: 3,
+  md: 3,
+  lg: 4,
+  xl: 5, // the page box stops growing at tokens.layout.maxWidth, so xxl needs no own count
+};
+
+/** Distance to the end of the grid at which the next page is loaded. */
+const LOAD_MORE_MARGIN_PX = 200;
+
 export type EndlessScrollGridProps = {
   children: ReactNode;
   emptyDescription: string;
-  itemWidth?: number;
+  /** Overrides the columns per breakpoint. */
+  columns?: Record<Breakpoint, number>;
   loading?: boolean;
   hasMore: boolean;
   onLoadMore: () => void;
@@ -16,11 +31,21 @@ export type EndlessScrollGridProps = {
 export const EndlessScrollGrid = ({
   children,
   emptyDescription,
-  itemWidth = 200,
+  columns = DEFAULT_COLUMNS,
   loading,
   hasMore,
   onLoadMore,
 }: EndlessScrollGridProps) => {
+  const screens = Grid.useBreakpoint();
+  const breakpoint: Breakpoint = screens.xl
+    ? "xl"
+    : screens.lg
+      ? "lg"
+      : screens.md
+        ? "md"
+        : screens.sm
+          ? "sm"
+          : "xs";
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
 
@@ -29,7 +54,7 @@ export const EndlessScrollGrid = ({
 
     const observerOptions = {
       root: containerRef.current,
-      rootMargin: `${itemWidth}px`,
+      rootMargin: `${LOAD_MORE_MARGIN_PX}px`,
     };
     const observer = new IntersectionObserver(
       (entries) => entries[0].isIntersecting && onLoadMore(),
@@ -38,7 +63,7 @@ export const EndlessScrollGrid = ({
 
     observer.observe(triggerRef.current);
     return () => observer.disconnect();
-  }, [hasMore, loading, itemWidth, onLoadMore]);
+  }, [hasMore, loading, onLoadMore]);
 
   const isEmpty = Children.count(children) === 0 && !loading;
 
@@ -57,8 +82,9 @@ export const EndlessScrollGrid = ({
           style={{
             display: "grid",
             gap: tokens.gap.medium,
-            gridTemplateColumns: `repeat(auto-fill, ${itemWidth}px)`,
-            justifyContent: "center",
+            gridTemplateColumns: `repeat(${columns[breakpoint]}, minmax(0, 1fr))`,
+            // Keeps the card shadows from being clipped by the scroll container
+            padding: tokens.padding.xsmall,
           }}
         >
           {children}

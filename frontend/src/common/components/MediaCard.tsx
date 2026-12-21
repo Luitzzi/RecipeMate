@@ -22,6 +22,7 @@ type Props = {
   actions?: MediaCardAction[];
   meta?: MediaCardMeta[];
   borderRadius?: number;
+  /** Defaults to a square filling the parent's width (e.g. a grid cell). */
   dimensions?: {
     width?: number | string;
     height?: number | string;
@@ -35,10 +36,7 @@ export const MediaCard = ({
   actions = [],
   meta: descriptions = [],
   borderRadius = tokens.radius.medium,
-  dimensions = {
-    width: "200px",
-    height: "200px",
-  },
+  dimensions,
   onClick,
 }: Props) => {
   const [hovered, setHovered] = useState(false);
@@ -50,8 +48,9 @@ export const MediaCard = ({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
       style={{
-        width: dimensions.width,
-        height: dimensions.height,
+        width: dimensions?.width ?? "100%",
+        height: dimensions?.height,
+        aspectRatio: dimensions?.height === undefined ? 1 : undefined,
         borderRadius: borderRadius,
         overflow: "hidden",
         boxShadow: highlighted ? tokens.shadow.popup : tokens.shadow.raised,
@@ -112,7 +111,18 @@ export const MediaCard = ({
           lineHeight: 1,
         }}
       >
-        <h3 style={{ margin: 0, lineHeight: 1 }}>{title}</h3>
+        <h3
+          title={title}
+          style={{
+            margin: 0,
+            lineHeight: 1,
+            overflow: "hidden",
+            whiteSpace: "nowrap",
+            textOverflow: "ellipsis",
+          }}
+        >
+          {title}
+        </h3>
         <Space size={tokens.gap.small} wrap>
           {descriptions.map((desc, index) => (
             <Space
