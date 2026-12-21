@@ -51,6 +51,7 @@ jobs:
       MAIL_SMTP_AUTH_ENABLED: false
       MAIL_SMTP_TLS_ENABLED: false
       MAIL_FROM: "ci-dummy <noreply@ci-dummy.local>"
+      KEYCLOAK_BACKEND_CLIENT_SECRET: ci-dummy
     defaults:
       run:
         working-directory: backend

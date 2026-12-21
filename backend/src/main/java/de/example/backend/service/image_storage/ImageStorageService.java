@@ -15,6 +15,9 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
 import software.amazon.awssdk.services.s3.model.DeleteObjectsResponse;
@@ -255,5 +258,43 @@ public class ImageStorageService {
                     .toList();
         }
         imageRepository.deleteAll(deleted);
+    }
+
+    /**
+     * Deletes all images of the user (account deletion). The files in the bucket
+     * are only deleted after the commit, so a rollback keeps them.
+     */
+    @Transactional
+    public void deleteAllOf(UserEntity user) {
+        List<ImageEntity> images = imageRepository.findAllByCreatedBy(user);
+        if (images.isEmpty()) {
+            return;
+        }
+        List<String> keys = images.stream().map(ImageEntity::getKey).toList();
+        imageRepository.deleteAll(images);
+        log.info("Deleted {} images of user {}", keys.size(), user.getId());
+
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronization() {
+            @Override
+            public void afterCommit() {
+                ListUtils.partition(keys, IMAGE_DELETION_MAX_BATCH_SIZE).forEach(batch -> deleteFiles(batch));
+            }
+        });
+    }
+
+    private void deleteFiles(List<String> keys) {
+        try {
+            List<ObjectIdentifier> ids = keys.stream()
+                    .map(key -> ObjectIdentifier.builder().key(key).build())
+                    .toList();
+            DeleteObjectsResponse response = s3Client.deleteObjects(requestBuilder -> requestBuilder
+                    .bucket(bucketName)
+                    .delete(delete -> delete.objects(ids)));
+            if (response.hasErrors()) {
+                log.error("Failed to delete image files of a deleted account: {}", response.errors());
+            }
+        } catch (RuntimeException ex) {
+            log.error("Failed to delete image files of a deleted account: {}", keys, ex);
+        }
     }
 }

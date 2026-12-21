@@ -1,6 +1,8 @@
 package de.example.backend.repository;
 
 import de.example.backend.entity.user.UserEntity;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -13,8 +15,14 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
     boolean existsById(UUID id);
 
     /**
+     * All users for the admin overview, sorted by username.
+     */
+    Page<UserEntity> findAllByOrderByUsernameAscIdAsc(Pageable pageable);
+
+    /**
      * Creates the user or updates its username and email in one atomic statement.
      * Parallel requests of a new user therefore cannot insert the same id twice.
+     * A deleted account is never created again, even if its token is still valid.
      * Unchanged rows are not written. Native query, because JPQL and QueryDSL offer no upsert.
      *
      * @return number of inserted or updated rows (0 = already up to date)
@@ -22,7 +30,8 @@ public interface UserRepository extends JpaRepository<UserEntity, UUID> {
     @Modifying
     @Query(value = """
             INSERT INTO users (id, diet, username, email)
-            VALUES (:id, :diet, :username, :email)
+            SELECT :id, :diet, :username, :email
+            WHERE NOT EXISTS (SELECT 1 FROM deleted_accounts WHERE id = :id)
             ON CONFLICT (id) DO UPDATE
                 SET username = EXCLUDED.username, email = EXCLUDED.email
                 WHERE users.username IS DISTINCT FROM EXCLUDED.username

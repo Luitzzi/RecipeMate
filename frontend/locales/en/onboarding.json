@@ -1,0 +1,23 @@
+{
+  "title": "Welcome to RecipeMate!",
+  "subtitle": "Tell Mate what you like – it only takes a minute.",
+  "skip": "Skip",
+  "back": "Back",
+  "next": "Next",
+  "finish": "Done",
+  "failed": "Saving failed",
+  "steps": {
+    "basics": {
+      "title": "Basics",
+      "description": "How do you eat and how experienced are you in the kitchen?"
+    },
+    "taste": {
+      "title": "Taste",
+      "description": "Which cuisines do you love and what can't you eat?"
+    },
+    "dislikes": {
+      "title": "Dislikes",
+      "description": "Any ingredients you would rather avoid?"
+    }
+  }
+}

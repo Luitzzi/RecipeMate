@@ -1,11 +1,22 @@
 import { Flex, Menu } from "antd";
 import type { LucideIcon } from "lucide-react";
-import { Calendar, Home, List, ShoppingCart, User } from "lucide-react";
+import {
+  Calendar,
+  Home,
+  List,
+  ShieldCheck,
+  ShoppingCart,
+  User,
+} from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { Link, useLocation, useNavigate } from "react-router";
 
+import { useCurrentAccount } from "#/common/account/currentAccountContext.ts";
 import { tokens } from "#/theme/tokens.ts";
 
-const NAV_ITEMS: { key: string; icon: LucideIcon; label: string }[] = [
+type NavItem = { key: string; icon: LucideIcon; label: string };
+
+const NAV_ITEMS: NavItem[] = [
   { key: "/shopping-list", icon: ShoppingCart, label: "Shopping List" },
   { key: "/meal-prepping", icon: Calendar, label: "Meal Prepping" },
   { key: "/", icon: Home, label: "Feed" },
@@ -13,18 +24,25 @@ const NAV_ITEMS: { key: string; icon: LucideIcon; label: string }[] = [
   { key: "/profile", icon: User, label: "Profile" },
 ];
 
-const selectedKeyFor = (pathname: string) =>
-  NAV_ITEMS.find(({ key }) =>
+const selectedKeyFor = (items: NavItem[], pathname: string) =>
+  items.find(({ key }) =>
     key === "/" ? pathname === "/" : pathname.startsWith(key),
   )?.key ?? pathname;
 
-const menuItems = NAV_ITEMS.map(({ key, icon: Icon, label }) => ({
-  key,
-  icon: <Icon size={tokens.iconSize.medium} />,
-  label,
-}));
+const toMenuItems = (items: NavItem[]) =>
+  items.map(({ key, icon: Icon, label }) => ({
+    key,
+    icon: <Icon size={tokens.iconSize.medium} />,
+    label,
+  }));
 
-const MobileTabBar = ({ selectedKey }: { selectedKey: string }) => (
+const MobileTabBar = ({
+  items,
+  selectedKey,
+}: {
+  items: NavItem[];
+  selectedKey: string;
+}) => (
   <Flex
     component="nav"
     style={{
@@ -34,12 +52,13 @@ const MobileTabBar = ({ selectedKey }: { selectedKey: string }) => (
       borderTop: `${tokens.borderWidth}px solid ${tokens.color.border.subtle}`,
     }}
   >
-    {NAV_ITEMS.map(({ key, icon: Icon, label }) => {
+    {items.map(({ key, icon: Icon, label }) => {
       const active = key === selectedKey;
       return (
         <Link
           key={key}
           to={key}
+          aria-label={label}
           aria-current={active ? "page" : undefined}
           style={{
             flex: 1,
@@ -72,18 +91,25 @@ type NavigationProps = {
 export const Navigation = ({ framed }: NavigationProps) => {
   const { pathname } = useLocation();
   const navigate = useNavigate();
-  const selectedKey = selectedKeyFor(pathname);
+  const { t } = useTranslation("admin");
+  const { account } = useCurrentAccount();
+
+  // Admins get an extra entry for the user overview
+  const items: NavItem[] = account?.admin
+    ? [...NAV_ITEMS, { key: "/admin", icon: ShieldCheck, label: t("nav") }]
+    : NAV_ITEMS;
+  const selectedKey = selectedKeyFor(items, pathname);
 
   if (framed) {
     return (
       <Menu
         mode="horizontal"
-        items={menuItems}
+        items={toMenuItems(items)}
         selectedKeys={[selectedKey]}
         onClick={({ key }) => navigate(key)}
       />
     );
   }
 
-  return <MobileTabBar selectedKey={selectedKey} />;
+  return <MobileTabBar items={items} selectedKey={selectedKey} />;
 };

@@ -1,0 +1,23 @@
+{
+  "title": "Willkommen bei RecipeMate!",
+  "subtitle": "Erzähl Mate, was du magst – dauert nur eine Minute.",
+  "skip": "Überspringen",
+  "back": "Zurück",
+  "next": "Weiter",
+  "finish": "Fertig",
+  "failed": "Speichern fehlgeschlagen",
+  "steps": {
+    "basics": {
+      "title": "Basics",
+      "description": "Wie ernährst du dich und wie erfahren bist du in der Küche?"
+    },
+    "taste": {
+      "title": "Geschmack",
+      "description": "Welche Küchen liebst du und was verträgst du nicht?"
+    },
+    "dislikes": {
+      "title": "Abneigungen",
+      "description": "Gibt es Zutaten, die du lieber meidest?"
+    }
+  }
+}

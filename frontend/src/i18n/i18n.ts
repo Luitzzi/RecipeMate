@@ -5,15 +5,19 @@ import i18n from "i18next";
 import LanguageDetector from "i18next-browser-languagedetector";
 import { initReactI18next } from "react-i18next";
 
+import adminDE from "##/locales/de/admin.json";
 import aiChatDE from "##/locales/de/ai-chat.json";
 import commonDE from "##/locales/de/common.json";
 import enumsDE from "##/locales/de/enums.json";
 import foldersDE from "##/locales/de/folders.json";
+import onboardingDE from "##/locales/de/onboarding.json";
 import recipeOverviewDE from "##/locales/de/recipe-overview.json";
+import adminEN from "##/locales/en/admin.json";
 import aiChatEN from "##/locales/en/ai-chat.json";
 import commonEN from "##/locales/en/common.json";
 import enumsEN from "##/locales/en/enums.json";
 import foldersEN from "##/locales/en/folders.json";
+import onboardingEN from "##/locales/en/onboarding.json";
 import recipeOverviewEN from "##/locales/en/recipe-overview.json";
 
 import type { EnumTranslations } from "./enumTranslations.ts";
@@ -28,6 +32,8 @@ export const resources = {
     aiChat: aiChatDE,
     recipeOverview: recipeOverviewDE,
     folders: foldersDE,
+    admin: adminDE,
+    onboarding: onboardingDE,
     enums: enumsDE satisfies EnumTranslations,
   },
   en: {
@@ -35,6 +41,8 @@ export const resources = {
     aiChat: aiChatEN,
     recipeOverview: recipeOverviewEN,
     folders: foldersEN,
+    admin: adminEN,
+    onboarding: onboardingEN,
     enums: enumsEN satisfies EnumTranslations,
   },
 } as const;

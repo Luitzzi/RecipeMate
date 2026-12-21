@@ -1,11 +1,13 @@
 package de.example.backend.service;
 
 import de.example.backend.boundary.dto.PageUiDTO;
+import de.example.backend.boundary.dto.admin.AdminRecipeUiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
 import de.example.backend.entity.authz.OwnedEntity;
 import de.example.backend.entity.folder.FolderEntity;
+import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.user.UserEntity;
 import de.example.backend.entity.ingredient.IngredientEntity;
 import de.example.backend.entity.recipe.RecipeEntity;
@@ -16,13 +18,17 @@ import de.example.backend.repository.query.RecipeQueries;
 import de.example.backend.service.exception.NotFoundException;
 import de.example.backend.service.mapper.RecipeMapper;
 import jakarta.annotation.Nullable;
-import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
+import java.util.stream.Collectors;
 import java.util.List;
 import java.util.Optional;
 
@@ -145,5 +151,49 @@ public class RecipeService {
                 .map(RecipeIngredientEntity::getIngredient)
                 .filter(ingredient -> ingredient.getId() == null)
                 .toList();
+    }
+
+    /**
+     * Recipes of one user for the admin overview, newest first.
+     * Only reachable for admins (see SecurityConfig), therefore no AccessGuard.
+     */
+    @Transactional(readOnly = true)
+    public PageUiDTO<AdminRecipeUiDTO> getPageOfOwnerForAdmin(UUID ownerId, Pageable pageable) {
+        // Unsorted on purpose: the order is fixed in the repository method
+        Pageable unsorted = PageRequest.of(pageable.getPageNumber(), pageable.getPageSize());
+        return PageUiDTO.from(recipeRepository.findAllByOwnerIdOrderByIdDesc(ownerId, unsorted)
+                .map(recipeMapper::toAdminUiDTO));
+    }
+
+    /**
+     * Number of recipes per owner. Owners without recipes are missing in the map.
+     */
+    @Transactional(readOnly = true)
+    public Map<UUID, Long> countByOwners(Collection<UUID> ownerIds) {
+        if (ownerIds.isEmpty()) {
+            return Map.of();
+        }
+        return recipeRepository.countByOwnerIds(ownerIds).stream()
+                .collect(Collectors.toMap(
+                        RecipeRepository.RecipeCountByOwner::getOwnerId,
+                        RecipeRepository.RecipeCountByOwner::getRecipeCount));
+    }
+
+    /**
+     * Deletes all recipes of the owner (account deletion). Their images are detached and thereby marked as deleted,
+     * steps and ingredient entries are deleted by cascade, folder entries by the foreign key.
+     */
+    @Transactional
+    public void deleteAllOwnedBy(UserEntity owner) {
+        List<RecipeEntity> recipes = recipeRepository.findAllByOwner(owner);
+        for (RecipeEntity recipe : recipes) {
+            accessGuard.assertCanModify(recipe, owner);
+            recipe.getImages().stream()
+                    .map(ImageEntity::getKey)
+                    .toList()
+                    .forEach(recipe::removeImage);
+        }
+        recipeRepository.deleteAll(recipes);
+        log.info("Deleted {} recipes of user {}", recipes.size(), owner.getId());
     }
 }

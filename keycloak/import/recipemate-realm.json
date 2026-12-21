@@ -11,8 +11,12 @@
       "standardFlowEnabled": true,
       "directAccessGrantsEnabled": false,
       "implicitFlowEnabled": false,
-      "redirectUris": ["http://localhost:5173/*"],
-      "webOrigins": ["http://localhost:5173"],
+      "redirectUris": [
+        "http://localhost:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173"
+      ],
       "attributes": {
         "pkce.code.challenge.method": "S256",
         "post.logout.redirect.uris": "http://localhost:5173/*"
@@ -29,6 +33,17 @@
           }
         }
       ]
+    },
+    {
+      "clientId": "recipemate-backend",
+      "name": "RecipeMate Backend",
+      "description": "Service account of the backend. Deletes Keycloak users when they delete their account.",
+      "publicClient": false,
+      "secret": "recipemate-backend-dev-secret",
+      "serviceAccountsEnabled": true,
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false
     }
   ],
   "users": [
@@ -41,7 +56,11 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [
-        { "type": "password", "value": "test", "temporary": false }
+        {
+          "type": "password",
+          "value": "test",
+          "temporary": false
+        }
       ]
     },
     {
@@ -53,8 +72,51 @@
       "enabled": true,
       "emailVerified": true,
       "credentials": [
-        { "type": "password", "value": "test", "temporary": false }
+        {
+          "type": "password",
+          "value": "test",
+          "temporary": false
+        }
       ]
+    },
+    {
+      "id": "00000000-0000-0000-0000-000000000003",
+      "username": "admin",
+      "email": "admin@example.com",
+      "firstName": "Admin",
+      "lastName": "User",
+      "enabled": true,
+      "emailVerified": true,
+      "realmRoles": [
+        "default-roles-recipemate",
+        "admin"
+      ],
+      "credentials": [
+        {
+          "type": "password",
+          "value": "admin",
+          "temporary": false
+        }
+      ]
+    },
+    {
+      "username": "service-account-recipemate-backend",
+      "enabled": true,
+      "serviceAccountClientId": "recipemate-backend",
+      "clientRoles": {
+        "realm-management": [
+          "manage-users",
+          "view-users"
+        ]
+      }
     }
-  ]
+  ],
+  "roles": {
+    "realm": [
+      {
+        "name": "admin",
+        "description": "Sees all users and the recipes they created"
+      }
+    ]
+  }
 }
