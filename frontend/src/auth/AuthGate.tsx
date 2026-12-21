@@ -57,7 +57,7 @@ export const AuthGate = ({ children }: { children: ReactNode }) => {
 
   if (!auth.isAuthenticated || auth.error) {
     return (
-      <Flex justify="center" align="center" style={{ minHeight: "100vh" }}>
+      <Flex justify="center" align="center" style={{ minHeight: "100dvh" }}>
         <Spin size="large" />
       </Flex>
     );

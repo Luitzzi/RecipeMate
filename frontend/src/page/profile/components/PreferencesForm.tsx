@@ -7,6 +7,7 @@ import { SectionHeader } from "#/common/components/SectionHeader.tsx";
 import { useFetchOnce } from "#/common/hooks/useFetchOnce.ts";
 import { useMutation } from "#/common/hooks/useMutation.ts";
 import { useNotification } from "#/common/hooks/useNotification.tsx";
+import { toApiLanguage } from "#/common/toApiLanguage.ts";
 import {
   ALLERGENS,
   COOKING_SKILLS,
@@ -14,7 +15,6 @@ import {
   DIETS,
   PREFERENCES_FORM_FIELDS,
   type PreferencesFormValues,
-  toApiLanguage,
   toFormValues,
   toUserUiDTO,
 } from "#/page/profile/utils/preferencesFormUtils.ts";
