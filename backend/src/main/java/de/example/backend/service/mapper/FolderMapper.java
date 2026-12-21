@@ -9,6 +9,7 @@ import org.mapstruct.MappingTarget;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import de.example.backend.boundary.dto.folder.FolderUiDTO;
+import de.example.backend.boundary.dto.folder.ai.FolderAiDTO;
 import de.example.backend.entity.folder.FolderEntity;
 import de.example.backend.entity.image.ImageEntity;
 import de.example.backend.entity.user.UserEntity;
@@ -38,6 +39,8 @@ public abstract class FolderMapper {
 
     @Mapping(target = "imageKey", source = "image.key")
     public abstract FolderUiDTO toDTO(FolderEntity entity);
+
+    public abstract FolderAiDTO toAiDTO(FolderEntity entity);
 
     @Mapping(target = "id", ignore = true)
     @Mapping(target = "owner", ignore = true)

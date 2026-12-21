@@ -2,6 +2,7 @@ package de.example.backend.service;
 
 import de.example.backend.boundary.dto.PageUiDTO;
 import de.example.backend.boundary.dto.recipe.ai.RecipeAiDTO;
+import de.example.backend.boundary.dto.recipe.ai.RecipeSummaryAiDTO;
 import de.example.backend.boundary.dto.recipe.filter.RecipeFilterUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeIngredientUiDTO;
 import de.example.backend.boundary.dto.recipe.ui.RecipeUiDTO;
@@ -31,6 +32,7 @@ import org.apache.commons.collections4.SetUtils;
 import org.springframework.data.domain.Page;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -51,6 +53,8 @@ import java.util.stream.Stream;
 public class RecipeService {
 
     public static Long OWN_RECIPES_FOLDER_ID = -1L;
+
+    private static final int AI_SEARCH_PAGE_SIZE = 10;
 
     private final RecipeMapper recipeMapper;
 
@@ -96,6 +100,18 @@ public class RecipeService {
     private PageUiDTO<RecipeUiDTO> getOwnRecipes(UserEntity user, Pageable pageable) {
         Page<RecipeEntity> recipeEntities = recipeRepository.findAllByOwner(user, pageable);
         return PageUiDTO.from(recipeEntities.map(recipe -> toUiDTO(recipe, user)));
+    }
+
+    /**
+     * Search for Mate: same filter and access rules as {@link #filter}, but
+     * mapped to the lean {@link RecipeSummaryAiDTO} and paginated by a fixed
+     * page size, since an LLM tool call cannot sensibly construct a
+     * {@link Pageable}.
+     */
+    public PageUiDTO<RecipeSummaryAiDTO> searchForAi(RecipeFilterUiDTO filter, UserEntity subject, int page) {
+        Pageable pageable = PageRequest.of(page, AI_SEARCH_PAGE_SIZE);
+        return PageUiDTO.from(recipeQueries.findPageViewableMatchingFilter(filter, subject, pageable)
+                .map(recipeMapper::toSummaryAiDTO));
     }
 
     public List<String> getRecipeTitles(String prefix, UserEntity owner) {
